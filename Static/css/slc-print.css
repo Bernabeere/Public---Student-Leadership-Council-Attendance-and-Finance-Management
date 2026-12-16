@@ -1,0 +1,335 @@
+/* =====================================================================
+   SLC PRINT LAYOUT
+   The same look as the Annual Membership Records print (/members/):
+   logo header on the left, bordered tables with a pale-blue header row,
+   small type, and the Prepared by / Noted by signature block.
+
+   A page adds a  <div class="slc-print-area"> ... </div>  and a button
+   with  data-slc-print  (see slc-print.js). The area is hidden on screen
+   and is the only thing that prints.
+   ===================================================================== */
+
+.slc-print-area {
+    display: none;
+}
+
+@media print {
+
+    html,
+    body {
+        position: static !important;
+        display: block !important;
+        min-width: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+    }
+
+    /* Everything except the print area disappears. The selectors start
+       with "html" so they beat the layout rules written in base.html. */
+    html body > *:not(.slc-print-area):not(.membership-print-area) {
+        display: none !important;
+    }
+
+    html body > .slc-print-area {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 10mm !important;
+        box-sizing: border-box !important;
+        color: #000000 !important;
+        background: #ffffff !important;
+        font-family: Arial, Helvetica, sans-serif !important;
+    }
+
+    .slc-print-area * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    /* ---------- HEADER: plain text, no logo, no banner ----------
+       Student Leadership Council
+       Name of the report
+       (then the records / tables)                                   */
+
+    .slc-print-header {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 0 12px !important;
+        padding: 0 !important;
+        border: 0 !important;
+        background: none !important;
+        color: #000000 !important;
+        text-align: center !important;
+    }
+
+    .slc-print-logo {
+        display: none !important;
+    }
+
+    .slc-print-heading {
+        display: block !important;
+        text-align: center !important;
+        color: #000000 !important;
+    }
+
+    .slc-print-heading h2 {
+        margin: 0 0 2px !important;
+        color: #000000 !important;
+        font-size: 13pt !important;
+        font-weight: bold !important;
+    }
+
+    .slc-print-heading h3 {
+        margin: 0 0 6px !important;
+        color: #000000 !important;
+        font-size: 11pt !important;
+        font-weight: bold !important;
+    }
+
+    .slc-print-heading p {
+        margin: 0 0 2px !important;
+        color: #000000 !important;
+        font-size: 8.5pt !important;
+        line-height: 1.35 !important;
+    }
+
+    /* ---------- SECTIONS AND TABLES ---------- */
+
+    .slc-print-area .slc-print-section {
+        margin: 14px 0 6px !important;
+        padding: 0 0 3px !important;
+        border-bottom: 1px solid #555555 !important;
+        color: #000000 !important;
+        font-size: 9pt !important;
+        font-weight: bold !important;
+        text-transform: uppercase !important;
+        break-after: avoid !important;
+        page-break-after: avoid !important;
+    }
+
+    .slc-print-area .slc-print-group {
+        margin: 16px 0 4px !important;
+        padding: 4px 6px !important;
+        border: 1px solid #555555 !important;
+        background: #d9e2ef !important;
+        color: #000000 !important;
+        font-size: 10pt !important;
+        font-weight: bold !important;
+        text-transform: uppercase !important;
+        break-after: avoid !important;
+        page-break-after: avoid !important;
+    }
+
+    .slc-print-area .slc-print-note {
+        margin: 4px 0 8px !important;
+        color: #000000 !important;
+        font-size: 7.5pt !important;
+    }
+
+    .slc-print-table {
+        display: table !important;
+        width: 100% !important;
+        margin: 0 0 4px !important;
+        border-collapse: collapse !important;
+        table-layout: auto !important;
+    }
+
+    .slc-print-table thead {
+        display: table-header-group !important;
+    }
+
+    .slc-print-table tfoot {
+        display: table-footer-group !important;
+    }
+
+    .slc-print-table thead th {
+        padding: 5px 3px !important;
+        border: 1px solid #555555 !important;
+        background: #e9eef5 !important;
+        color: #000000 !important;
+        font-size: 7pt !important;
+        font-weight: bold !important;
+        text-align: left !important;
+        white-space: normal !important;
+        overflow-wrap: break-word !important;
+    }
+
+    .slc-print-table tbody td,
+    .slc-print-table tfoot td,
+    .slc-print-table tfoot th {
+        padding: 5px 3px !important;
+        border: 1px solid #777777 !important;
+        color: #000000 !important;
+        font-size: 7pt !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere !important;
+        vertical-align: middle !important;
+        background: #ffffff !important;
+    }
+
+    .slc-print-table tfoot td,
+    .slc-print-table tfoot th {
+        background: #e9eef5 !important;
+        font-weight: bold !important;
+    }
+
+    .slc-print-table tbody tr,
+    .slc-print-table tfoot tr {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+    .slc-print-table .num {
+        text-align: right !important;
+        white-space: nowrap !important;
+    }
+
+    .slc-print-table .ctr {
+        text-align: center !important;
+    }
+
+    .slc-print-table .nowrap {
+        white-space: nowrap !important;
+    }
+
+    .slc-print-table thead th.num {
+        text-align: right !important;
+    }
+
+    /* Columns-group row (Membership Fee / Fines / ...) */
+    .slc-print-table thead th.grp {
+        text-align: center !important;
+        background: #d9e2ef !important;
+    }
+
+    .slc-print-table.kv th {
+        width: 34% !important;
+        padding: 5px 4px !important;
+        border: 1px solid #777777 !important;
+        background: #e9eef5 !important;
+        color: #000000 !important;
+        font-size: 7.5pt !important;
+        text-align: left !important;
+    }
+
+    .slc-print-table.kv td {
+        font-size: 7.5pt !important;
+    }
+
+    /* One-row summary tables (label cell, value cell, label, value ...) */
+    .slc-print-table.summary th {
+        padding: 5px 4px !important;
+        border: 1px solid #555555 !important;
+        background: #e9eef5 !important;
+        color: #000000 !important;
+        font-size: 7pt !important;
+        font-weight: bold !important;
+        text-align: left !important;
+    }
+
+    .slc-print-table.summary td {
+        text-align: center !important;
+    }
+
+    .slc-print-table .amount {
+        text-align: right !important;
+        white-space: nowrap !important;
+    }
+
+    .slc-print-table .numeric {
+        text-align: center !important;
+    }
+
+    .slc-print-table th:first-child,
+    .slc-print-table td:first-child {
+        text-align: left;
+    }
+
+    .slc-print-table.activities-table th:nth-child(n+6),
+    .slc-print-table.activities-table td:nth-child(n+6) {
+        text-align: center !important;
+    }
+
+    /* Section titles written as <h4> */
+    .slc-print-area h4 {
+        margin: 14px 0 6px !important;
+        padding: 0 0 3px !important;
+        border-bottom: 1px solid #555555 !important;
+        color: #000000 !important;
+        font-size: 9pt !important;
+        font-weight: bold !important;
+        text-transform: uppercase !important;
+        break-after: avoid !important;
+        page-break-after: avoid !important;
+    }
+
+    .slc-print-area .print-section p {
+        margin: 6px 0 4px !important;
+        color: #000000 !important;
+        font-size: 8pt !important;
+    }
+
+    /* ---------- SIGNATORIES ---------- */
+
+    .slc-print-signatories {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        justify-content: flex-start !important;
+        gap: 22px !important;
+        width: 100% !important;
+        margin-top: 30px !important;
+        padding: 0 2px !important;
+        box-sizing: border-box !important;
+        color: #000000 !important;
+        background: #ffffff !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+    .slc-print-signatory {
+        flex: 0 0 auto !important;
+        width: 260px !important;
+        min-width: 0 !important;
+        color: #000000 !important;
+        text-align: left !important;
+    }
+
+    .slc-print-signatory-label {
+        display: block !important;
+        min-height: 15px !important;
+        margin-bottom: 10px !important;
+        color: #000000 !important;
+        font-size: 8pt !important;
+    }
+
+    .slc-print-signature-line {
+        display: block !important;
+        width: 100% !important;
+        height: 20px !important;
+        margin: 0 0 3px !important;
+        border-bottom: 1px solid #000000 !important;
+    }
+
+    .slc-print-signatory-position {
+        margin: 0 !important;
+        color: #000000 !important;
+        font-size: 8pt !important;
+        font-weight: bold !important;
+        text-align: left !important;
+    }
+
+    .slc-print-footer {
+        margin-top: 14px !important;
+        padding-top: 6px !important;
+        border-top: 1px solid #777777 !important;
+        color: #000000 !important;
+        font-size: 7pt !important;
+        text-align: center !important;
+    }
+}

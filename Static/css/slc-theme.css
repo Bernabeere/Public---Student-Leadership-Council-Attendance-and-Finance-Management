@@ -1,0 +1,469 @@
+/* =====================================================================
+   SLC THEME - "GLOW & GLIDE" BUTTONS
+   Loaded after Bootstrap/AdminLTE on every page that extends base.html.
+   Selectors start with "body" so they win over the small <style> blocks
+   inside individual pages without needing !important.
+   ===================================================================== */
+
+:root {
+    --slc-ink: #071b3a;
+    --slc-navy: #142b49;
+    --slc-blue: #1765b5;
+    --slc-sky: #2f8be0;
+    --slc-orange: #f4ad70;
+    --slc-orange-deep: #f08a3c;
+    --slc-green: #12926a;
+    --slc-green-light: #22c08a;
+    --slc-red: #d9364a;
+    --slc-red-light: #f0647a;
+    --slc-amber: #f2a516;
+    --slc-slate: #5b6b82;
+    --slc-line: #d9e2ee;
+    --slc-focus: rgba(244, 173, 112, 0.55);
+}
+
+/* ---------- BASE ---------- */
+
+body .btn,
+body .slc-btn,
+body .slc-add-button,
+body .slc-edit-button,
+body .print-button,
+body .membership-print-button,
+body .membership-back-button {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.58rem 1.2rem;
+    border-width: 1.5px;
+    border-style: solid;
+    border-radius: 12px;
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.15px;
+    line-height: 1.25;
+    text-decoration: none;
+    cursor: pointer;
+    background-origin: border-box;
+    background-clip: border-box;
+    transition:
+        transform 0.18s ease,
+        box-shadow 0.25s ease,
+        background-position 0.45s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+body .btn-sm,
+body .btn.btn-sm {
+    padding: 0.36rem 0.85rem;
+    border-radius: 10px;
+    font-size: 0.78rem;
+}
+
+body .btn-lg,
+body .btn.btn-lg {
+    padding: 0.78rem 1.6rem;
+    border-radius: 14px;
+    font-size: 1rem;
+}
+
+/* light sweep that glides across the button on hover */
+body .btn::after,
+body .slc-btn::after,
+body .slc-add-button::after,
+body .print-button::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+        115deg,
+        transparent 30%,
+        rgba(255, 255, 255, 0.38) 50%,
+        transparent 70%
+    );
+    transform: translateX(-120%);
+    transition: transform 0.65s ease;
+    pointer-events: none;
+}
+
+body .btn:hover::after,
+body .slc-btn:hover::after,
+body .slc-add-button:hover::after,
+body .print-button:hover::after {
+    transform: translateX(120%);
+}
+
+body .btn:hover,
+body .slc-btn:hover,
+body .slc-add-button:hover,
+body .slc-edit-button:hover,
+body .print-button:hover {
+    transform: translateY(-2px);
+}
+
+body .btn:active,
+body .slc-btn:active,
+body .slc-add-button:active,
+body .slc-edit-button:active,
+body .print-button:active {
+    transform: translateY(0) scale(0.97);
+    transition-duration: 0.06s;
+}
+
+body .btn:focus-visible,
+body .slc-btn:focus-visible,
+body .slc-add-button:focus-visible,
+body .slc-edit-button:focus-visible,
+body .print-button:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px var(--slc-focus);
+}
+
+body .btn i,
+body .slc-btn i,
+body .slc-add-button i,
+body .slc-edit-button i {
+    margin: 0 !important;
+    transition: transform 0.25s ease;
+}
+
+body .btn:hover i,
+body .slc-btn:hover i,
+body .slc-add-button:hover i {
+    transform: scale(1.18) rotate(-4deg);
+}
+
+body .btn:disabled,
+body .btn.disabled,
+body .slc-btn:disabled,
+body .slc-btn.is-loading {
+    opacity: 0.6;
+    transform: none;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+/* ---------- SOLID GRADIENT VARIANTS ---------- */
+
+body .btn.btn-primary,
+body .slc-btn.slc-btn-submit,
+body .slc-btn.slc-btn-save,
+body .slc-btn.slc-btn-approve,
+body .slc-btn-submit,
+body .print-button,
+body .membership-print-button {
+    border-color: transparent;
+    color: #ffffff;
+    background: linear-gradient(120deg, var(--slc-ink), var(--slc-navy) 40%, var(--slc-blue) 100%);
+    background-size: 220% 100%;
+    background-position: 0% 0;
+    box-shadow: 0 6px 16px rgba(20, 43, 73, 0.24);
+}
+
+body .btn.btn-primary:hover,
+body .slc-btn.slc-btn-submit:hover,
+body .slc-btn.slc-btn-save:hover,
+body .slc-btn.slc-btn-approve:hover,
+body .slc-btn-submit:hover,
+body .print-button:hover,
+body .membership-print-button:hover {
+    color: #ffffff;
+    border-color: transparent;
+    background-position: 100% 0;
+    box-shadow: 0 10px 24px rgba(23, 101, 181, 0.38);
+}
+
+body .btn.btn-success {
+    border-color: transparent;
+    color: #ffffff;
+    background: linear-gradient(120deg, #0b7a58, var(--slc-green) 45%, var(--slc-green-light) 100%);
+    background-size: 220% 100%;
+    box-shadow: 0 6px 16px rgba(18, 146, 106, 0.28);
+}
+
+body .btn.btn-success:hover {
+    color: #ffffff;
+    border-color: transparent;
+    background-position: 100% 0;
+    box-shadow: 0 10px 24px rgba(18, 146, 106, 0.4);
+}
+
+body .btn.btn-danger,
+body .slc-btn.slc-btn-reject {
+    border-color: transparent;
+    color: #ffffff;
+    background: linear-gradient(120deg, #b62336, var(--slc-red) 45%, var(--slc-red-light) 100%);
+    background-size: 220% 100%;
+    box-shadow: 0 6px 16px rgba(217, 54, 74, 0.28);
+}
+
+body .btn.btn-danger:hover,
+body .slc-btn.slc-btn-reject:hover {
+    color: #ffffff;
+    border-color: transparent;
+    background-position: 100% 0;
+    box-shadow: 0 10px 24px rgba(217, 54, 74, 0.4);
+}
+
+body .btn.btn-warning {
+    border-color: transparent;
+    color: #3a2600;
+    background: linear-gradient(120deg, #e8920a, var(--slc-amber) 50%, #ffc857 100%);
+    background-size: 220% 100%;
+    box-shadow: 0 6px 16px rgba(242, 165, 22, 0.3);
+}
+
+body .btn.btn-warning:hover {
+    color: #3a2600;
+    border-color: transparent;
+    background-position: 100% 0;
+}
+
+body .btn.btn-info {
+    border-color: transparent;
+    color: #ffffff;
+    background: linear-gradient(120deg, #0f7da8, #17a2c8 60%, #46c9e8 100%);
+    background-size: 220% 100%;
+    box-shadow: 0 6px 16px rgba(23, 162, 200, 0.28);
+}
+
+body .btn.btn-info:hover {
+    color: #ffffff;
+    border-color: transparent;
+    background-position: 100% 0;
+}
+
+body .btn.btn-secondary {
+    border-color: transparent;
+    color: #ffffff;
+    background: linear-gradient(120deg, #44536a, var(--slc-slate) 55%, #7d8da5 100%);
+    background-size: 220% 100%;
+    box-shadow: 0 6px 16px rgba(91, 107, 130, 0.25);
+}
+
+body .btn.btn-secondary:hover {
+    color: #ffffff;
+    border-color: transparent;
+    background-position: 100% 0;
+}
+
+body .btn.btn-dark {
+    border-color: transparent;
+    color: #ffffff;
+    background: linear-gradient(120deg, #040d1c, var(--slc-ink) 60%, #1a3560 100%);
+    background-size: 220% 100%;
+    box-shadow: 0 6px 16px rgba(7, 27, 58, 0.3);
+}
+
+body .btn.btn-dark:hover {
+    color: #ffffff;
+    border-color: transparent;
+    background-position: 100% 0;
+}
+
+/* "Add new" actions get the brand orange accent */
+body .slc-add-button {
+    border-color: transparent;
+    color: #3d2205;
+    background: linear-gradient(120deg, var(--slc-orange-deep), var(--slc-orange) 55%, #ffd0a1 100%);
+    background-size: 220% 100%;
+    box-shadow: 0 6px 16px rgba(240, 138, 60, 0.32);
+}
+
+body .slc-add-button:hover {
+    color: #3d2205;
+    background-position: 100% 0;
+    box-shadow: 0 10px 24px rgba(240, 138, 60, 0.45);
+}
+
+/* ---------- SOFT / GHOST VARIANTS ---------- */
+
+body .btn.btn-light,
+body .slc-btn.slc-btn-cancel,
+body .slc-btn.slc-btn-back,
+body .slc-btn-cancel,
+body .membership-back-button {
+    color: var(--slc-navy);
+    background: #ffffff;
+    border-color: var(--slc-line);
+    box-shadow: 0 2px 8px rgba(20, 43, 73, 0.06);
+}
+
+body .btn.btn-light:hover,
+body .slc-btn.slc-btn-cancel:hover,
+body .slc-btn.slc-btn-back:hover,
+body .slc-btn-cancel:hover,
+body .membership-back-button:hover {
+    color: var(--slc-blue);
+    background: #f1f7ff;
+    border-color: #b7d0ee;
+    box-shadow: 0 8px 20px rgba(23, 101, 181, 0.14);
+}
+
+/* ---------- OUTLINE VARIANTS ---------- */
+
+body .btn[class*="btn-outline-"],
+body .slc-edit-button {
+    background-color: transparent;
+    background-size: 100% 0%;
+    background-position: bottom;
+    background-repeat: no-repeat;
+}
+
+body .btn.btn-outline-primary,
+body .slc-edit-button {
+    color: var(--slc-blue);
+    border-color: var(--slc-blue);
+    background-image: linear-gradient(120deg, var(--slc-navy), var(--slc-blue));
+    background-color: #ffffff;
+}
+
+body .btn.btn-outline-secondary {
+    color: var(--slc-slate);
+    border-color: #b8c3d3;
+    background-image: linear-gradient(120deg, #44536a, var(--slc-slate));
+    background-color: #ffffff;
+}
+
+body .btn.btn-outline-success {
+    color: var(--slc-green);
+    border-color: var(--slc-green);
+    background-image: linear-gradient(120deg, #0b7a58, var(--slc-green-light));
+    background-color: #ffffff;
+}
+
+body .btn.btn-outline-danger {
+    color: var(--slc-red);
+    border-color: var(--slc-red);
+    background-image: linear-gradient(120deg, #b62336, var(--slc-red-light));
+    background-color: #ffffff;
+}
+
+body .btn.btn-outline-warning {
+    color: #a86800;
+    border-color: var(--slc-amber);
+    background-image: linear-gradient(120deg, #e8920a, #ffc857);
+    background-color: #ffffff;
+}
+
+/* outline buttons fill upward with colour on hover */
+body .btn[class*="btn-outline-"]:hover,
+body .slc-edit-button:hover {
+    color: #ffffff;
+    background-size: 100% 100%;
+    box-shadow: 0 8px 20px rgba(20, 43, 73, 0.2);
+}
+
+body .btn.btn-outline-warning:hover {
+    color: #3a2600;
+}
+
+/* ---------- SMALL ICON-ONLY / TABLE ACTIONS ---------- */
+
+body table .btn-sm,
+body table .slc-edit-button {
+    white-space: nowrap;
+}
+
+/* ---------- SIGN-OUT BUTTON IN THE HEADER ---------- */
+
+body .global-welcome-logout {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    backdrop-filter: blur(6px);
+    transition:
+        transform 0.18s ease,
+        background 0.2s ease,
+        color 0.2s ease,
+        box-shadow 0.25s ease;
+}
+
+body .global-welcome-logout:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+}
+
+body .global-welcome-logout:active {
+    transform: scale(0.97);
+}
+
+/* ---------- LOADING STATE (added by slc-ui.js on submit) ---------- */
+
+body .is-loading {
+    pointer-events: none;
+}
+
+body .is-loading::before {
+    content: "";
+    width: 0.95em;
+    height: 0.95em;
+    margin-right: 0.15rem;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: slc-spin 0.7s linear infinite;
+}
+
+@keyframes slc-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ---------- ACCESSIBILITY ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+
+    body .btn,
+    body .slc-btn,
+    body .slc-add-button,
+    body .slc-edit-button,
+    body .print-button,
+    body .global-welcome-logout,
+    body .btn i,
+    body .btn::after,
+    body .slc-btn::after {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    body .btn:hover,
+    body .slc-btn:hover,
+    body .slc-add-button:hover,
+    body .slc-edit-button:hover {
+        transform: none;
+    }
+}
+
+@media print {
+
+    body .btn,
+    body .slc-btn,
+    body .slc-add-button {
+        box-shadow: none !important;
+    }
+}
+
+/* ---------- EDGE FIX ----------
+   The colour variants above use the "background" shorthand, which resets
+   background-origin. Re-apply it last so gradients paint under the
+   transparent border and no thin lighter edge shows on the left.        */
+
+body .btn[class],
+body .slc-btn[class],
+body .slc-add-button[class],
+body .slc-edit-button[class],
+body .print-button[class],
+body .membership-print-button[class],
+body .membership-back-button[class] {
+    background-origin: border-box;
+    background-clip: border-box;
+}

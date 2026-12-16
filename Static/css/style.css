@@ -1,0 +1,176 @@
+
+/* =====================================
+   SLC DASHBOARD - MINIMALIST WHITE
+===================================== */
+
+.welcome-card {
+    border-left: 4px solid #f4ad70 !important;
+}
+
+.welcome-card h4 {
+    color: #142b49;
+    font-weight: 700;
+}
+
+/* MODULE CARDS */
+.dashboard-module-card {
+    border: 1px solid #e9edf2 !important;
+    border-radius: 12px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dashboard-module-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 22px rgba(20, 43, 73, 0.09) !important;
+}
+
+.dashboard-module-card .card-body {
+    padding: 24px;
+}
+
+.dashboard-module-card h5 {
+    color: #142b49;
+    font-weight: 700;
+    margin: 18px 0 8px;
+}
+
+.dashboard-module-card p {
+    color: #718096;
+    font-size: 13px;
+    line-height: 1.6;
+    min-height: 42px;
+}
+
+.dashboard-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+}
+
+.icon-navy {
+    background: #e9eff7;
+    color: #142b49;
+}
+
+.icon-orange {
+    background: #fff0e2;
+    color: #df914d;
+}
+
+.icon-blue {
+    background: #e8f2ff;
+    color: #3478c5;
+}
+
+.icon-gray {
+    background: #edf0f4;
+    color: #68788c;
+}
+
+.dashboard-card-link {
+    color: #142b49;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.dashboard-card-link:hover {
+    color: #df914d;
+}
+
+/* QUICK ACCESS */
+.quick-access-card {
+    border-radius: 12px;
+}
+
+.quick-access-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #e9edf2;
+    border-radius: 10px;
+    color: #26364a;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.quick-access-item > i:first-child {
+    color: #df914d;
+    font-size: 20px;
+}
+
+.quick-access-item:hover {
+    background: #fff9f3;
+    border-color: #f4ad70;
+    color: #142b49;
+    transform: translateY(-2px);
+}
+
+.quick-access-item .ms-auto {
+    color: #9aa7b6;
+}
+
+/* ==========================================
+   SLC SIDEBAR BRANDING - DARK NAVY
+========================================== */
+
+.sidebar-brand {
+    background: #0c1d33 !important;
+    padding: 22px 12px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    border-bottom: 1px solid #263c57;
+}
+
+.sidebar-brand .brand-link,
+.slc-brand-link {
+    background: #0c1d33 !important;
+    color: #ffffff !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100%;
+    padding: 5px !important;
+    text-align: center !important;
+    white-space: normal !important;
+    text-decoration: none !important;
+}
+
+.slc-sidebar-logo {
+    display: block !important;
+    width: 150px !important;
+    height: 150px !important;
+    max-width: 100%;
+    object-fit: contain;
+    margin: 0 auto 14px auto !important;
+    opacity: 1 !important;
+}
+
+.slc-sidebar-title {
+    display: block !important;
+    width: 100%;
+    color: #ffffff !important;
+    font-size: 19px !important;
+    font-weight: 800 !important;
+    line-height: 1.35 !important;
+    letter-spacing: -0.3px;
+    text-align: center !important;
+    white-space: normal !important;
+}
+
+@media (max-width: 768px) {
+    .slc-sidebar-logo {
+        width: 120px !important;
+        height: 120px !important;
+    }
+
+    .slc-sidebar-title {
+        font-size: 16px !important;
+    }
+}
