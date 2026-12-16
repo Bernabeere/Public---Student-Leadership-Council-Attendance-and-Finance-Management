@@ -1,0 +1,1626 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SLC Management System{% endblock %}</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
+    <!-- OverlayScrollbars -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/styles/overlayscrollbars.min.css">
+
+    <!-- AdminLTE 4 -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/admin-lte@4.10.0/dist/css/adminlte.min.css">
+
+    <!-- SLC Custom Styles -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <!-- SLC Button Theme -->
+    <link rel="stylesheet" href="{% static 'css/slc-theme.css' %}">
+
+    <!-- SLC Print Layout (same look as the Annual Membership Records print) -->
+    <link rel="stylesheet" href="{% static 'css/slc-print.css' %}">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .global-welcome-heading,
+        .global-welcome-subtitle,
+        .global-account-role {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .global-welcome-address,
+        .global-account-position,
+        .global-welcome-logout {
+            font-family: 'Inter', sans-serif;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            min-height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* =========================================
+           HIDE ALL SCROLLBARS
+           KEEP SCROLLING FUNCTIONAL
+        ========================================= */
+
+        html,
+        body,
+        * {
+            scrollbar-width: none !important;
+            -ms-overflow-style: none !important;
+        }
+
+        html::-webkit-scrollbar,
+        body::-webkit-scrollbar,
+        *::-webkit-scrollbar {
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
+            background: transparent !important;
+        }
+
+        body {
+            background: #f3f6ff !important;
+        }
+
+        /* =========================================
+           MAIN APPLICATION LAYOUT
+        ========================================= */
+
+        body .app-wrapper {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            justify-content: flex-start !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-height: 100vh !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            grid-template-columns: none !important;
+            grid-template-rows: none !important;
+            grid-template-areas: none !important;
+            gap: 0 !important;
+            overflow: visible !important;
+        }
+
+        /* =========================================
+           GLOBAL SLC BANNER
+           FIXED AT THE TOP ON ALL PAGES
+        ========================================= */
+
+        .app-wrapper > .global-welcome-banner {
+            display: block !important;
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            z-index: 1030 !important;
+            flex: 0 0 auto !important;
+            align-self: stretch !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            grid-area: auto !important;
+        }
+
+        /* =========================================
+           MAIN CONTENT
+        ========================================= */
+
+        .app-wrapper > .app-main {
+            display: block !important;
+            position: relative !important;
+            flex: 1 0 auto !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            min-height: 0 !important;
+            margin: 0 !important;
+            padding: var(--slc-banner-height, 0px) 0 0 !important;
+            grid-area: auto !important;
+        }
+
+        .app-header,
+        .app-sidebar {
+            display: none !important;
+        }
+
+        .app-content {
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            padding-top: 20px;
+        }
+
+        .app-content-header {
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+
+        .app-content .container-fluid {
+            width: 100% !important;
+            max-width: 100% !important;
+            padding-left: 25px;
+            padding-right: 25px;
+        }
+
+        body.dashboard-page .app-content-header {
+            display: none !important;
+        }
+
+        body.dashboard-page .app-content {
+            padding-top: 20px;
+        }
+
+        /* =========================================
+           EDIT ANNUAL MEMBERSHIP - FIXED LAYOUT
+        ========================================= */
+
+        body.edit-annual-membership-page {
+            height: 100vh !important;
+            min-height: 100vh !important;
+            overflow: hidden !important;
+        }
+
+        body.edit-annual-membership-page .app-wrapper {
+            display: flex !important;
+            flex-direction: column !important;
+            height: 100vh !important;
+            min-height: 100vh !important;
+            overflow: hidden !important;
+        }
+
+        body.edit-annual-membership-page .global-welcome-banner {
+            position: relative !important;
+            top: auto !important;
+            left: auto !important;
+            right: auto !important;
+            flex: 0 0 auto !important;
+        }
+
+        body.edit-annual-membership-page .app-main {
+            display: flex !important;
+            flex: 1 1 auto !important;
+            flex-direction: column !important;
+            min-height: 0 !important;
+            padding-top: 0 !important;
+            overflow: hidden !important;
+        }
+
+        body.edit-annual-membership-page .app-content-header {
+            flex: 0 0 auto !important;
+        }
+
+        body.edit-annual-membership-page .app-content {
+            display: flex !important;
+            flex: 1 1 auto !important;
+            flex-direction: column !important;
+            min-height: 0 !important;
+            overflow: hidden !important;
+        }
+
+        body.edit-annual-membership-page .app-content > .container-fluid {
+            display: flex !important;
+            flex: 1 1 auto !important;
+            flex-direction: column !important;
+            min-height: 0 !important;
+            overflow: hidden !important;
+        }
+
+        /* =========================================
+           SHARED SLC WELCOME HEADER
+        ========================================= */
+
+        .global-welcome-banner {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            z-index: 1030 !important;
+            width: 100%;
+            box-sizing: border-box;
+            overflow: hidden;
+            isolation: isolate;
+            padding: 28px 35px;
+            color: #ffffff;
+            background: linear-gradient(
+                120deg,
+                #071b3a 0%,
+                #123f78 48%,
+                #1765b5 100%
+            );
+            box-shadow: 0 8px 25px rgba(7, 27, 58, 0.18);
+        }
+
+        .global-welcome-banner::before,
+        .global-welcome-banner::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .global-welcome-banner::before {
+            width: 280px;
+            height: 280px;
+            top: -170px;
+            right: 12%;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .global-welcome-banner::after {
+            width: 200px;
+            height: 200px;
+            bottom: -145px;
+            left: 35%;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* =========================================
+           ANIMATED WAVES
+        ========================================= */
+
+        .global-wave-layer {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 115px;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .global-wave-layer svg {
+            display: block;
+            width: 200%;
+            height: 100%;
+        }
+
+        .global-wave-one svg {
+            fill: rgba(255, 255, 255, 0.10);
+            animation: slcWaveFlow 22s linear infinite;
+        }
+
+        .global-wave-two {
+            height: 85px;
+            bottom: -5px;
+        }
+
+        .global-wave-two svg {
+            fill: rgba(74, 159, 255, 0.20);
+            animation: slcWaveFlow 16s linear infinite reverse;
+        }
+
+        @keyframes slcWaveFlow {
+            from {
+                transform: translateX(0);
+            }
+
+            to {
+                transform: translateX(-50%);
+            }
+        }
+
+        /* =========================================
+           HEADER CONTENT
+        ========================================= */
+
+        .global-welcome-content {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+            width: 100%;
+        }
+
+        .global-welcome-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            min-width: 0;
+        }
+
+        .global-welcome-logo {
+            display: block;
+            width: 95px;
+            height: 95px;
+            object-fit: contain;
+            flex-shrink: 0;
+            padding: 0;
+            border: none;
+            border-radius: 0;
+            background: transparent;
+            box-shadow: none;
+        }
+
+        .global-welcome-heading {
+            color: #ffffff;
+            font-size: 27px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin: 0 0 5px;
+        }
+
+        .global-welcome-subtitle {
+            color: rgba(255, 255, 255, 0.92);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            line-height: 1.2;
+            margin: 0 0 5px;
+        }
+
+        .global-welcome-address {
+            color: rgba(255, 255, 255, 0.78);
+            font-size: 12px;
+            line-height: 1.3;
+            margin: 0;
+        }
+
+        /* =========================================
+           ACCOUNT INFORMATION AND LOGOUT
+        ========================================= */
+
+        .global-welcome-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .global-account-position {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            text-align: right;
+            gap: 3px;
+        }
+
+        .global-account-label {
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .global-account-role {
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .global-welcome-logout {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 8px;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.12);
+            font-size: 13px;
+            font-weight: 700;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .global-welcome-logout:hover {
+            color: #123f78;
+            background: #ffffff;
+            border-color: #ffffff;
+        }
+
+        .global-account-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        a.global-welcome-logout {
+            text-decoration: none;
+        }
+
+        /* Page title row: title on the left, the back button at the upper right */
+        .slc-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            min-height: 34px;
+        }
+
+        .slc-back-main {
+            flex-shrink: 0;
+            margin-left: auto;
+        }
+
+        @media print {
+            .slc-back-main {
+                display: none !important;
+            }
+        }
+
+        /* =========================================
+           THREE-BAR ACCOUNT MENU (header)
+        ========================================= */
+
+        .slc-menu-toggle {
+            width: 48px;
+            height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.12);
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.18s ease, box-shadow 0.25s ease;
+        }
+
+        .slc-menu-toggle:hover,
+        .slc-menu-toggle[aria-expanded="true"] {
+            background: #ffffff;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+        }
+
+        .slc-menu-toggle:hover {
+            transform: translateY(-2px);
+        }
+
+        .slc-menu-toggle:focus-visible {
+            outline: 3px solid rgba(244, 173, 112, 0.85);
+            outline-offset: 2px;
+        }
+
+        .slc-bars {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+            width: 20px;
+        }
+
+        .slc-bars i {
+            display: block;
+            width: 100%;
+            height: 2.5px;
+            border-radius: 2px;
+            background: #ffffff;
+            transition: background 0.2s ease, width 0.2s ease;
+        }
+
+        .slc-menu-toggle:hover .slc-bars i,
+        .slc-menu-toggle[aria-expanded="true"] .slc-bars i {
+            background: #123f78;
+        }
+
+        .slc-menu-toggle:hover .slc-bars i:nth-child(2) {
+            width: 70%;
+        }
+
+        .slc-account-menu {
+            position: fixed;
+            top: 0;
+            right: 0;
+            z-index: 1100;
+            min-width: 218px;
+            padding: 8px;
+            border: 1px solid #e3eaf3;
+            border-radius: 14px;
+            background: #ffffff;
+            box-shadow: 0 18px 40px rgba(7, 27, 58, 0.32);
+        }
+
+        .slc-account-menu[hidden] {
+            display: none;
+        }
+
+        .slc-account-menu form {
+            margin: 0;
+        }
+
+        .slc-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 11px 12px;
+            border: 0;
+            border-radius: 10px;
+            background: transparent;
+            color: #142b49;
+            font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: left;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .slc-menu-item:hover,
+        .slc-menu-item:focus-visible {
+            background: #eef4fc;
+            color: #1765b5;
+            outline: none;
+        }
+
+        .slc-menu-item.danger {
+            color: #b32a3d;
+        }
+
+        .slc-menu-item.danger:hover,
+        .slc-menu-item.danger:focus-visible {
+            background: #fdecef;
+            color: #b32a3d;
+        }
+
+        @media print {
+            .slc-account-menu {
+                display: none !important;
+            }
+        }
+
+        /* Tablets: keep the fixed header on one row instead of stacking. */
+        @media (min-width: 577px) and (max-width: 992px) {
+
+            .global-welcome-banner {
+                padding: 14px 22px;
+            }
+
+            .global-welcome-banner .global-welcome-content {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                gap: 16px;
+            }
+
+            .global-welcome-banner .global-welcome-address {
+                display: none;
+            }
+
+            .global-welcome-banner .global-welcome-logo {
+                width: 68px;
+                height: 68px;
+            }
+
+            .global-welcome-banner .global-welcome-right {
+                width: auto;
+                flex-shrink: 0;
+                align-items: flex-end;
+            }
+
+            .global-welcome-banner .global-account-position {
+                align-items: flex-end;
+                text-align: right;
+            }
+
+            .global-account-actions {
+                flex-wrap: nowrap;
+            }
+        }
+
+        /* Keep the fixed header slim on phones so it leaves room to work. */
+        @media (max-width: 576px) {
+
+            .global-welcome-banner {
+                padding: 10px 14px;
+            }
+
+            .global-welcome-banner .global-welcome-address,
+            .global-welcome-banner .global-welcome-subtitle,
+            .global-welcome-banner .global-account-label {
+                display: none;
+            }
+
+            .global-welcome-banner .global-welcome-content {
+                gap: 8px;
+            }
+
+            .global-welcome-banner .global-welcome-left {
+                align-items: center;
+                gap: 10px;
+            }
+
+            .global-welcome-banner .global-welcome-logo {
+                width: 44px;
+                height: 44px;
+            }
+
+            .global-welcome-banner .global-welcome-heading {
+                margin: 0;
+                font-size: 16px;
+            }
+
+            .global-welcome-banner .global-welcome-right {
+                display: flex;
+                flex-direction: row;
+                flex-wrap: nowrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                width: 100%;
+            }
+
+            .global-welcome-banner .global-account-position {
+                align-items: flex-start;
+                text-align: left;
+            }
+
+            .global-welcome-banner .global-account-role {
+                font-size: 12.5px;
+            }
+
+            .global-account-actions {
+                flex-wrap: nowrap;
+            }
+
+            .global-welcome-banner .global-welcome-logout {
+                padding: 6px 11px;
+                font-size: 12px;
+            }
+        }
+
+        /* =========================================
+           MODAL STYLES
+        ========================================= */
+
+        .slc-modal-icon {
+            width: 64px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            font-size: 30px;
+        }
+
+        .slc-modal-icon.success {
+            color: #198754;
+            background: #d1e7dd;
+        }
+
+        .slc-modal-icon.warning {
+            color: #997404;
+            background: #fff3cd;
+        }
+
+        .slc-modal-icon.danger {
+            color: #dc3545;
+            background: #f8d7da;
+        }
+
+        .slc-modal-icon.info {
+            color: #0d6efd;
+            background: #cfe2ff;
+        }
+
+        .slc-modal-title {
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .slc-modal-message {
+            color: #6c757d;
+            text-align: center;
+            line-height: 1.6;
+            white-space: pre-line;
+        }
+
+        .slc-modal-footer {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            border-top: 0;
+            padding-top: 10px;
+        }
+
+        .slc-modal-footer .btn {
+            min-width: 115px;
+            font-weight: 600;
+        }
+
+        .slc-popup-card {
+            border: 0;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .slc-popup-card .modal-body {
+            padding: 30px 28px 18px;
+        }
+
+        .slc-popup-card .modal-footer {
+            padding: 0 28px 25px;
+        }
+
+        /* =========================================
+           FLOATING DJANGO TOAST NOTIFICATIONS
+        ========================================= */
+
+        .slc-toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+            width: min(420px, calc(100vw - 30px));
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            pointer-events: none;
+        }
+
+        .slc-toast {
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            width: 100%;
+            padding: 17px 42px 17px 17px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-left: 5px solid #0d6efd;
+            border-radius: 12px;
+            background: #ffffff;
+            box-shadow: 0 8px 30px rgba(15, 35, 65, 0.18);
+            color: #263445;
+            pointer-events: auto;
+            opacity: 0;
+            transform: translateX(25px);
+            animation: slcToastEnter 0.35s ease forwards;
+        }
+
+        .slc-toast.success {
+            border-left-color: #198754;
+        }
+
+        .slc-toast.error {
+            border-left-color: #dc3545;
+        }
+
+        .slc-toast.warning {
+            border-left-color: #ffc107;
+        }
+
+        .slc-toast.info {
+            border-left-color: #0d6efd;
+        }
+
+        .slc-toast-icon {
+            flex-shrink: 0;
+            font-size: 22px;
+            line-height: 1.3;
+        }
+
+        .slc-toast.success .slc-toast-icon {
+            color: #198754;
+        }
+
+        .slc-toast.error .slc-toast-icon {
+            color: #dc3545;
+        }
+
+        .slc-toast.warning .slc-toast-icon {
+            color: #b58100;
+        }
+
+        .slc-toast.info .slc-toast-icon {
+            color: #0d6efd;
+        }
+
+        .slc-toast-content {
+            flex: 1;
+            min-width: 0;
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.55;
+            overflow-wrap: anywhere;
+        }
+
+        .slc-toast-title {
+            display: block;
+            margin-bottom: 3px;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .slc-toast-close {
+            position: absolute;
+            top: 10px;
+            right: 11px;
+            border: 0;
+            padding: 3px;
+            background: transparent;
+            color: #7b8794;
+            font-size: 14px;
+            cursor: pointer;
+            opacity: 0.7;
+        }
+
+        .slc-toast-close:hover {
+            opacity: 1;
+            color: #263445;
+        }
+
+        .slc-toast.removing {
+            animation: slcToastExit 0.35s ease forwards;
+        }
+
+        @keyframes slcToastEnter {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slcToastExit {
+            to {
+                opacity: 0;
+                transform: translateX(25px);
+            }
+        }
+
+        /* =========================================
+           RESPONSIVE DESIGN
+        ========================================= */
+
+        @media (max-width: 992px) {
+            .global-welcome-banner {
+                padding: 24px 20px;
+            }
+
+            .global-welcome-content {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .global-welcome-right {
+                width: 100%;
+                align-items: flex-start;
+                justify-content: flex-start;
+            }
+
+            .global-account-position {
+                align-items: flex-start;
+                text-align: left;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .global-welcome-banner {
+                padding: 22px 15px;
+            }
+
+            .global-welcome-left {
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .global-welcome-logo {
+                width: 65px;
+                height: 65px;
+            }
+
+            .global-welcome-heading {
+                font-size: 19px;
+            }
+
+            .global-welcome-subtitle {
+                font-size: 9px;
+                letter-spacing: 1px;
+            }
+
+            .global-welcome-address {
+                font-size: 10px;
+                line-height: 1.5;
+            }
+
+            .global-welcome-right {
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .global-account-role {
+                font-size: 13px;
+            }
+
+            .global-welcome-logout {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+
+            .app-content .container-fluid {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+
+            .slc-modal-footer {
+                flex-direction: column-reverse;
+            }
+
+            .slc-modal-footer .btn {
+                width: 100%;
+            }
+
+            .slc-toast-container {
+                top: 12px;
+                right: 12px;
+                width: calc(100vw - 24px);
+            }
+        }
+
+        /* =========================================
+           ACCESSIBILITY
+        ========================================= */
+
+        @media (prefers-reduced-motion: reduce) {
+            .global-wave-one svg,
+            .global-wave-two svg {
+                animation: none !important;
+            }
+
+            .global-welcome-logout {
+                transition: none;
+            }
+
+            .slc-toast,
+            .slc-toast.removing {
+                animation: none;
+                opacity: 1;
+                transform: none;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="layout-fixed bg-body-tertiary{% if request.resolver_match.url_name == 'dashboard' %} dashboard-page{% endif %}{% if request.resolver_match.url_name == 'edit_annual_membership' %} edit-annual-membership-page{% endif %}">
+
+<div class="app-wrapper">
+
+    <!-- SHARED SLC WELCOME HEADER -->
+
+    <header class="global-welcome-banner">
+
+        <div class="global-banner-shapes" aria-hidden="true"></div>
+
+        <!-- First animated wave -->
+        <div class="global-wave-layer global-wave-one" aria-hidden="true">
+            <svg viewBox="0 0 2880 180" preserveAspectRatio="none">
+                <path d="
+                    M0,95
+                    C180,25 360,155 540,95
+                    S900,25 1080,95
+                    S1440,155 1620,95
+                    S1980,25 2160,95
+                    S2520,155 2700,95
+                    S2880,25 2880,95
+                    L2880,180 L0,180 Z
+                "></path>
+            </svg>
+        </div>
+
+        <!-- Second animated wave -->
+        <div class="global-wave-layer global-wave-two" aria-hidden="true">
+            <svg viewBox="0 0 2880 180" preserveAspectRatio="none">
+                <path d="
+                    M0,110
+                    C180,45 360,165 540,110
+                    S900,45 1080,110
+                    S1440,165 1620,110
+                    S1980,45 2160,110
+                    S2520,165 2700,110
+                    S2880,45 2880,110
+                    L2880,180 L0,180 Z
+                "></path>
+            </svg>
+        </div>
+
+        <!-- Header content -->
+        <div class="global-welcome-content">
+
+            <div class="global-welcome-left">
+
+                <img
+                    src="{% static 'images/slc-logo.png' %}"
+                    alt="SLC Logo"
+                    class="global-welcome-logo"
+                >
+
+                <div>
+
+                    <p class="global-welcome-subtitle">
+                        STUDENT LEADERSHIP COUNCIL MANAGEMENT SYSTEM
+                    </p>
+
+                    <h1 class="global-welcome-heading">
+                        Welcome,
+                        {% if request.user.get_full_name %}
+                            {{ request.user.get_full_name }}
+                        {% else %}
+                            {{ request.user.username }}
+                        {% endif %}
+                        !
+                    </h1>
+
+                    <p class="global-welcome-address">
+                        Purok Lemonsito, Mankilam, Tagum City, Davao del Norte
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- DYNAMIC ACCOUNT ROLE AND LOGOUT -->
+            <div class="global-welcome-right">
+
+                <div class="global-account-position">
+
+                    <span class="global-account-label">
+                        Logged in as
+                    </span>
+
+                    <span class="global-account-role">
+
+                        {% if request.user.is_superuser %}
+
+                            Administrator
+
+                        {% elif request.user.groups.all %}
+
+                            {% for group in request.user.groups.all %}
+                                {{ group.name }}{% if not forloop.last %}, {% endif %}
+                            {% endfor %}
+
+                        {% else %}
+
+                            No assigned position
+
+                        {% endif %}
+
+                    </span>
+
+                </div>
+
+                <!-- THREE-BAR ACCOUNT MENU: Change Password and Log Out -->
+                <div class="global-account-actions">
+
+                    <button
+                        type="button"
+                        class="slc-menu-toggle"
+                        id="slcMenuToggle"
+                        aria-haspopup="true"
+                        aria-expanded="false"
+                        aria-controls="slcAccountMenu"
+                        aria-label="Account menu"
+                        title="Account menu"
+                    >
+                        <span class="slc-bars" aria-hidden="true">
+                            <i></i>
+                            <i></i>
+                            <i></i>
+                        </span>
+                    </button>
+
+                    <div class="slc-account-menu" id="slcAccountMenu" role="menu" hidden>
+
+                        <a href="{% url 'change_password' %}" class="slc-menu-item" role="menuitem">
+                            <i class="bi bi-key"></i>
+                            Change Password
+                        </a>
+
+                        <form method="POST" action="{% url 'logout' %}">
+                            {% csrf_token %}
+
+                            <button type="submit" class="slc-menu-item danger" role="menuitem">
+                                <i class="bi bi-box-arrow-right"></i>
+                                Log Out
+                            </button>
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="app-main">
+
+        <!-- PAGE TITLE -->
+        <div class="app-content-header">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-sm-12 slc-title-row">
+                        <h3 class="mb-0">
+                            {% block page_title %}{% endblock %}
+                        </h3>
+
+                        {% if request.resolver_match.url_name != 'dashboard' %}
+                            <a href="{% url 'dashboard' %}" class="btn btn-outline-primary btn-sm slc-back-main d-print-none">
+                                <i class="bi bi-arrow-left"></i>
+                                Back to Main
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="app-content">
+            <div class="container-fluid">
+
+                {% block content %}
+                {% endblock %}
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Shared footer removed -->
+
+</div>
+
+
+<!-- FLOATING DJANGO MESSAGE TOASTS -->
+
+{% if messages %}
+<div class="slc-toast-container"
+     id="slcToastContainer"
+     aria-live="polite"
+     aria-atomic="false">
+
+    {% for message in messages %}
+
+        <div class="slc-toast
+            {% if 'success' in message.tags %}success
+            {% elif 'error' in message.tags %}error
+            {% elif 'warning' in message.tags %}warning
+            {% else %}info{% endif %}"
+            role="status">
+
+            <div class="slc-toast-icon">
+
+                {% if 'success' in message.tags %}
+                    <i class="bi bi-check-circle-fill"></i>
+                {% elif 'error' in message.tags %}
+                    <i class="bi bi-x-circle-fill"></i>
+                {% elif 'warning' in message.tags %}
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                {% else %}
+                    <i class="bi bi-info-circle-fill"></i>
+                {% endif %}
+
+            </div>
+
+            <div class="slc-toast-content">
+
+                <span class="slc-toast-title">
+                    {% if 'success' in message.tags %}
+                        Success
+                    {% elif 'error' in message.tags %}
+                        Error
+                    {% elif 'warning' in message.tags %}
+                        Warning
+                    {% else %}
+                        Information
+                    {% endif %}
+                </span>
+
+                {{ message }}
+
+            </div>
+
+            <button type="button"
+                    class="slc-toast-close"
+                    aria-label="Close notification">
+                <i class="bi bi-x-lg"></i>
+            </button>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+{% endif %}
+
+
+<!-- GLOBAL SLC POPUP MODAL -->
+
+<div class="modal fade"
+     id="slcGlobalPopup"
+     tabindex="-1"
+     aria-labelledby="slcPopupTitle"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content slc-popup-card">
+
+            <div class="modal-body">
+
+                <div id="slcPopupIcon" class="slc-modal-icon info">
+                    <i class="bi bi-info-circle-fill"></i>
+                </div>
+
+                <h5 class="slc-modal-title" id="slcPopupTitle">
+                    Notification
+                </h5>
+
+                <p class="slc-modal-message mb-0" id="slcPopupMessage">
+                    Popup message
+                </p>
+
+            </div>
+
+            <div class="modal-footer slc-modal-footer">
+
+                <button type="button"
+                        class="btn btn-light border"
+                        id="slcPopupCancel"
+                        data-bs-dismiss="modal">
+                    Cancel
+                </button>
+
+                <button type="button"
+                        class="btn btn-primary"
+                        id="slcPopupConfirm">
+                    OK
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- REQUIRED JAVASCRIPT -->
+
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/browser/overlayscrollbars.browser.es6.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/admin-lte@4.10.0/dist/js/adminlte.min.js"></script>
+
+
+<!-- GLOBAL SLC POPUP AND TOAST FUNCTIONS -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    /* =========================================
+       FIXED GLOBAL BANNER HEIGHT ADJUSTMENT
+    ========================================= */
+
+    const banner = document.querySelector(".global-welcome-banner");
+    const appMain = document.querySelector(".app-main");
+    const isEditMembershipPage =
+        document.body.classList.contains("edit-annual-membership-page");
+
+    function updateBannerHeight() {
+
+        if (!banner || !appMain || isEditMembershipPage) {
+            return;
+        }
+
+        const bannerHeight = banner.getBoundingClientRect().height;
+
+        document.documentElement.style.setProperty(
+            "--slc-banner-height",
+            bannerHeight + "px"
+        );
+    }
+
+    if (banner && appMain && !isEditMembershipPage) {
+
+        updateBannerHeight();
+
+        if ("ResizeObserver" in window) {
+            const bannerObserver = new ResizeObserver(function () {
+                updateBannerHeight();
+            });
+
+            bannerObserver.observe(banner);
+        }
+
+        window.addEventListener("resize", updateBannerHeight);
+        window.addEventListener("load", updateBannerHeight);
+
+        requestAnimationFrame(updateBannerHeight);
+    }
+
+
+    /* =========================================
+       FLOATING TOAST NOTIFICATIONS
+    ========================================= */
+
+    const toastContainer = document.getElementById("slcToastContainer");
+
+    function dismissToast(toast) {
+        if (!toast || toast.classList.contains("removing")) {
+            return;
+        }
+
+        toast.classList.add("removing");
+
+        toast.addEventListener("animationend", function () {
+            toast.remove();
+        }, { once: true });
+
+        setTimeout(function () {
+            if (toast.isConnected) {
+                toast.remove();
+            }
+        }, 450);
+    }
+
+    if (toastContainer) {
+
+        const toasts = toastContainer.querySelectorAll(".slc-toast");
+
+        toasts.forEach(function (toast) {
+
+            const closeButton = toast.querySelector(".slc-toast-close");
+
+            if (closeButton) {
+                closeButton.addEventListener("click", function () {
+                    dismissToast(toast);
+                });
+            }
+
+            setTimeout(function () {
+                dismissToast(toast);
+            }, 5000);
+
+        });
+
+    }
+
+
+    /* =========================================
+       GLOBAL POPUP MODAL
+    ========================================= */
+
+    const popupElement = document.getElementById("slcGlobalPopup");
+    const popupTitle = document.getElementById("slcPopupTitle");
+    const popupMessage = document.getElementById("slcPopupMessage");
+    const popupIcon = document.getElementById("slcPopupIcon");
+    const confirmButton = document.getElementById("slcPopupConfirm");
+    const cancelButton = document.getElementById("slcPopupCancel");
+
+    const popup = new bootstrap.Modal(popupElement);
+
+    let pendingAction = null;
+
+    const popupTypes = {
+        success: {
+            icon: "bi-check-circle-fill",
+            color: "success",
+            button: "btn-success",
+            title: "Success"
+        },
+        warning: {
+            icon: "bi-exclamation-triangle-fill",
+            color: "warning",
+            button: "btn-warning",
+            title: "Warning"
+        },
+        error: {
+            icon: "bi-x-circle-fill",
+            color: "danger",
+            button: "btn-danger",
+            title: "Something went wrong"
+        },
+        danger: {
+            icon: "bi-x-circle-fill",
+            color: "danger",
+            button: "btn-danger",
+            title: "Please confirm"
+        },
+        info: {
+            icon: "bi-info-circle-fill",
+            color: "info",
+            button: "btn-primary",
+            title: "Information"
+        }
+    };
+
+    function showPopup(options = {}) {
+
+        const type = options.type || "info";
+        const settings = popupTypes[type] || popupTypes.info;
+
+        popupTitle.textContent = options.title || settings.title;
+        popupMessage.textContent = options.message || "";
+
+        popupIcon.className = "slc-modal-icon " + settings.color;
+        popupIcon.innerHTML = '<i class="bi ' + settings.icon + '"></i>';
+
+        confirmButton.className = "btn " + settings.button;
+        confirmButton.textContent = options.confirmText || "OK";
+
+        cancelButton.textContent = options.cancelText || "Cancel";
+        cancelButton.style.display = options.showCancel ? "" : "none";
+
+        pendingAction = options.onConfirm || null;
+
+        popup.show();
+    }
+
+    confirmButton.addEventListener("click", function () {
+
+        const action = pendingAction;
+        pendingAction = null;
+
+        popup.hide();
+
+        if (typeof action === "function") {
+            action();
+        }
+    });
+
+    popupElement.addEventListener("hidden.bs.modal", function () {
+        pendingAction = null;
+    });
+
+    window.slcPopup = {
+
+        alert: function (message, type = "info", title = "") {
+            showPopup({
+                type: type,
+                title: title,
+                message: message,
+                confirmText: "OK",
+                showCancel: false
+            });
+        },
+
+        confirm: function (options = {}) {
+            showPopup({
+                type: options.type || "warning",
+                title: options.title || "Please confirm",
+                message: options.message || "Are you sure you want to continue?",
+                confirmText: options.confirmText || "Confirm",
+                cancelText: options.cancelText || "Cancel",
+                showCancel: true,
+                onConfirm: options.onConfirm
+            });
+        }
+    };
+
+
+    /* =========================================
+       GLOBAL CONFIRMATION FOR FORMS AND BUTTONS
+    ========================================= */
+
+    document.addEventListener("click", function (event) {
+
+        const trigger = event.target.closest("[data-confirm]");
+
+        if (!trigger) {
+            return;
+        }
+
+        event.preventDefault();
+
+        const message = trigger.getAttribute("data-confirm");
+        const title = trigger.getAttribute("data-confirm-title") || "Please confirm";
+        const type = trigger.getAttribute("data-confirm-type") || "warning";
+        const confirmText = trigger.getAttribute("data-confirm-button") || "Confirm";
+
+        window.slcPopup.confirm({
+            title: title,
+            message: message,
+            type: type,
+            confirmText: confirmText,
+            onConfirm: function () {
+
+                if (trigger.tagName === "A") {
+                    window.location.href = trigger.href;
+                    return;
+                }
+
+                const form = trigger.closest("form");
+
+                if (form) {
+
+                    if (trigger.tagName === "BUTTON" && trigger.type === "submit") {
+                        const hiddenDecision = form.querySelector('input[name="decision"]');
+
+                        if (hiddenDecision && trigger.value) {
+                            hiddenDecision.value = trigger.value;
+                        }
+                    }
+
+                    if (typeof form.requestSubmit === "function") {
+                        form.requestSubmit(trigger.type === "submit" ? trigger : undefined);
+                    } else {
+                        form.submit();
+                    }
+
+                    return;
+                }
+
+                if (trigger.tagName === "BUTTON" && trigger.type === "submit") {
+                    trigger.click();
+                }
+            }
+        });
+    });
+
+});
+</script>
+
+<script src="{% static 'js/slc-ui.js' %}"></script>
+<script src="{% static 'js/slc-print.js' %}"></script>
+
+{% block extra_js %}{% endblock %}
+
+<!-- HIDDEN RECEIPT PRINT FRAME -->
+<iframe
+    name="slcReceiptPrintFrame"
+    id="slcReceiptPrintFrame"
+    title="Receipt print frame"
+    aria-hidden="true"
+    tabindex="-1"
+    style="
+        position: fixed;
+        left: -10000px;
+        top: 0;
+        width: 1px;
+        height: 1px;
+        border: 0;
+    "
+></iframe>
+
+</body>
+</html>

@@ -1,0 +1,513 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }} | SLC Management System{% endblock %}
+
+{% block content %}
+
+<style>
+    .void-payment-container {
+        max-width: 750px;
+        margin: 25px auto;
+    }
+
+    .void-payment-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+    }
+
+    .void-payment-header {
+        padding: 20px 24px;
+        background: #fff5f5;
+        border-bottom: 1px solid #fecaca;
+    }
+
+    .void-payment-header h4 {
+        margin: 0;
+        color: #b42318;
+        font-weight: 700;
+    }
+
+    .void-payment-header p {
+        margin: 6px 0 0;
+        color: #7f1d1d;
+        font-size: 13px;
+    }
+
+    .void-payment-body {
+        padding: 24px;
+    }
+
+    .payment-information {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 22px;
+    }
+
+    .payment-information td {
+        padding: 10px;
+        border-bottom: 1px solid #eee;
+        vertical-align: top;
+    }
+
+    .payment-information td:first-child {
+        width: 38%;
+        font-weight: 600;
+        color: #555;
+    }
+
+    .void-warning {
+        padding: 14px;
+        background: #fff7ed;
+        border: 1px solid #fed7aa;
+        border-radius: 8px;
+        color: #9a3412;
+        font-size: 13px;
+        margin-bottom: 20px;
+    }
+
+    .void-reason-label {
+        display: block;
+        font-weight: 700;
+        margin-bottom: 7px;
+    }
+
+    .void-reason-field {
+        width: 100%;
+        min-height: 120px;
+        padding: 12px;
+        border: 1px solid #ced4da;
+        border-radius: 7px;
+        resize: vertical;
+    }
+
+    .void-reason-field:focus {
+        outline: none;
+        border-color: #dc3545;
+        box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.12);
+    }
+
+    .void-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 22px;
+        flex-wrap: wrap;
+    }
+
+    .void-button {
+        border: none;
+        border-radius: 7px;
+        padding: 10px 18px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background .2s ease, transform .2s ease;
+    }
+
+    .void-button-danger {
+        background: #dc3545;
+        color: white;
+    }
+
+    .void-button-danger:hover {
+        background: #b02a37;
+        color: white;
+    }
+
+    .void-button-cancel {
+        background: #64748b;
+        color: white;
+        text-decoration: none;
+    }
+
+    .void-button-cancel:hover {
+        background: #475569;
+        color: white;
+    }
+
+    .field-error {
+        color: #dc3545;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    /* Void confirmation modal */
+    .void-confirm-modal .modal-content {
+        border: 0;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 15px 45px rgba(0, 0, 0, .20);
+    }
+
+    .void-confirm-modal .modal-header {
+        border-bottom: 0;
+        padding: 25px 25px 10px;
+        justify-content: center;
+        position: relative;
+    }
+
+    .void-confirm-modal .modal-header .btn-close {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+    }
+
+    .void-confirm-icon {
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        background: #fff0f0;
+        color: #dc3545;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        margin: 0 auto;
+    }
+
+    .void-confirm-modal .modal-body {
+        text-align: center;
+        padding: 15px 28px 25px;
+    }
+
+    .void-confirm-title {
+        color: #212529;
+        font-size: 21px;
+        font-weight: 700;
+        margin: 12px 0 8px;
+    }
+
+    .void-confirm-description {
+        color: #6c757d;
+        font-size: 14px;
+        line-height: 1.6;
+        margin-bottom: 18px;
+    }
+
+    .void-confirm-details {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 10px;
+        padding: 13px 16px;
+        text-align: left;
+        margin-bottom: 18px;
+    }
+
+    .void-confirm-details small {
+        display: block;
+        color: #6c757d;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        margin-bottom: 4px;
+    }
+
+    .void-confirm-details strong {
+        display: block;
+        color: #212529;
+        font-size: 15px;
+        overflow-wrap: anywhere;
+    }
+
+    .void-confirm-warning {
+        background: #fff5f5;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        border-radius: 8px;
+        padding: 11px 13px;
+        font-size: 12px;
+        text-align: left;
+    }
+
+    .void-confirm-modal .modal-footer {
+        border-top: 1px solid #f0f0f0;
+        padding: 16px 24px 22px;
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .void-modal-button {
+        min-width: 145px;
+        border-radius: 8px;
+        padding: 10px 16px;
+        font-weight: 600;
+        border: 0;
+    }
+
+    .void-modal-cancel {
+        background: #e9ecef;
+        color: #495057;
+    }
+
+    .void-modal-cancel:hover {
+        background: #dee2e6;
+    }
+
+    .void-modal-confirm {
+        background: #dc3545;
+        color: white;
+    }
+
+    .void-modal-confirm:hover {
+        background: #b02a37;
+    }
+
+    @media (max-width: 576px) {
+        .void-payment-body {
+            padding: 18px;
+        }
+
+        .payment-information td:first-child {
+            width: 42%;
+        }
+
+        .void-confirm-modal .modal-footer {
+            flex-direction: column-reverse;
+        }
+
+        .void-modal-button {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="void-payment-container">
+
+    <div class="void-payment-card">
+
+        <div class="void-payment-header">
+            <h4>
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                {{ page_title }}
+            </h4>
+
+            <p>
+                Review the payment information and provide a reason before proceeding.
+            </p>
+        </div>
+
+        <div class="void-payment-body">
+
+            <div class="void-warning">
+                <strong>Important:</strong>
+                Voiding a payment does not permanently delete the record.
+                The original receipt number and payment history will be retained
+                for audit purposes. The payment will no longer count toward the
+                student's paid balance.
+            </div>
+
+            <h6 class="fw-bold mb-3">Payment Information</h6>
+
+            <table class="payment-information">
+
+                <tr>
+                    <td>Receipt Number</td>
+                    <td>{{ payment.receipt_number|default:"—" }}</td>
+                </tr>
+
+                <tr>
+                    <td>Payment Date</td>
+                    <td>{{ payment.payment_date|date:"F d, Y" }}</td>
+                </tr>
+
+                <tr>
+                    <td>Amount</td>
+                    <td class="fw-bold">
+                        ₱{{ payment.amount|floatformat:2 }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Payment Method</td>
+                    <td>
+                        {{ payment.get_payment_method_display|default:payment.payment_method }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Student</td>
+                    <td>
+                        {% if payment.membership %}
+                            {{ payment.membership.member.last_name }},
+                            {{ payment.membership.member.first_name }}
+
+                        {% elif payment.fine_charge %}
+                            {{ payment.fine_charge.attendance_record.member.last_name }},
+                            {{ payment.fine_charge.attendance_record.member.first_name }}
+
+                        {% elif payment.student_contribution %}
+                            {{ payment.student_contribution.member.last_name }},
+                            {{ payment.student_contribution.member.first_name }}
+
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                </tr>
+
+            </table>
+
+            <form method="POST" id="voidPaymentForm">
+
+                {% csrf_token %}
+
+                <label class="void-reason-label" for="{{ form.void_reason.id_for_label }}">
+                    Reason for Voiding
+                    <span class="text-danger">*</span>
+                </label>
+
+                {{ form.void_reason }}
+
+                {% if form.void_reason.errors %}
+                    {% for error in form.void_reason.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+
+                {% if form.non_field_errors %}
+                    {% for error in form.non_field_errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+
+                <div class="void-actions">
+
+                    <a href="{% url 'student_financial_report' %}"
+                       class="void-button void-button-cancel">
+                        <i class="bi bi-arrow-left me-1"></i>
+                        Cancel
+                    </a>
+
+                    <button type="button"
+                            class="void-button void-button-danger"
+                            data-bs-toggle="modal"
+                            data-bs-target="#voidConfirmationModal">
+
+                        <i class="bi bi-x-circle me-1"></i>
+                        Void Payment
+
+                    </button>
+
+                </div>
+
+                <!-- Void Confirmation Modal -->
+                <div class="modal fade void-confirm-modal"
+                     id="voidConfirmationModal"
+                     tabindex="-1"
+                     aria-labelledby="voidConfirmationTitle"
+                     aria-hidden="true">
+
+                    <div class="modal-dialog modal-dialog-centered">
+
+                        <div class="modal-content">
+
+                            <div class="modal-header">
+
+                                <div class="void-confirm-icon">
+                                    <i class="bi bi-exclamation-triangle-fill"></i>
+                                </div>
+
+                                <button type="button"
+                                        class="btn-close"
+                                        data-bs-dismiss="modal"
+                                        aria-label="Close">
+                                </button>
+
+                            </div>
+
+                            <div class="modal-body">
+
+                                <h5 class="void-confirm-title"
+                                    id="voidConfirmationTitle">
+                                    Confirm Payment Voiding
+                                </h5>
+
+                                <p class="void-confirm-description">
+                                    Are you sure you want to void this payment?
+                                    Please review the details before confirming.
+                                </p>
+
+                                <div class="void-confirm-details">
+
+                                    <div class="mb-3">
+                                        <small>Receipt Number</small>
+                                        <strong>
+                                            {{ payment.receipt_number|default:"—" }}
+                                        </strong>
+                                    </div>
+
+                                    <div>
+                                        <small>Payment Amount</small>
+                                        <strong>
+                                            ₱{{ payment.amount|floatformat:2 }}
+                                        </strong>
+                                    </div>
+
+                                </div>
+
+                                <div class="void-confirm-warning">
+                                    <i class="bi bi-info-circle-fill me-1"></i>
+                                    This action will be recorded in the payment
+                                    audit history. The payment will no longer
+                                    count toward the student's paid balance.
+                                </div>
+
+                            </div>
+
+                            <div class="modal-footer">
+
+                                <button type="button"
+                                        class="void-modal-button void-modal-cancel"
+                                        data-bs-dismiss="modal">
+                                    Cancel
+                                </button>
+
+                                <button type="submit"
+                                        form="voidPaymentForm"
+                                        class="void-modal-button void-modal-confirm">
+
+                                    <i class="bi bi-x-circle-fill me-1"></i>
+                                    Yes, Void Payment
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const reasonField = document.getElementById(
+        "{{ form.void_reason.id_for_label }}"
+    );
+
+    if (reasonField) {
+        reasonField.classList.add("void-reason-field");
+
+        reasonField.setAttribute(
+            "placeholder",
+            "Enter the reason why this payment must be voided..."
+        );
+    }
+
+});
+</script>
+
+{% endblock %}

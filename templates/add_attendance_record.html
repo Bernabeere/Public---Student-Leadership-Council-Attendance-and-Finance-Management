@@ -1,0 +1,377 @@
+
+{% extends "base.html" %}
+
+{% block title %}Add Attendance Student{% endblock %}
+{% block page_title %}Add Attendance Student{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <p class="text-muted mb-0">
+                Add an existing SLC member to this attendance session.
+            </p>
+        </div>
+
+        <a href="{% url 'attendance_session_detail' session.id %}"
+           class="btn btn-light border">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Session
+        </a>
+    </div>
+
+    <!-- SESSION INFORMATION -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <small class="text-muted d-block">Attendance Session</small>
+                    <strong>{{ session.title }}</strong>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted d-block">Academic Year</small>
+                    <strong>{{ session.school_year }}</strong>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted d-block">Attendance Date</small>
+                    <strong>{{ session.date|date:"F d, Y" }}</strong>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted d-block">Session Status</small>
+                    {% if session.status == "ONGOING" %}
+                        <span class="badge bg-success">Ongoing</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Scheduled</span>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD STUDENT FORM -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-person-plus me-2"></i>
+                        Select Student
+                    </h5>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Search using the student's Student ID Number or name.
+                        Select the correct student from the results.
+                    </div>
+
+                    <form method="POST" id="attendanceStudentForm">
+                        {% csrf_token %}
+
+                        <!-- STUDENT SEARCH -->
+                        <div class="mb-3">
+
+                            <label for="attendance-student-search"
+                                   class="form-label fw-semibold">
+                                Search Student
+                                <span class="text-danger">*</span>
+                            </label>
+
+                            {{ form.member_search }}
+
+                            <div class="form-text">
+                                Enter at least two characters to search.
+                            </div>
+
+                            {% if form.member_search.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ form.member_search.errors }}
+                                </div>
+                            {% endif %}
+
+                            <!-- SEARCH RESULTS -->
+                            <div id="studentSearchResults"
+                                 class="list-group mt-2"
+                                 style="display: none;">
+                            </div>
+
+                            <div id="studentSearchMessage"
+                                 class="small mt-2 text-muted">
+                            </div>
+
+                        </div>
+
+                        <!-- SELECTED STUDENT -->
+                        <div id="selectedStudentCard"
+                             class="alert alert-success"
+                             style="display: none;">
+
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <strong>
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        Selected Student
+                                    </strong>
+
+                                    <div id="selectedStudentName"
+                                         class="mt-2 fw-semibold">
+                                    </div>
+
+                                    <small id="selectedStudentID"
+                                           class="text-muted">
+                                    </small>
+                                </div>
+
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger"
+                                        id="removeSelectedStudent">
+                                    Change
+                                </button>
+                            </div>
+
+                        </div>
+
+                        <!-- HIDDEN MEMBER FIELD -->
+                        {{ form.member }}
+
+                        {% if form.member.errors %}
+                            <div class="text-danger small mb-3">
+                                {{ form.member.errors }}
+                            </div>
+                        {% endif %}
+
+                        <!-- REMARKS -->
+                        <div class="mb-4">
+                            <label for="{{ form.remarks.id_for_label }}"
+                                   class="form-label fw-semibold">
+                                Remarks
+                            </label>
+
+                            {{ form.remarks }}
+
+                            {% if form.remarks.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ form.remarks.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- GENERAL FORM ERRORS -->
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                        <!-- BUTTONS -->
+                        <div class="d-flex flex-wrap justify-content-end gap-2">
+
+                            <a href="{% url 'attendance_session_detail' session.id %}"
+                               class="btn btn-light border">
+                                Cancel
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-primary"
+                                    id="submitAttendanceStudent"
+                                    disabled>
+                                <i class="bi bi-person-check me-1"></i>
+                                Add Attendance Student
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- STUDENT SEARCH SCRIPT -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("attendance-student-search");
+    const memberField = document.getElementById("id_member");
+    const resultsContainer = document.getElementById("studentSearchResults");
+    const messageContainer = document.getElementById("studentSearchMessage");
+
+    const selectedCard = document.getElementById("selectedStudentCard");
+    const selectedName = document.getElementById("selectedStudentName");
+    const selectedID = document.getElementById("selectedStudentID");
+
+    const submitButton = document.getElementById("submitAttendanceStudent");
+    const removeButton = document.getElementById("removeSelectedStudent");
+
+    const searchURL = "{% url 'search_students' %}";
+
+    let searchTimer = null;
+
+    function clearResults() {
+        resultsContainer.innerHTML = "";
+        resultsContainer.style.display = "none";
+    }
+
+    function selectStudent(student) {
+
+        memberField.value = student.id;
+
+        selectedName.textContent = student.name;
+        selectedID.textContent = "Student ID: " + student.student_id;
+
+        selectedCard.style.display = "block";
+        searchInput.style.display = "none";
+
+        clearResults();
+
+        messageContainer.textContent = "";
+
+        submitButton.disabled = false;
+    }
+
+    function resetStudentSelection() {
+
+        memberField.value = "";
+
+        selectedCard.style.display = "none";
+        searchInput.style.display = "block";
+
+        searchInput.value = "";
+        searchInput.focus();
+
+        submitButton.disabled = true;
+
+        clearResults();
+        messageContainer.textContent = "";
+    }
+
+    async function searchStudents(query) {
+
+        if (query.length < 2) {
+            clearResults();
+            messageContainer.textContent =
+                "Enter at least two characters to search.";
+            return;
+        }
+
+        messageContainer.textContent = "Searching students...";
+        clearResults();
+
+        try {
+
+            const response = await fetch(
+                searchURL + "?q=" + encodeURIComponent(query),
+                {
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest"
+                    }
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to search students.");
+            }
+
+            const data = await response.json();
+
+            clearResults();
+
+            if (!data.results || data.results.length === 0) {
+                messageContainer.textContent =
+                    "No matching students found.";
+                return;
+            }
+
+            messageContainer.textContent =
+                data.results.length + " matching student(s) found.";
+
+            data.results.forEach(function (student) {
+
+                const button = document.createElement("button");
+
+                button.type = "button";
+                button.className =
+                    "list-group-item list-group-item-action";
+
+                const name = document.createElement("strong");
+                name.textContent = student.name;
+
+                const id = document.createElement("small");
+                id.className = "d-block text-muted";
+                id.textContent = "Student ID: " + student.student_id;
+
+                button.appendChild(name);
+                button.appendChild(id);
+
+                button.addEventListener("click", function () {
+                    selectStudent(student);
+                });
+
+                resultsContainer.appendChild(button);
+
+            });
+
+            resultsContainer.style.display = "block";
+
+        } catch (error) {
+
+            clearResults();
+
+            messageContainer.textContent =
+                "An error occurred while searching. Please try again.";
+
+            console.error(error);
+
+        }
+    }
+
+    searchInput.addEventListener("input", function () {
+
+        clearTimeout(searchTimer);
+
+        const query = searchInput.value.trim();
+
+        searchTimer = setTimeout(function () {
+            searchStudents(query);
+        }, 300);
+
+    });
+
+    removeButton.addEventListener("click", resetStudentSelection);
+
+    document.getElementById("attendanceStudentForm")
+        .addEventListener("submit", function (event) {
+
+            if (!memberField.value) {
+                event.preventDefault();
+
+                alert("Please search and select a student first.");
+                return;
+            }
+
+            submitButton.disabled = true;
+            submitButton.innerHTML =
+                '<i class="bi bi-hourglass-split me-1"></i> Saving...';
+
+        });
+
+});
+</script>
+
+{% endblock %}

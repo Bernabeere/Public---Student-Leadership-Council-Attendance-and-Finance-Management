@@ -1,0 +1,54 @@
+
+<div class="d-flex flex-wrap justify-content-center align-items-center gap-1">
+
+    {% if payment.status == "VOIDED" %}
+        <span class="badge text-bg-danger align-self-center">
+            VOIDED
+        </span>
+    {% endif %}
+
+    {% if payment.receipt_number %}
+        <form
+            method="POST"
+            action="{% url reprint_url payment.id %}"
+            target="slcReceiptPrintFrame"
+            class="d-inline-flex m-0"
+        >
+            {% csrf_token %}
+
+            <button
+                type="submit"
+                class="btn btn-sm btn-outline-primary"
+                title="Reprint receipt and record the reprint in the audit history"
+            >
+                <i class="bi bi-printer me-1"></i>
+                Reprint
+            </button>
+        </form>
+    {% endif %}
+
+    {% if payment.status != "VOIDED" %}
+
+        {% if is_treasurer %}
+            <a
+                href="{% url edit_url payment.id %}"
+                class="btn btn-sm btn-outline-warning"
+                title="Edit payment information"
+            >
+                <i class="bi bi-pencil-square me-1"></i>
+                Edit
+            </a>
+        {% endif %}
+
+        <a
+            href="{% url void_url payment.id %}"
+            class="btn btn-sm btn-outline-danger"
+            title="Void this payment"
+        >
+            <i class="bi bi-x-circle me-1"></i>
+            Void
+        </a>
+
+    {% endif %}
+
+</div>

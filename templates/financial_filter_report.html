@@ -1,0 +1,1299 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}Financial Report{% endblock %}
+
+{% block content %}
+
+<style>
+    /* Page setup for printing: wide table, so A4 landscape. The print
+       design itself (same as the Annual Membership Records print) is in
+       css/slc-print.css. */
+    @page {
+        size: A4 landscape;
+        margin: 0.25in 0;
+    }
+
+    /* ---------- FILTER CARD ---------- */
+
+    .ff-card {
+        margin-bottom: 18px;
+        border: 1px solid #e3eaf3;
+        border-radius: 16px;
+        background: #ffffff;
+        box-shadow: 0 6px 22px rgba(20, 43, 73, 0.06);
+    }
+
+    .ff-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 14px 20px;
+        border-bottom: 1px solid #edf1f7;
+        color: #142b49;
+        font-weight: 800;
+    }
+
+    .ff-auto {
+        color: #7a889c;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .ff-card-body {
+        padding: 18px 20px 20px;
+    }
+
+    .ff-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        gap: 14px 16px;
+    }
+
+    .ff-spaced {
+        margin-top: 16px;
+    }
+
+    .ff-wide {
+        grid-column: span 2;
+    }
+
+    .ff-field label,
+    .ff-label {
+        display: block;
+        margin-bottom: 5px;
+        color: #6a7b92;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+    }
+
+    .ff-field select,
+    .ff-field input[type="date"],
+    .ff-combo input[type="text"],
+    .ff-multi-btn {
+        width: 100%;
+        height: 40px;
+        padding: 0 12px;
+        border: 1.5px solid #dbe4ef;
+        border-radius: 11px;
+        background: #ffffff;
+        color: #142b49;
+        font-size: 14px;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .ff-field select:focus,
+    .ff-field input[type="date"]:focus,
+    .ff-combo input[type="text"]:focus,
+    .ff-multi-btn:focus-visible,
+    .ff-multi.open .ff-multi-btn {
+        border-color: #2f8be0;
+        box-shadow: 0 0 0 4px rgba(47, 139, 224, 0.14);
+    }
+
+    /* ---------- "WHAT TO INCLUDE" DROPDOWN ---------- */
+
+    .ff-multi {
+        position: relative;
+    }
+
+    .ff-multi-btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .ff-multi-btn span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .ff-caret {
+        flex-shrink: 0;
+        width: 0;
+        height: 0;
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+        border-top: 6px solid #6a7b92;
+        transition: transform 0.2s ease;
+    }
+
+    .ff-multi.open .ff-caret {
+        transform: rotate(180deg);
+    }
+
+    .ff-multi-panel,
+    .ff-combo-list {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        right: 0;
+        z-index: 50;
+        border: 1px solid #dbe4ef;
+        border-radius: 12px;
+        background: #ffffff;
+        box-shadow: 0 16px 36px rgba(20, 43, 73, 0.18);
+    }
+
+    .ff-multi-panel {
+        min-width: 220px;
+        padding: 8px;
+    }
+
+    .ff-multi-item {
+        display: flex !important;
+        align-items: center;
+        gap: 10px;
+        margin: 0 !important;
+        padding: 9px 10px;
+        border-radius: 9px;
+        color: #33445c !important;
+        font-size: 14px !important;
+        font-weight: 600 !important;
+        letter-spacing: 0 !important;
+        text-transform: none !important;
+        cursor: pointer;
+    }
+
+    .ff-multi-item:hover {
+        background: #eef4fc;
+    }
+
+    .ff-multi-item input {
+        width: 17px;
+        height: 17px;
+        accent-color: #1765b5;
+    }
+
+    /* ---------- SEARCHABLE "SESSION / ACTIVITY" DROPDOWN ---------- */
+
+    .ff-combo {
+        position: relative;
+    }
+
+    .ff-combo input[type="text"] {
+        padding-right: 36px;
+    }
+
+    .ff-combo-clear {
+        position: absolute;
+        top: 50%;
+        right: 8px;
+        width: 26px;
+        height: 26px;
+        display: none;
+        place-items: center;
+        transform: translateY(-50%);
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: #7a889c;
+        font-size: 18px;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    .ff-combo-clear:hover {
+        background: #eaf1fa;
+        color: #b32a3d;
+    }
+
+    .ff-combo.has-value .ff-combo-clear {
+        display: grid;
+    }
+
+    .ff-combo-list {
+        max-height: 300px;
+        margin: 0;
+        padding: 6px;
+        overflow-y: auto;
+        list-style: none;
+    }
+
+    .ff-opt,
+    .ff-opt-empty {
+        padding: 9px 11px;
+        border-radius: 9px;
+        color: #33445c;
+        font-size: 13.5px;
+        cursor: pointer;
+    }
+
+    .ff-opt:hover,
+    .ff-opt.active {
+        background: #e4effc;
+        color: #0f4d8f;
+    }
+
+    .ff-opt.selected {
+        font-weight: 700;
+    }
+
+    .ff-opt-empty {
+        color: #8696ac;
+        cursor: default;
+    }
+
+    .ff-opt-group {
+        margin-top: 4px;
+        padding: 8px 11px 4px;
+        color: #8696ac;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        cursor: default;
+    }
+
+    .ff-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px dashed #dbe4ef;
+    }
+
+    .ff-spacer {
+        flex: 1 1 auto;
+    }
+
+    /* ---------- RESULTS ---------- */
+
+    .ff-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+
+    .ff-chip {
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: #eaf1fc;
+        color: #1765b5;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .ff-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .ff-stat {
+        padding: 14px 16px;
+        border: 1px solid #e3eaf3;
+        border-radius: 14px;
+        background: #ffffff;
+        box-shadow: 0 4px 14px rgba(20, 43, 73, 0.05);
+    }
+
+    .ff-stat small {
+        display: block;
+        color: #7a889c;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+    }
+
+    .ff-stat strong {
+        color: #142b49;
+        font-size: 21px;
+        font-weight: 800;
+    }
+
+    .ff-stat.paid strong { color: #0f7a57; }
+    .ff-stat.balance strong { color: #b32a3d; }
+
+    .ff-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin: 22px 0 10px;
+        color: #142b49;
+        font-size: 16px;
+        font-weight: 800;
+    }
+
+    .ff-count {
+        padding: 3px 11px;
+        border-radius: 999px;
+        background: #e5f6ee;
+        color: #0f7a57;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .ff-table-wrap {
+        overflow-x: auto;
+        border: 1px solid #e3eaf3;
+        border-radius: 16px;
+        background: #ffffff;
+        box-shadow: 0 6px 22px rgba(20, 43, 73, 0.06);
+    }
+
+    .ff-table {
+        width: 100%;
+        margin: 0;
+        border-collapse: collapse;
+        font-size: 13.5px;
+    }
+
+    .ff-table th,
+    .ff-table td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #f0f4f9;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+
+    .ff-table thead th {
+        background: #f6f9fd;
+        color: #6a7b92;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+    }
+
+    .ff-table thead tr.group th {
+        border-bottom: 0;
+        color: #ffffff;
+        text-align: center;
+        letter-spacing: 0.6px;
+    }
+
+    .ff-table thead th.g-fee { background: #1765b5; }
+    .ff-table thead th.g-fine { background: #d9364a; }
+    .ff-table thead th.g-contrib { background: #0f7a57; }
+    .ff-table thead th.g-total { background: #142b49; }
+
+    .ff-table .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .ff-table tbody tr:hover {
+        background: #f5f9ff;
+    }
+
+    .ff-table tfoot td {
+        background: #eef3fa;
+        font-weight: 800;
+        color: #142b49;
+    }
+
+    .ff-table .balance-due { color: #b32a3d; font-weight: 700; }
+    .ff-table .settled { color: #0f7a57; font-weight: 700; }
+
+    .ff-badge {
+        display: inline-block;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: #fff3cd;
+        color: #8a5a00;
+        font-size: 11.5px;
+        font-weight: 700;
+    }
+
+    .ff-badge.refund {
+        background: #fde8ea;
+        color: #b32a3d;
+    }
+
+    .ff-table .refund-cell {
+        color: #b32a3d;
+        font-weight: 700;
+    }
+
+    .ff-empty {
+        padding: 36px 16px;
+        color: #8696ac;
+        text-align: center;
+    }
+
+    .ff-empty i {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 30px;
+    }
+
+    @media (max-width: 700px) {
+        .ff-wide {
+            grid-column: auto;
+        }
+    }
+</style>
+
+<div class="container-fluid">
+
+    <div class="fin-toolbar no-print">
+        {% include "includes/finance_tabs.html" with active="filtered" %}
+    </div>
+
+    <!-- ================= FILTERS (the report updates by itself) ================= -->
+    <form method="GET" id="reportForm" class="ff-card no-print" data-no-lock autocomplete="off">
+
+        <input type="hidden" name="submitted" value="1">
+
+        <div class="ff-card-head">
+            <span><i class="bi bi-funnel me-2"></i>Filters</span>
+            <span class="ff-auto">The report updates as you choose</span>
+        </div>
+
+        <div class="ff-card-body">
+
+            <div class="ff-grid">
+
+                <div class="ff-field">
+                    <label for="f_school_year">Academic Year</label>
+                    <select name="school_year" id="f_school_year">
+                        {% for year in options.school_years %}
+                            <option value="{{ year }}" {% if year == filters.school_year %}selected{% endif %}>{{ year }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="ff-field">
+                    <label for="f_program">Program / Course</label>
+                    <select name="program" id="f_program">
+                        <option value="">All programs</option>
+                        {% for value in options.programs %}
+                            <option value="{{ value }}" {% if value == filters.program %}selected{% endif %}>{{ value }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="ff-field">
+                    <label for="f_year_level">Year Level</label>
+                    <select name="year_level" id="f_year_level">
+                        <option value="">All year levels</option>
+                        {% for value in options.year_levels %}
+                            <option value="{{ value }}" {% if value == filters.year_level %}selected{% endif %}>{{ value }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="ff-field">
+                    <label for="f_block">Bloc / Section</label>
+                    <select name="block_section" id="f_block">
+                        <option value="">All blocs</option>
+                        {% for value in options.block_sections %}
+                            <option value="{{ value }}" {% if value == filters.block_section %}selected{% endif %}>{{ value }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="ff-field">
+                    <label for="f_gender">Gender</label>
+                    <select name="gender" id="f_gender">
+                        <option value="">All</option>
+                        {% for value in options.genders %}
+                            <option value="{{ value }}" {% if value == filters.gender %}selected{% endif %}>{{ value }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="ff-field">
+                    <label for="f_status">Student Status</label>
+                    <select name="status" id="f_status">
+                        <option value="">All statuses</option>
+                        {% for value, label in options.statuses %}
+                            <option value="{{ value }}" {% if value == filters.status %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="ff-grid ff-spaced">
+
+                <!-- WHAT TO INCLUDE: dropdown with tick boxes -->
+                <div class="ff-field">
+                    <span class="ff-label" id="includeLabel">What to include</span>
+
+                    <div class="ff-multi" id="includeMulti">
+                        <button type="button" class="ff-multi-btn" id="includeBtn"
+                                aria-haspopup="true" aria-expanded="false" aria-labelledby="includeLabel includeText">
+                            <span id="includeText"></span>
+                            <i class="ff-caret"></i>
+                        </button>
+
+                        <div class="ff-multi-panel" id="includePanel" hidden>
+                            <label class="ff-multi-item">
+                                <input type="checkbox" name="include_membership" value="1" data-name="Membership Fee" {% if filters.include_membership %}checked{% endif %}>
+                                Membership Fee
+                            </label>
+                            <label class="ff-multi-item">
+                                <input type="checkbox" name="include_fines" value="1" data-name="Attendance Fines" {% if filters.include_fines %}checked{% endif %}>
+                                Attendance Fines
+                            </label>
+                            <label class="ff-multi-item">
+                                <input type="checkbox" name="include_contributions" value="1" data-name="Contributions" {% if filters.include_contributions %}checked{% endif %}>
+                                Contributions
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SESSION / ACTIVITY: one searchable dropdown -->
+                <div class="ff-field ff-wide">
+                    <label for="itemSearch">Session / Activity</label>
+
+                    <div class="ff-combo {% if options.selected_item %}has-value{% endif %}" id="itemCombo">
+
+                        <input
+                            type="text"
+                            id="itemSearch"
+                            placeholder="Search a session or activity..."
+                            value="{{ options.selected_item.label }}"
+                            autocomplete="off"
+                            spellcheck="false"
+                            role="combobox"
+                            aria-expanded="false"
+                            aria-controls="itemList"
+                            aria-autocomplete="list"
+                        >
+
+                        <button type="button" class="ff-combo-clear" id="itemClear" aria-label="Show all sessions and activities">&times;</button>
+
+                        <ul class="ff-combo-list" id="itemList" role="listbox" hidden>
+
+                            <li class="ff-opt" role="option" data-value="" data-label="">
+                                All sessions &amp; activities
+                            </li>
+
+                            {% regroup options.items by group as item_groups %}
+                            {% for group in item_groups %}
+                                <li class="ff-opt-group" role="presentation">{{ group.grouper }}</li>
+                                {% for item in group.list %}
+                                    <li class="ff-opt{% if item.value == filters.item %} selected{% endif %}"
+                                        role="option"
+                                        data-value="{{ item.value }}"
+                                        data-label="{{ item.label }}">{{ item.label }}</li>
+                                {% endfor %}
+                            {% endfor %}
+
+                            <li class="ff-opt-empty" id="itemNoMatch" hidden>No matching session or activity</li>
+                        </ul>
+
+                        <input type="hidden" name="item" id="itemValue" value="{{ filters.item }}">
+                    </div>
+                </div>
+
+                <div class="ff-field">
+                    <label for="f_collection">Collection Status</label>
+                    <select name="collection" id="f_collection">
+                        {% for value, label in options.collection_choices %}
+                            <option value="{{ value }}" {% if value == filters.collection %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="ff-field">
+                    <label for="f_date_from">Payments From</label>
+                    <input type="date" name="date_from" id="f_date_from" value="{{ filters.date_from_raw }}">
+                </div>
+
+                <div class="ff-field">
+                    <label for="f_date_to">Payments To</label>
+                    <input type="date" name="date_to" id="f_date_to" value="{{ filters.date_to_raw }}">
+                </div>
+
+            </div>
+
+            <div class="ff-actions">
+
+                <a href="{% url 'financial_filter_report' %}" class="btn btn-light">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                    Reset
+                </a>
+
+                <span class="ff-spacer"></span>
+
+                <button type="button" class="btn btn-dark" data-slc-print>
+                    <i class="bi bi-printer"></i>
+                    Print
+                </button>
+
+                <a href="?{{ query_string }}&download=xlsx" class="btn btn-success">
+                    <i class="bi bi-file-earmark-excel"></i>
+                    Download Excel
+                </a>
+
+            </div>
+
+        </div>
+    </form>
+
+    <!-- ================= RESULTS ================= -->
+
+    <div class="ff-chips no-print">
+        {% for line in summary_lines %}
+            <span class="ff-chip">{{ line }}</span>
+        {% endfor %}
+    </div>
+
+    <div class="ff-stats no-print">
+        <div class="ff-stat">
+            <small>Total Obligations</small>
+            <strong>₱{{ summary.totals.total_amount|floatformat:2 }}</strong>
+        </div>
+        <div class="ff-stat paid">
+            <small>Total Paid</small>
+            <strong>₱{{ summary.totals.total_paid|floatformat:2 }}</strong>
+        </div>
+        <div class="ff-stat balance">
+            <small>Outstanding Balance</small>
+            <strong>₱{{ summary.totals.total_balance|floatformat:2 }}</strong>
+        </div>
+        <div class="ff-stat">
+            <small>Students</small>
+            <strong>{{ summary.rows|length }}</strong>
+        </div>
+        <div class="ff-stat paid">
+            <small>Collected</small>
+            <strong>₱{{ payments.totals.all|floatformat:2 }}</strong>
+        </div>
+        {% if payments.totals.refund %}
+            <div class="ff-stat balance">
+                <small>For Refund</small>
+                <strong>₱{{ payments.totals.refund|floatformat:2 }}</strong>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- OBLIGATIONS PER STUDENT -->
+    <div class="ff-title no-print">
+        <span>Obligations per Student</span>
+    </div>
+
+    <div class="ff-table-wrap no-print">
+        <table class="ff-table">
+            <thead>
+                <tr class="group">
+                    <th colspan="7"></th>
+                    <th colspan="3" class="g-fee">Membership Fee</th>
+                    <th colspan="3" class="g-fine">Attendance Fines</th>
+                    <th colspan="3" class="g-contrib">Contributions</th>
+                    <th colspan="3" class="g-total">Total</th>
+                    <th class="g-fine">Refund</th>
+                </tr>
+                <tr>
+                    <th>Student ID</th>
+                    <th>Name</th>
+                    <th>Program</th>
+                    <th>Year</th>
+                    <th>Bloc</th>
+                    <th>Gender</th>
+                    <th>Status</th>
+                    <th class="num">Amount</th>
+                    <th class="num">Paid</th>
+                    <th class="num">Balance</th>
+                    <th class="num">Amount</th>
+                    <th class="num">Paid</th>
+                    <th class="num">Balance</th>
+                    <th class="num">Amount</th>
+                    <th class="num">Paid</th>
+                    <th class="num">Balance</th>
+                    <th class="num">Obligations</th>
+                    <th class="num">Paid</th>
+                    <th class="num">Balance</th>
+                    <th class="num">For Refund</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for row in summary.rows %}
+                    <tr>
+                        <td>{{ row.student_id }}</td>
+                        <td>{{ row.name }}</td>
+                        <td>{{ row.program }}</td>
+                        <td>{{ row.year_level }}</td>
+                        <td>{{ row.block_section }}</td>
+                        <td>{{ row.gender }}</td>
+                        <td>
+                            {% if row.is_stopped %}
+                                <span class="ff-badge">Stopped{% if row.date_stopped %} · {{ row.date_stopped|date:"M d, Y" }}{% endif %}</span>
+                            {% else %}
+                                {{ row.status }}
+                            {% endif %}
+                        </td>
+                        <td class="num">{{ row.fee|floatformat:2 }}</td>
+                        <td class="num">{{ row.fee_paid|floatformat:2 }}</td>
+                        <td class="num">{{ row.fee_balance|floatformat:2 }}</td>
+                        <td class="num">{{ row.fine|floatformat:2 }}</td>
+                        <td class="num">{{ row.fine_paid|floatformat:2 }}</td>
+                        <td class="num">{{ row.fine_balance|floatformat:2 }}</td>
+                        <td class="num">{{ row.contribution|floatformat:2 }}</td>
+                        <td class="num">{{ row.contribution_paid|floatformat:2 }}</td>
+                        <td class="num">{{ row.contribution_balance|floatformat:2 }}</td>
+                        <td class="num">{{ row.total_amount|floatformat:2 }}</td>
+                        <td class="num">{{ row.total_paid|floatformat:2 }}</td>
+                        <td class="num {% if row.total_balance > 0 %}balance-due{% else %}settled{% endif %}">{{ row.total_balance|floatformat:2 }}</td>
+                        <td class="num {% if row.refund %}refund-cell{% endif %}">{% if row.refund %}{{ row.refund|floatformat:2 }}{% else %}—{% endif %}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+
+            {% if summary.rows %}
+                <tfoot>
+                    <tr>
+                        <td colspan="7">TOTAL ({{ summary.rows|length }} student{{ summary.rows|length|pluralize }})</td>
+                        <td class="num">{{ summary.totals.fee|floatformat:2 }}</td>
+                        <td class="num">{{ summary.totals.fee_paid|floatformat:2 }}</td>
+                        <td class="num">{{ summary.totals.fee_balance|floatformat:2 }}</td>
+                        <td class="num">{{ summary.totals.fine|floatformat:2 }}</td>
+                        <td class="num">{{ summary.totals.fine_paid|floatformat:2 }}</td>
+                        <td class="num">{{ summary.totals.fine_balance|floatformat:2 }}</td>
+                        <td class="num">{{ summary.totals.contribution|floatformat:2 }}</td>
+                        <td class="num">{{ summary.totals.contribution_paid|floatformat:2 }}</td>
+                        <td class="num">{{ summary.totals.contribution_balance|floatformat:2 }}</td>
+                        <td class="num">{{ summary.totals.total_amount|floatformat:2 }}</td>
+                        <td class="num">{{ summary.totals.total_paid|floatformat:2 }}</td>
+                        <td class="num">{{ summary.totals.total_balance|floatformat:2 }}</td>
+                        <td class="num">{{ summary.totals.refund|floatformat:2 }}</td>
+                    </tr>
+                </tfoot>
+            {% endif %}
+        </table>
+
+        {% if not summary.rows %}
+            <div class="ff-empty">
+                <i class="bi bi-inbox"></i>
+                No students match these filters.
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- PAYMENT TRANSACTIONS -->
+    <div class="ff-title no-print">
+        <span>Payment Transactions</span>
+        <span class="ff-count">{{ payments.rows|length }} payment{{ payments.rows|length|pluralize }} · ₱{{ payments.totals.all|floatformat:2 }}</span>
+    </div>
+
+    <div class="ff-table-wrap no-print">
+        <table class="ff-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Receipt No.</th>
+                    <th>Student ID</th>
+                    <th>Name</th>
+                    <th>Program</th>
+                    <th>Year</th>
+                    <th>Bloc</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                    <th>Method</th>
+                    <th class="num">Amount</th>
+                    <th>Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in payments.rows %}
+                    <tr>
+                        <td>{{ row.date|date:"M d, Y" }}</td>
+                        <td>{{ row.receipt|default:"—" }}</td>
+                        <td>{{ row.student_id }}</td>
+                        <td>{{ row.name }}</td>
+                        <td>{{ row.program }}</td>
+                        <td>{{ row.year_level }}</td>
+                        <td>{{ row.block_section }}</td>
+                        <td>{{ row.type }}</td>
+                        <td>{{ row.description }}</td>
+                        <td>{{ row.method }}</td>
+                        <td class="num">₱{{ row.amount|floatformat:2 }}</td>
+                        <td>{% if row.refund %}<span class="ff-badge refund">FOR REFUND ₱{{ row.refund|floatformat:2 }}</span>{% endif %}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+            {% if payments.rows %}
+                <tfoot>
+                    <tr>
+                        <td colspan="10">TOTAL COLLECTED</td>
+                        <td class="num">₱{{ payments.totals.all|floatformat:2 }}</td>
+                        <td>{% if payments.totals.refund %}For refund ₱{{ payments.totals.refund|floatformat:2 }}{% endif %}</td>
+                    </tr>
+                </tfoot>
+            {% endif %}
+        </table>
+
+        {% if not payments.rows %}
+            <div class="ff-empty">
+                <i class="bi bi-receipt"></i>
+                No payment transactions match these filters.
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+
+
+<!-- ============================================================
+     PRINT AREA (same design as the Annual Membership Records print)
+============================================================= -->
+<div class="slc-print-area">
+
+    <div class="slc-print-header">
+        <div class="slc-print-heading">
+            <h2>Student Leadership Council</h2>
+            <h3>Financial Report</h3>
+            <p>Academic Year: {{ filters.school_year }}</p>
+            {% if summary_lines|length > 1 %}
+                <p>{% for line in summary_lines %}{% if not forloop.first %}{{ line }}{% if not forloop.last %} &nbsp;|&nbsp; {% endif %}{% endif %}{% endfor %}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="slc-print-section">Obligations per Student</div>
+
+    <table class="slc-print-table">
+        <thead>
+            <tr>
+                <th colspan="8"></th>
+                <th colspan="3" class="grp">Membership Fee</th>
+                <th colspan="3" class="grp">Attendance Fines</th>
+                <th colspan="3" class="grp">Contributions</th>
+                <th colspan="3" class="grp">Total</th>
+                <th class="grp">Refund</th>
+            </tr>
+            <tr>
+                <th class="ctr">No.</th>
+                <th>Student ID</th>
+                <th>Name</th>
+                <th>Program</th>
+                <th>Year</th>
+                <th>Bloc</th>
+                <th>Gender</th>
+                <th>Status</th>
+                <th class="num">Amount</th>
+                <th class="num">Paid</th>
+                <th class="num">Balance</th>
+                <th class="num">Amount</th>
+                <th class="num">Paid</th>
+                <th class="num">Balance</th>
+                <th class="num">Amount</th>
+                <th class="num">Paid</th>
+                <th class="num">Balance</th>
+                <th class="num">Total</th>
+                <th class="num">Paid</th>
+                <th class="num">Balance</th>
+                <th class="num">For Refund</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for row in summary.rows %}
+                <tr>
+                    <td class="ctr">{{ forloop.counter }}</td>
+                    <td class="nowrap">{{ row.student_id }}</td>
+                    <td>{{ row.name }}</td>
+                    <td>{{ row.program }}</td>
+                    <td>{{ row.year_level }}</td>
+                    <td>{{ row.block_section }}</td>
+                    <td>{{ row.gender }}</td>
+                    <td>{{ row.status }}{% if row.is_stopped and row.date_stopped %} ({{ row.date_stopped|date:"M d, Y" }}){% endif %}</td>
+                    <td class="num">{{ row.fee|floatformat:2 }}</td>
+                    <td class="num">{{ row.fee_paid|floatformat:2 }}</td>
+                    <td class="num">{{ row.fee_balance|floatformat:2 }}</td>
+                    <td class="num">{{ row.fine|floatformat:2 }}</td>
+                    <td class="num">{{ row.fine_paid|floatformat:2 }}</td>
+                    <td class="num">{{ row.fine_balance|floatformat:2 }}</td>
+                    <td class="num">{{ row.contribution|floatformat:2 }}</td>
+                    <td class="num">{{ row.contribution_paid|floatformat:2 }}</td>
+                    <td class="num">{{ row.contribution_balance|floatformat:2 }}</td>
+                    <td class="num">{{ row.total_amount|floatformat:2 }}</td>
+                    <td class="num">{{ row.total_paid|floatformat:2 }}</td>
+                    <td class="num">{{ row.total_balance|floatformat:2 }}</td>
+                    <td class="num">{% if row.refund %}{{ row.refund|floatformat:2 }}{% endif %}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="21" class="ctr">No students match these filters.</td></tr>
+            {% endfor %}
+        </tbody>
+
+        {% if summary.rows %}
+            <tfoot>
+                <tr>
+                    <td colspan="8">TOTAL ({{ summary.rows|length }} student{{ summary.rows|length|pluralize }})</td>
+                    <td class="num">{{ summary.totals.fee|floatformat:2 }}</td>
+                    <td class="num">{{ summary.totals.fee_paid|floatformat:2 }}</td>
+                    <td class="num">{{ summary.totals.fee_balance|floatformat:2 }}</td>
+                    <td class="num">{{ summary.totals.fine|floatformat:2 }}</td>
+                    <td class="num">{{ summary.totals.fine_paid|floatformat:2 }}</td>
+                    <td class="num">{{ summary.totals.fine_balance|floatformat:2 }}</td>
+                    <td class="num">{{ summary.totals.contribution|floatformat:2 }}</td>
+                    <td class="num">{{ summary.totals.contribution_paid|floatformat:2 }}</td>
+                    <td class="num">{{ summary.totals.contribution_balance|floatformat:2 }}</td>
+                    <td class="num">{{ summary.totals.total_amount|floatformat:2 }}</td>
+                    <td class="num">{{ summary.totals.total_paid|floatformat:2 }}</td>
+                    <td class="num">{{ summary.totals.total_balance|floatformat:2 }}</td>
+                    <td class="num">{{ summary.totals.refund|floatformat:2 }}</td>
+                </tr>
+            </tfoot>
+        {% endif %}
+    </table>
+
+    <div class="slc-print-section">Payment Transactions</div>
+
+    <table class="slc-print-table">
+        <thead>
+            <tr>
+                <th class="ctr">No.</th>
+                <th>Date</th>
+                <th>Receipt No.</th>
+                <th>Student ID</th>
+                <th>Name</th>
+                <th>Program</th>
+                <th>Type</th>
+                <th>Description</th>
+                <th>Method</th>
+                <th class="num">Amount</th>
+                <th>Remarks</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for row in payments.rows %}
+                <tr>
+                    <td class="ctr">{{ forloop.counter }}</td>
+                    <td class="nowrap">{{ row.date|date:"M d, Y" }}</td>
+                    <td class="nowrap">{{ row.receipt|default:"—" }}</td>
+                    <td class="nowrap">{{ row.student_id }}</td>
+                    <td>{{ row.name }}</td>
+                    <td>{{ row.program }}</td>
+                    <td>{{ row.type }}</td>
+                    <td>{{ row.description }}</td>
+                    <td>{{ row.method }}</td>
+                    <td class="num">{{ row.amount|floatformat:2 }}</td>
+                    <td>{% if row.refund %}FOR REFUND {{ row.refund|floatformat:2 }}{% endif %}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="11" class="ctr">No payment transactions match these filters.</td></tr>
+            {% endfor %}
+        </tbody>
+
+        {% if payments.rows %}
+            <tfoot>
+                <tr>
+                    <td colspan="9">TOTAL COLLECTED</td>
+                    <td class="num">{{ payments.totals.all|floatformat:2 }}</td>
+                    <td>{% if payments.totals.refund %}For refund {{ payments.totals.refund|floatformat:2 }}{% endif %}</td>
+                </tr>
+            </tfoot>
+        {% endif %}
+    </table>
+
+    {% include "includes/print_signatories.html" %}
+
+    <div class="slc-print-footer">
+        Student Leadership Council Management System
+        | Generated on {{ generated_at|date:"F d, Y g:i A" }}
+    </div>
+
+</div>
+
+
+<script>
+(function () {
+    "use strict";
+
+    var form = document.getElementById("reportForm");
+
+    /* ------------------------------------------------------------
+       AUTO UPDATE: submit the form whenever a filter changes, and
+       come back to the same scroll position.
+    ------------------------------------------------------------ */
+
+    var timer = null;
+
+    function submitNow() {
+        window.clearTimeout(timer);
+
+        try {
+            window.sessionStorage.setItem(
+                "slcFinanceScroll", String(window.scrollY)
+            );
+        } catch (error) {
+            /* storage can be disabled; scrolling back is only a nicety */
+        }
+
+        form.requestSubmit ? form.requestSubmit() : form.submit();
+    }
+
+    function submitSoon(delay) {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(submitNow, delay);
+    }
+
+    try {
+        var saved = window.sessionStorage.getItem("slcFinanceScroll");
+
+        if (saved !== null) {
+            window.sessionStorage.removeItem("slcFinanceScroll");
+            window.scrollTo(0, parseInt(saved, 10) || 0);
+        }
+    } catch (error) {
+        /* ignore */
+    }
+
+    // Plain selects and dates update straight away.
+    form.querySelectorAll("select, input[type='date']").forEach(function (field) {
+        field.addEventListener("change", function () {
+            // Sessions and activities belong to one academic year.
+            if (field.id === "f_school_year") {
+                document.getElementById("itemValue").value = "";
+            }
+
+            submitNow();
+        });
+    });
+
+
+    /* ------------------------------------------------------------
+       WHAT TO INCLUDE: dropdown with tick boxes
+    ------------------------------------------------------------ */
+
+    var multi = document.getElementById("includeMulti");
+    var multiBtn = document.getElementById("includeBtn");
+    var multiPanel = document.getElementById("includePanel");
+    var multiText = document.getElementById("includeText");
+    var boxes = Array.prototype.slice.call(
+        multiPanel.querySelectorAll("input[type='checkbox']")
+    );
+    var includeChanged = false;
+
+    function updateIncludeText() {
+        var chosen = boxes.filter(function (box) { return box.checked; });
+
+        if (chosen.length === boxes.length) {
+            multiText.textContent = "All categories";
+        } else if (chosen.length === 0) {
+            multiText.textContent = "Nothing selected";
+        } else {
+            multiText.textContent = chosen.map(function (box) {
+                return box.dataset.name;
+            }).join(", ");
+        }
+    }
+
+    function setIncludeOpen(open) {
+        multiPanel.hidden = !open;
+        multi.classList.toggle("open", open);
+        multiBtn.setAttribute("aria-expanded", open ? "true" : "false");
+
+        // Ticking several boxes should reload once, when the list closes.
+        if (!open && includeChanged) {
+            includeChanged = false;
+            submitNow();
+        }
+    }
+
+    multiBtn.addEventListener("click", function () {
+        setIncludeOpen(multiPanel.hidden);
+    });
+
+    boxes.forEach(function (box) {
+        box.addEventListener("change", function () {
+            includeChanged = true;
+            updateIncludeText();
+            submitSoon(900);
+        });
+    });
+
+    updateIncludeText();
+
+
+    /* ------------------------------------------------------------
+       SESSION / ACTIVITY: one searchable dropdown
+    ------------------------------------------------------------ */
+
+    var combo = document.getElementById("itemCombo");
+    var search = document.getElementById("itemSearch");
+    var list = document.getElementById("itemList");
+    var hidden = document.getElementById("itemValue");
+    var clear = document.getElementById("itemClear");
+    var noMatch = document.getElementById("itemNoMatch");
+    var options = Array.prototype.slice.call(list.querySelectorAll(".ff-opt"));
+    var groups = Array.prototype.slice.call(list.querySelectorAll(".ff-opt-group"));
+    var selectedLabel = search.value;
+    var active = -1;
+
+    function visibleOptions() {
+        return options.filter(function (option) { return !option.hidden; });
+    }
+
+    function setActive(index) {
+        var visible = visibleOptions();
+
+        visible.forEach(function (option) { option.classList.remove("active"); });
+
+        if (visible.length === 0) {
+            active = -1;
+            return;
+        }
+
+        active = (index + visible.length) % visible.length;
+        visible[active].classList.add("active");
+        visible[active].scrollIntoView({ block: "nearest" });
+    }
+
+    function filterList(text) {
+        var needle = text.trim().toLowerCase();
+        var anyShown = false;
+        var currentGroup = null;
+        var groupHasMatch = new Map();
+
+        // Walk the list in order: a group heading is shown only when at
+        // least one of its items matches.
+        Array.prototype.slice.call(list.children).forEach(function (node) {
+            if (node.classList.contains("ff-opt-group")) {
+                currentGroup = node;
+                groupHasMatch.set(node, false);
+                return;
+            }
+
+            if (!node.classList.contains("ff-opt")) {
+                return;
+            }
+
+            var isAll = node.dataset.value === "";
+            var match = isAll
+                ? needle === ""
+                : needle === "" || node.dataset.label.toLowerCase().indexOf(needle) !== -1;
+
+            node.hidden = !match;
+
+            if (match && !isAll && currentGroup) {
+                groupHasMatch.set(currentGroup, true);
+            }
+
+            if (match && !isAll) {
+                anyShown = true;
+            }
+        });
+
+        groups.forEach(function (group) {
+            group.hidden = !groupHasMatch.get(group);
+        });
+
+        noMatch.hidden = anyShown || needle === "";
+        setActive(0);
+    }
+
+    function openList() {
+        list.hidden = false;
+        search.setAttribute("aria-expanded", "true");
+    }
+
+    function closeList() {
+        list.hidden = true;
+        search.setAttribute("aria-expanded", "false");
+        search.value = selectedLabel;
+        filterList("");
+    }
+
+    function choose(option) {
+        hidden.value = option.dataset.value;
+        selectedLabel = option.dataset.label;
+        search.value = selectedLabel;
+        list.hidden = true;
+        submitNow();
+    }
+
+    search.addEventListener("focus", function () {
+        search.select();
+        filterList("");
+        openList();
+    });
+
+    search.addEventListener("click", function () {
+        if (list.hidden) {
+            filterList("");
+            openList();
+        }
+    });
+
+    search.addEventListener("input", function () {
+        openList();
+        filterList(search.value);
+    });
+
+    search.addEventListener("keydown", function (event) {
+        var visible = visibleOptions();
+
+        if (event.key === "ArrowDown") {
+            event.preventDefault();
+            openList();
+            setActive(active + 1);
+        } else if (event.key === "ArrowUp") {
+            event.preventDefault();
+            setActive(active - 1);
+        } else if (event.key === "Enter") {
+            event.preventDefault();
+
+            if (!list.hidden && visible[active]) {
+                choose(visible[active]);
+            }
+        } else if (event.key === "Escape") {
+            closeList();
+            search.blur();
+        }
+    });
+
+    list.addEventListener("mousedown", function (event) {
+        // mousedown (not click) so the input does not lose focus first
+        var option = event.target.closest(".ff-opt");
+
+        if (option) {
+            event.preventDefault();
+            choose(option);
+        }
+    });
+
+    clear.addEventListener("click", function () {
+        hidden.value = "";
+        selectedLabel = "";
+        search.value = "";
+        submitNow();
+    });
+
+
+    /* ------------------------------------------------------------
+       Close open dropdowns when clicking elsewhere
+    ------------------------------------------------------------ */
+
+    document.addEventListener("click", function (event) {
+        if (!multi.contains(event.target)) {
+            setIncludeOpen(false);
+        }
+
+        if (!combo.contains(event.target) && !list.hidden) {
+            closeList();
+        }
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            setIncludeOpen(false);
+        }
+    });
+})();
+</script>
+
+{% endblock %}

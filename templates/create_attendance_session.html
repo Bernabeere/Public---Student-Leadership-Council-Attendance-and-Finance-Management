@@ -1,0 +1,393 @@
+
+{% extends "base.html" %}
+
+{% block title %}Create Attendance Session{% endblock %}
+
+{% block page_title %}Create Attendance Session{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-1">New Attendance Session</h5>
+                    <p class="text-muted mb-0 small">
+                        Select the Academic Year and its Adviser-approved
+                        School Activity, then set the attendance date and schedule.
+                    </p>
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="card-body p-4">
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                        <h6 class="fw-bold mb-3">Session Information</h6>
+
+                        <!-- FIRST ROW: ACADEMIC YEAR AND SCHOOL ACTIVITY -->
+
+                        <div class="row g-3">
+
+                            <div class="col-md-5">
+                                <label for="{{ form.school_year.id_for_label }}"
+                                       class="form-label fw-semibold">
+                                    Academic Year
+                                </label>
+
+                                {{ form.school_year }}
+
+                                {% for error in form.school_year.errors %}
+                                    <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="col-md-7">
+                                <label for="{{ form.school_activity.id_for_label }}"
+                                       class="form-label fw-semibold">
+                                    Approved School Activity
+                                </label>
+
+                                {{ form.school_activity }}
+
+                                <div id="activity-loading"
+                                     class="form-text text-muted"
+                                     style="display: none;">
+                                    Loading approved School Activities...
+                                </div>
+
+                                <div id="activity-message"
+                                     class="form-text">
+                                    Select an Academic Year first to view its
+                                    Adviser-approved School Activities.
+                                </div>
+
+                                {% for error in form.school_activity.errors %}
+                                    <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- SECOND ROW: DATE AND ATTENDANCE SCHEDULE -->
+
+                        <div class="row g-3 align-items-start">
+
+                            <div class="col-md-4">
+                                <h6 class="fw-bold mb-3">Attendance Date</h6>
+
+                                <label for="{{ form.date.id_for_label }}"
+                                       class="form-label fw-semibold">
+                                    Date
+                                </label>
+
+                                {{ form.date }}
+
+                                {% for error in form.date.errors %}
+                                    <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="col-md-8">
+                                <h6 class="fw-bold mb-3">Attendance Schedule</h6>
+
+                                <div class="row g-3">
+
+                                    <div class="col-md-4">
+                                        <label for="{{ form.scheduled_start_time.id_for_label }}"
+                                               class="form-label fw-semibold">
+                                            Scheduled Start Time
+                                        </label>
+
+                                        {{ form.scheduled_start_time }}
+
+                                        {% for error in form.scheduled_start_time.errors %}
+                                            <div class="text-danger small">{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <label for="{{ form.time_in_deadline.id_for_label }}"
+                                               class="form-label fw-semibold">
+                                            Time-in Deadline
+                                        </label>
+
+                                        {{ form.time_in_deadline }}
+
+                                        {% for error in form.time_in_deadline.errors %}
+                                            <div class="text-danger small">{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <label for="{{ form.expected_time_out.id_for_label }}"
+                                               class="form-label fw-semibold">
+                                            Expected Time-out
+                                        </label>
+
+                                        {{ form.expected_time_out }}
+
+                                        {% for error in form.expected_time_out.errors %}
+                                            <div class="text-danger small">{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="alert alert-info mt-3 mb-0">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Students who time in after the deadline may be
+                            classified as late. Applicable fines will use
+                            the selected approved fee settings.
+                        </div>
+
+                        <hr class="my-4">
+
+                        <h6 class="fw-bold mb-3">Applicable Fee Settings</h6>
+
+                        <div class="mb-3">
+                            <label for="{{ form.fee_settings.id_for_label }}"
+                                   class="form-label fw-semibold">
+                                Approved Fee Settings
+                            </label>
+
+                            {{ form.fee_settings }}
+
+                            {% for error in form.fee_settings.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+
+                            <div class="form-text">
+                                Only approved fee settings are available.
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <h6 class="fw-bold mb-3">Additional Information</h6>
+
+                        <div class="mb-3">
+                            <label for="{{ form.remarks.id_for_label }}"
+                                   class="form-label fw-semibold">
+                                Remarks
+                            </label>
+
+                            {{ form.remarks }}
+
+                            {% for error in form.remarks.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                    </div>
+
+                    <div class="card-footer bg-white p-3 d-flex justify-content-end gap-2">
+
+                        <a href="{% url 'attendance_dashboard' %}"
+                           class="btn btn-light border">
+                            Cancel
+                        </a>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-send me-1"></i>
+                            Submit for Adviser Approval
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const schoolYearSelect = document.getElementById("id_school_year");
+    const activitySelect = document.getElementById("id_school_activity");
+    const loadingMessage = document.getElementById("activity-loading");
+    const activityMessage = document.getElementById("activity-message");
+
+    const activityLookupUrl = "{% url 'approved_school_activities_by_year' %}";
+
+    if (!schoolYearSelect || !activitySelect) {
+        return;
+    }
+
+    async function loadApprovedActivities(preserveSelection = false) {
+
+        const schoolYear = schoolYearSelect.value;
+        const previousActivity = preserveSelection
+            ? activitySelect.value
+            : "";
+
+        activitySelect.innerHTML = "";
+
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = schoolYear
+            ? "Loading approved School Activities..."
+            : "Select Academic Year first";
+
+        activitySelect.appendChild(placeholder);
+
+        activitySelect.disabled = true;
+        loadingMessage.style.display = schoolYear ? "block" : "none";
+        activityMessage.textContent = "";
+
+        if (!schoolYear) {
+            loadingMessage.style.display = "none";
+            activityMessage.textContent =
+                "Please select an Academic Year first.";
+            return;
+        }
+
+        try {
+
+            const response = await fetch(
+                activityLookupUrl + "?school_year=" +
+                encodeURIComponent(schoolYear),
+                {
+                    method: "GET",
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest"
+                    }
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to retrieve approved activities.");
+            }
+
+            const data = await response.json();
+
+            if (!data.success) {
+                throw new Error(
+                    data.message || "Unable to retrieve approved activities."
+                );
+            }
+
+            activitySelect.innerHTML = "";
+
+            const defaultOption = document.createElement("option");
+            defaultOption.value = "";
+            defaultOption.textContent = data.activities.length
+                ? "Select Approved School Activity"
+                : "No approved activities available";
+
+            activitySelect.appendChild(defaultOption);
+
+            data.activities.forEach(function (activity) {
+
+                const option = document.createElement("option");
+
+                option.value = activity.id;
+                option.textContent = activity.title;
+
+                activitySelect.appendChild(option);
+
+            });
+
+            if (previousActivity) {
+                const matchingOption = Array.from(
+                    activitySelect.options
+                ).find(function (option) {
+                    return option.value === previousActivity;
+                });
+
+                if (matchingOption) {
+                    activitySelect.value = previousActivity;
+                }
+            }
+
+            activitySelect.disabled = data.activities.length === 0;
+
+            activityMessage.textContent = data.activities.length
+                ? data.activities.length +
+                  " approved School Activity/Activities available."
+                : "There are no Adviser-approved School Activities for this Academic Year.";
+
+        } catch (error) {
+
+            activitySelect.innerHTML = "";
+
+            const errorOption = document.createElement("option");
+            errorOption.value = "";
+            errorOption.textContent = "Unable to load activities";
+
+            activitySelect.appendChild(errorOption);
+
+            activityMessage.textContent =
+                "Unable to load approved School Activities. Please refresh the page and try again.";
+
+            console.error(error);
+
+        } finally {
+
+            loadingMessage.style.display = "none";
+
+        }
+    }
+
+    schoolYearSelect.addEventListener("change", function () {
+        loadApprovedActivities(false);
+    });
+
+    loadApprovedActivities(true);
+
+});
+</script>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    #id_school_activity,
+    #id_school_year,
+    #id_date,
+    #id_scheduled_start_time,
+    #id_time_in_deadline,
+    #id_expected_time_out,
+    #id_fee_settings,
+    #id_remarks {
+        display: block;
+        width: 100%;
+        padding: 0.55rem 0.75rem;
+        border: 1px solid #dee2e6;
+        border-radius: 0.375rem;
+        background-color: #fff;
+    }
+
+    #id_school_activity:focus,
+    #id_school_year:focus,
+    #id_date:focus,
+    #id_scheduled_start_time:focus,
+    #id_time_in_deadline:focus,
+    #id_expected_time_out:focus,
+    #id_fee_settings:focus,
+    #id_remarks:focus {
+        border-color: #86b7fe;
+        outline: 0;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+    }
+</style>
+{% endblock %}

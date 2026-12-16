@@ -1,0 +1,392 @@
+
+{% extends "base.html" %}
+
+{% block title %}Review Attendance Session Request{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Review Session Request</h2>
+            <p class="text-muted mb-0">
+                Review the attendance session request submitted by the President.
+            </p>
+        </div>
+
+        <a href="{% url 'session_approvals' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Session Approvals
+        </a>
+    </div>
+
+    <!-- REQUEST STATUS -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+            <div>
+                <div class="text-muted small mb-1">Request Type</div>
+
+                {% if session_request.request_type == "ADD" %}
+                    <span class="badge bg-primary fs-6">NEW SESSION</span>
+                {% elif session_request.request_type == "EDIT" %}
+                    <span class="badge bg-info text-dark fs-6">EDIT SESSION</span>
+                {% elif session_request.request_type == "DELETE" %}
+                    <span class="badge bg-danger fs-6">DELETE SESSION</span>
+                {% endif %}
+            </div>
+
+            <div>
+                <div class="text-muted small mb-1">Approval Status</div>
+
+                {% if session_request.approval_status == "PENDING" %}
+                    <span class="badge bg-warning text-dark fs-6">PENDING</span>
+                {% elif session_request.approval_status == "APPROVED" %}
+                    <span class="badge bg-success fs-6">APPROVED</span>
+                {% elif session_request.approval_status == "REJECTED" %}
+                    <span class="badge bg-danger fs-6">REJECTED</span>
+                {% endif %}
+            </div>
+
+            <div>
+                <div class="text-muted small mb-1">Date Submitted</div>
+                <strong>{{ session_request.date_requested|date:"F d, Y h:i A" }}</strong>
+            </div>
+
+            <div>
+                <div class="text-muted small mb-1">Requested By</div>
+                <strong>{{ session_request.requested_by }}</strong>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- PROPOSED SESSION DETAILS -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-calendar-event"></i>
+                {% if session_request.request_type == "ADD" %}
+                    Proposed Attendance Session
+                {% elif session_request.request_type == "EDIT" %}
+                    Proposed Changes
+                {% else %}
+                    Session Requested for Deletion
+                {% endif %}
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Activity or Meeting Name</label>
+                    <div class="fw-semibold">{{ session_request.title }}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="text-muted small">School Year</label>
+                    <div class="fw-semibold">{{ session_request.school_year }}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Session Date</label>
+                    <div class="fw-semibold">
+                        {{ session_request.date|date:"F d, Y" }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Scheduled Start Time</label>
+                    <div class="fw-semibold">
+                        {{ session_request.scheduled_start_time|time:"h:i A" }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Time In Deadline</label>
+                    <div class="fw-semibold">
+                        {{ session_request.time_in_deadline|time:"h:i A" }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Expected Time Out</label>
+                    <div class="fw-semibold">
+                        {{ session_request.expected_time_out|time:"h:i A" }}
+                    </div>
+                </div>
+
+            </div>
+
+            <hr>
+
+            <h6 class="fw-bold mb-3">Fee Settings</h6>
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Fee Settings School Year</label>
+                    <div class="fw-semibold">
+                        {{ session_request.fee_settings.school_year }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Effective Date</label>
+                    <div class="fw-semibold">
+                        {{ session_request.fee_settings.effective_date|date:"F d, Y" }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Membership Fee</label>
+                    <div class="fw-semibold">
+                        ₱{{ session_request.fee_settings.membership_fee|floatformat:2 }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Missing Time In Fine</label>
+                    <div class="fw-semibold">
+                        ₱{{ session_request.fee_settings.missing_time_in_fine|floatformat:2 }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Missing Time Out Fine</label>
+                    <div class="fw-semibold">
+                        ₱{{ session_request.fee_settings.missing_time_out_fine|floatformat:2 }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Late Time In Fine</label>
+                    <div class="fw-semibold">
+                        ₱{{ session_request.fee_settings.late_time_in_fine|floatformat:2 }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Early Time Out Fine</label>
+                    <div class="fw-semibold">
+                        ₱{{ session_request.fee_settings.early_time_out_fine|floatformat:2 }}
+                    </div>
+                </div>
+
+            </div>
+
+            <hr>
+
+            <h6 class="fw-bold mb-2">President's Remarks</h6>
+
+            {% if session_request.remarks %}
+                <div class="bg-light rounded p-3">
+                    {{ session_request.remarks|linebreaksbr }}
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">No remarks provided.</p>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- ORIGINAL SESSION DETAILS -->
+    {% if session_request.session %}
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-light py-3">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-info-circle"></i>
+                Original Attendance Session
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="alert alert-info">
+                This request concerns an existing attendance session.
+                The original session remains unchanged unless the request is approved.
+            </div>
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Original Activity or Meeting Name</label>
+                    <div class="fw-semibold">{{ session_request.session.title }}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Original School Year</label>
+                    <div class="fw-semibold">{{ session_request.session.school_year }}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Original Session Date</label>
+                    <div class="fw-semibold">
+                        {{ session_request.session.date|date:"F d, Y" }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Original Scheduled Start Time</label>
+                    <div class="fw-semibold">
+                        {{ session_request.session.scheduled_start_time|time:"h:i A" }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Original Time In Deadline</label>
+                    <div class="fw-semibold">
+                        {{ session_request.session.time_in_deadline|time:"h:i A" }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Original Expected Time Out</label>
+                    <div class="fw-semibold">
+                        {{ session_request.session.expected_time_out|time:"h:i A" }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Original Session Status</label>
+                    <div class="fw-semibold">
+                        {{ session_request.session.get_status_display }}
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ADVISER REVIEW -->
+    {% if session_request.approval_status == "PENDING" %}
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-clipboard-check"></i>
+                Adviser Review
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <form method="POST" id="sessionReviewForm">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label for="review_remarks" class="form-label fw-semibold">
+                        Review Remarks
+                    </label>
+
+                    <textarea
+                        name="review_remarks"
+                        id="review_remarks"
+                        class="form-control"
+                        rows="4"
+                        placeholder="Enter your review remarks or reason for rejection..."
+                    ></textarea>
+
+                    <div class="form-text">
+                        Please provide remarks when rejecting a request.
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+
+                    <button
+                        type="submit"
+                        name="decision"
+                        value="APPROVED"
+                        class="btn btn-success"
+                        data-confirm="Are you sure you want to approve this attendance session request? Once approved, the requested changes will take effect."
+                        data-confirm-title="Confirm Approval"
+                        data-confirm-type="success"
+                        data-confirm-button="Confirm Approval"
+                    >
+                        <i class="bi bi-check-circle"></i>
+                        Approve Request
+                    </button>
+
+                    <button
+                        type="submit"
+                        name="decision"
+                        value="REJECTED"
+                        class="btn btn-danger"
+                        data-confirm="Are you sure you want to reject this attendance session request? Please ensure that your review remarks explain the reason for rejection."
+                        data-confirm-title="Confirm Rejection"
+                        data-confirm-type="danger"
+                        data-confirm-button="Confirm Rejection"
+                    >
+                        <i class="bi bi-x-circle"></i>
+                        Reject Request
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    {% else %}
+
+    <!-- COMPLETED REVIEW DETAILS -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">Adviser Review Result</h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Reviewed By</label>
+                    <div class="fw-semibold">
+                        {{ session_request.reviewed_by|default:"—" }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Date Reviewed</label>
+                    <div class="fw-semibold">
+                        {{ session_request.date_reviewed|date:"F d, Y h:i A"|default:"—" }}
+                    </div>
+                </div>
+
+            </div>
+
+            <hr>
+
+            <label class="text-muted small">Adviser Review Remarks</label>
+
+            {% if session_request.review_remarks %}
+                <div class="bg-light rounded p-3">
+                    {{ session_request.review_remarks|linebreaksbr }}
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">No review remarks provided.</p>
+            {% endif %}
+
+        </div>
+    </div>
+
+    {% endif %}
+
+    <div class="mb-4">
+        <a href="{% url 'session_approvals' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Session Approvals
+        </a>
+    </div>
+
+</div>
+{% endblock %}

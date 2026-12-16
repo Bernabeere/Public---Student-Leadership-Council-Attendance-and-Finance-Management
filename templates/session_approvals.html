@@ -1,0 +1,164 @@
+
+{% extends "base.html" %}
+
+{% block title %}Session Approvals{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Session Approvals</h2>
+            <p class="text-muted mb-0">
+                Review attendance session requests submitted by the President.
+            </p>
+        </div>
+        <a href="{% url 'attendance_dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Pending Requests</div>
+                    <h2 class="fw-bold text-warning mb-0">
+                        {{ pending_count }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Approved Requests</div>
+                    <h2 class="fw-bold text-success mb-0">
+                        {{ approved_count }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Rejected Requests</div>
+                    <h2 class="fw-bold text-danger mb-0">
+                        {{ rejected_count }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- REQUESTS TABLE -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">Attendance Session Requests</h5>
+        </div>
+
+        <div class="card-body">
+
+            {% if requests %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Session</th>
+                            <th>Request Type</th>
+                            <th>School Year</th>
+                            <th>Session Date</th>
+                            <th>Requested By</th>
+                            <th>Date Submitted</th>
+                            <th>Status</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in requests %}
+                        <tr>
+                            <td>
+                                <strong>{{ item.title }}</strong>
+                                {% if item.session %}
+                                    <div class="small text-muted">
+                                        Existing Session #{{ item.session.id }}
+                                    </div>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if item.request_type == "ADD" %}
+                                    <span class="badge bg-primary">NEW SESSION</span>
+                                {% elif item.request_type == "EDIT" %}
+                                    <span class="badge bg-info text-dark">EDIT</span>
+                                {% elif item.request_type == "DELETE" %}
+                                    <span class="badge bg-danger">DELETE</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        {{ item.request_type }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ item.school_year }}</td>
+
+                            <td>{{ item.date|date:"M d, Y" }}</td>
+
+                            <td>{{ item.requested_by }}</td>
+
+                            <td>
+                                {{ item.date_requested|date:"M d, Y h:i A"|default:"—" }}
+                            </td>
+
+                            <td>
+                                {% if item.approval_status == "PENDING" %}
+                                    <span class="badge bg-warning text-dark">PENDING</span>
+                                {% elif item.approval_status == "APPROVED" %}
+                                    <span class="badge bg-success">APPROVED</span>
+                                {% elif item.approval_status == "REJECTED" %}
+                                    <span class="badge bg-danger">REJECTED</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        {{ item.approval_status }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-center">
+                                <a href="{% url 'review_attendance_session_request' item.id %}"
+                                   class="btn btn-sm btn-primary">
+                                    {% if item.approval_status == "PENDING" %}
+                                        Review
+                                    {% else %}
+                                        View
+                                    {% endif %}
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox display-4 text-muted"></i>
+                    <h5 class="mt-3">No Session Requests Found</h5>
+                    <p class="text-muted mb-0">
+                        There are currently no attendance session requests.
+                    </p>
+                </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

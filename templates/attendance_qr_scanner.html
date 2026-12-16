@@ -1,0 +1,608 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}QR Attendance Scanner | SLC Management System{% endblock %}
+{% block page_title %}QR Attendance Scanner{% endblock %}
+
+{% block extra_css %}
+<style>
+    .scanner-card {
+        max-width: 850px;
+        margin: 0 auto;
+        border: 0;
+        border-radius: 14px;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    #qr-reader {
+        width: 100%;
+        max-width: 520px;
+        margin: 0 auto;
+        overflow: hidden;
+        border-radius: 12px;
+    }
+
+    #qr-reader video {
+        border-radius: 12px;
+    }
+
+    .scan-action-option {
+        flex: 1;
+        min-width: 130px;
+    }
+
+    .scan-action-option input {
+        display: none;
+    }
+
+    .scan-action-option label {
+        display: block;
+        padding: 14px;
+        border: 2px solid #dee2e6;
+        border-radius: 10px;
+        text-align: center;
+        cursor: pointer;
+        font-weight: 600;
+        transition: 0.2s;
+    }
+
+    .scan-action-option input:checked + label {
+        border-color: #0d6efd;
+        background: #eaf2ff;
+        color: #0d6efd;
+    }
+
+    #scan-result {
+        display: none;
+    }
+
+    .scanner-instructions {
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+
+    #camera-select {
+        max-width: 520px;
+        margin: 0 auto;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card scanner-card">
+
+    <div class="card-header bg-white py-3">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h5 class="mb-1 fw-bold">{{ session.title }}</h5>
+                <small class="text-muted">
+                    Academic Year: {{ session.school_year }}
+                    | {{ session.date|date:"F d, Y" }}
+                </small>
+            </div>
+
+            <a href="{% url 'attendance_session_detail' session.id %}"
+               class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>
+                Back to Session
+            </a>
+        </div>
+    </div>
+
+    <div class="card-body p-4">
+
+        <!-- CSRF TOKEN -->
+        <form class="d-none">
+            {% csrf_token %}
+        </form>
+
+        <!-- ATTENDANCE ACTION -->
+        <div class="mb-4">
+            <label class="form-label fw-bold">
+                Select Attendance Action
+            </label>
+
+            <div class="d-flex gap-3 flex-wrap">
+
+                <div class="scan-action-option">
+                    <input type="radio"
+                           name="attendance_action"
+                           id="action-time-in"
+                           value="TIME_IN"
+                           checked>
+
+                    <label for="action-time-in">
+                        <i class="bi bi-box-arrow-in-right fs-4 d-block mb-1"></i>
+                        Time In
+                    </label>
+                </div>
+
+                <div class="scan-action-option">
+                    <input type="radio"
+                           name="attendance_action"
+                           id="action-time-out"
+                           value="TIME_OUT">
+
+                    <label for="action-time-out">
+                        <i class="bi bi-box-arrow-right fs-4 d-block mb-1"></i>
+                        Time Out
+                    </label>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- CAMERA SELECTION -->
+        <div class="mb-3">
+            <label for="camera-select" class="form-label fw-bold">
+                Select Camera
+            </label>
+
+            <select id="camera-select" class="form-select">
+                <option value="">Detecting available cameras...</option>
+            </select>
+
+            <small class="text-muted">
+                Select your laptop's built-in camera.
+            </small>
+        </div>
+
+        <!-- SCANNER -->
+        <div class="text-center mb-3">
+            <h6 class="fw-bold">Scan Student QR Code</h6>
+            <p class="scanner-instructions mb-0">
+                Position the student's QR code inside the camera frame.
+            </p>
+        </div>
+
+        <div id="qr-reader"></div>
+
+        <!-- CAMERA BUTTONS -->
+        <div class="text-center mt-3">
+
+            <button type="button"
+                    id="detect-camera"
+                    class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-clockwise me-1"></i>
+                Detect Cameras
+            </button>
+
+            <button type="button"
+                    id="start-scanner"
+                    class="btn btn-primary">
+                <i class="bi bi-camera me-1"></i>
+                Start Camera
+            </button>
+
+            <button type="button"
+                    id="stop-scanner"
+                    class="btn btn-outline-danger d-none">
+                <i class="bi bi-camera-video-off me-1"></i>
+                Stop Camera
+            </button>
+
+        </div>
+
+        <!-- SCAN RESULT -->
+        <div id="scan-result" class="alert mt-4 mb-0" role="alert">
+            <div class="fw-bold" id="result-title"></div>
+            <div id="result-message" class="mt-1"></div>
+        </div>
+
+        <div class="text-center mt-3">
+            <small class="text-muted">
+                Make sure the correct attendance action is selected before scanning.
+            </small>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const startButton = document.getElementById("start-scanner");
+    const stopButton = document.getElementById("stop-scanner");
+    const detectButton = document.getElementById("detect-camera");
+    const cameraSelect = document.getElementById("camera-select");
+
+    const resultBox = document.getElementById("scan-result");
+    const resultTitle = document.getElementById("result-title");
+    const resultMessage = document.getElementById("result-message");
+
+    const scanUrl = "{% url 'scan_attendance_qr' session.id %}";
+
+    let scanner = null;
+    let scannerRunning = false;
+    let processingScan = false;
+
+    // -------------------------------------------------
+    // DISPLAY RESULTS AND ERRORS
+    // -------------------------------------------------
+
+    function showResult(success, title, message) {
+
+        resultBox.style.display = "block";
+
+        resultBox.className = success
+            ? "alert alert-success mt-4 mb-0"
+            : "alert alert-danger mt-4 mb-0";
+
+        resultTitle.textContent = title;
+        resultMessage.textContent = message;
+    }
+
+    function getSelectedAction() {
+
+        const selected = document.querySelector(
+            'input[name="attendance_action"]:checked'
+        );
+
+        return selected ? selected.value : "TIME_IN";
+    }
+
+    // -------------------------------------------------
+    // GET CSRF COOKIE
+    // -------------------------------------------------
+
+    function getCookie(name) {
+
+        let cookieValue = null;
+
+        if (document.cookie && document.cookie !== "") {
+
+            const cookies = document.cookie.split(";");
+
+            for (let cookie of cookies) {
+
+                cookie = cookie.trim();
+
+                if (cookie.startsWith(name + "=")) {
+
+                    cookieValue = decodeURIComponent(
+                        cookie.substring(name.length + 1)
+                    );
+
+                    break;
+                }
+            }
+        }
+
+        return cookieValue;
+    }
+
+    // -------------------------------------------------
+    // DETECT AVAILABLE CAMERAS
+    // -------------------------------------------------
+
+    async function detectCameras() {
+
+        cameraSelect.innerHTML =
+            '<option value="">Detecting cameras...</option>';
+
+        try {
+
+            if (!window.isSecureContext) {
+                throw new Error(
+                    "This page is not considered a secure context. Open it using http://localhost:8000 or https://."
+                );
+            }
+
+            if (!navigator.mediaDevices ||
+                !navigator.mediaDevices.getUserMedia) {
+
+                throw new Error(
+                    "Your browser does not support camera access. Try updating Google Chrome."
+                );
+            }
+
+            const cameras = await Html5Qrcode.getCameras();
+
+            cameraSelect.innerHTML = "";
+
+            if (!cameras || cameras.length === 0) {
+
+                cameraSelect.innerHTML =
+                    '<option value="">No camera detected</option>';
+
+                throw new Error(
+                    "No camera was detected. Check your laptop camera connection and Windows permissions."
+                );
+            }
+
+            cameras.forEach(function (camera, index) {
+
+                const option = document.createElement("option");
+
+                option.value = camera.id;
+                option.textContent =
+                    camera.label || "Camera " + (index + 1);
+
+                cameraSelect.appendChild(option);
+
+            });
+
+            showResult(
+                true,
+                "Camera Detected",
+                cameras.length + " camera(s) found. Select your laptop camera and click Start Camera."
+            );
+
+        } catch (error) {
+
+            cameraSelect.innerHTML =
+                '<option value="">Camera detection failed</option>';
+
+            showResult(
+                false,
+                "Camera Detection Error",
+                error.message || String(error)
+            );
+
+            console.error("Camera detection error:", error);
+        }
+    }
+
+    // -------------------------------------------------
+    // SUBMIT ATTENDANCE
+    // -------------------------------------------------
+
+    async function submitAttendance(studentId) {
+
+        if (processingScan) {
+            return;
+        }
+
+        processingScan = true;
+
+        if (scannerRunning && scanner) {
+
+            try {
+                scanner.pause(true);
+            } catch (error) {
+                console.warn("Scanner pause:", error);
+            }
+        }
+
+        const action = getSelectedAction();
+
+        const formData = new URLSearchParams();
+
+        formData.append("student_id", studentId);
+        formData.append("action", action);
+
+        try {
+
+            const csrfToken = getCookie("csrftoken");
+
+            if (!csrfToken) {
+                throw new Error(
+                    "CSRF token not found. Reload the scanner page and try again."
+                );
+            }
+
+            const response = await fetch(scanUrl, {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "X-CSRFToken": csrfToken
+                },
+
+                body: formData,
+
+                credentials: "same-origin"
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+
+                showResult(
+                    false,
+                    "Attendance Not Recorded",
+                    data.message || "Unable to record attendance."
+                );
+
+            } else {
+
+                showResult(
+                    true,
+                    "Attendance Successfully Recorded",
+                    data.student_name + " (" +
+                    data.student_id + ") — " +
+                    data.action + " recorded at " +
+                    data.recorded_time
+                );
+            }
+
+        } catch (error) {
+
+            showResult(
+                false,
+                "Connection Error",
+                error.message || "Unable to contact the server."
+            );
+
+        } finally {
+
+            processingScan = false;
+
+            if (scannerRunning && scanner) {
+
+                setTimeout(function () {
+
+                    try {
+                        scanner.resume();
+                    } catch (error) {
+                        console.warn("Scanner resume:", error);
+                    }
+
+                }, 1800);
+            }
+        }
+    }
+
+    // -------------------------------------------------
+    // START CAMERA
+    // -------------------------------------------------
+
+    async function startScanner() {
+
+        if (scannerRunning) {
+            return;
+        }
+
+        resultBox.style.display = "none";
+
+        const cameraId = cameraSelect.value;
+
+        if (!cameraId) {
+
+            showResult(
+                false,
+                "No Camera Selected",
+                "Please detect and select a camera before starting."
+            );
+
+            return;
+        }
+
+        try {
+
+            if (!scanner) {
+                scanner = new Html5Qrcode("qr-reader");
+            }
+
+            startButton.disabled = true;
+
+            await scanner.start(
+
+                cameraId,
+
+                {
+                    fps: 10,
+
+                    qrbox: {
+                        width: 250,
+                        height: 250
+                    }
+                },
+
+                function (decodedText) {
+
+                    if (!processingScan) {
+                        submitAttendance(decodedText.trim());
+                    }
+
+                },
+
+                function () {
+                    // Ignore continuous QR scanning messages.
+                }
+            );
+
+            scannerRunning = true;
+
+            startButton.classList.add("d-none");
+            stopButton.classList.remove("d-none");
+
+            cameraSelect.disabled = true;
+            detectButton.disabled = true;
+
+            showResult(
+                true,
+                "Camera Started",
+                "Your camera is ready. Position a student's QR code inside the scanning frame."
+            );
+
+        } catch (error) {
+
+            console.error("Camera startup error:", error);
+
+            showResult(
+                false,
+                "Camera Startup Error",
+                error.name
+                    ? error.name + ": " + error.message
+                    : String(error)
+            );
+
+        } finally {
+
+            startButton.disabled = false;
+        }
+    }
+
+    // -------------------------------------------------
+    // STOP CAMERA
+    // -------------------------------------------------
+
+    async function stopScanner() {
+
+        if (!scanner || !scannerRunning) {
+            return;
+        }
+
+        try {
+
+            await scanner.stop();
+
+            scannerRunning = false;
+
+            startButton.classList.remove("d-none");
+            stopButton.classList.add("d-none");
+
+            cameraSelect.disabled = false;
+            detectButton.disabled = false;
+
+            showResult(
+                true,
+                "Camera Stopped",
+                "The camera has been stopped successfully."
+            );
+
+        } catch (error) {
+
+            console.error("Camera stop error:", error);
+
+            showResult(
+                false,
+                "Camera Stop Error",
+                error.message || String(error)
+            );
+        }
+    }
+
+    // -------------------------------------------------
+    // BUTTON EVENTS
+    // -------------------------------------------------
+
+    startButton.addEventListener("click", startScanner);
+
+    stopButton.addEventListener("click", stopScanner);
+
+    detectButton.addEventListener("click", detectCameras);
+
+    // Detect cameras when the page loads.
+    detectCameras();
+
+    // Stop camera when leaving the page.
+    window.addEventListener("beforeunload", function () {
+
+        if (scanner && scannerRunning) {
+            scanner.stop().catch(function () {});
+        }
+    });
+
+});
+</script>
+
+{% endblock %}

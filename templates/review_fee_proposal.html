@@ -1,0 +1,461 @@
+
+{% extends "base.html" %}
+
+{% block page_title %}Review Fee Proposal{% endblock %}
+
+{% block content %}
+
+<style>
+    .slc-page-intro {
+        margin-bottom: 24px;
+    }
+
+    .slc-page-intro h4 {
+        color: #142b49;
+        font-weight: 700;
+        margin-bottom: 7px;
+    }
+
+    .slc-page-intro p {
+        color: #718096;
+        font-size: 14px;
+        margin-bottom: 0;
+    }
+
+    .slc-detail-card {
+        border: 1px solid #e8edf3 !important;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(20, 43, 73, 0.045) !important;
+        overflow: hidden;
+    }
+
+    .slc-detail-card .card-body {
+        padding: 28px;
+    }
+
+    .slc-section-title {
+        color: #142b49;
+        font-size: 16px;
+        font-weight: 700;
+        padding-bottom: 11px;
+        margin: 28px 0 20px;
+        border-bottom: 2px solid #f4ad70;
+    }
+
+    .slc-section-title:first-child {
+        margin-top: 0;
+    }
+
+    .slc-detail-field {
+        margin-bottom: 18px;
+    }
+
+    .slc-detail-field label {
+        display: block;
+        color: #718096;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 7px;
+    }
+
+    .slc-detail-field input,
+    .slc-detail-field textarea {
+        width: 100%;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 10px 12px;
+        background: #f8fafc;
+        color: #26364a;
+        font-size: 14px;
+    }
+
+    .slc-detail-field textarea {
+        resize: vertical;
+        line-height: 1.6;
+    }
+
+    .slc-review-field textarea {
+        background: #fff;
+        border-color: #dce3ec;
+    }
+
+    .slc-review-field textarea:focus {
+        outline: none;
+        border-color: #f4ad70;
+        box-shadow: 0 0 0 3px rgba(244, 173, 112, 0.15);
+    }
+
+    .slc-status {
+        display: inline-block;
+        padding: 7px 13px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .slc-status-pending {
+        background: #fff3e8;
+        color: #b76b25;
+    }
+
+    .slc-status-approved {
+        background: #e9f7ef;
+        color: #23834f;
+    }
+
+    .slc-status-rejected {
+        background: #fdecec;
+        color: #c43d3d;
+    }
+
+    .slc-status-default {
+        background: #edf0f4;
+        color: #68788c;
+    }
+
+    .slc-review-note {
+        background: #fff8f1;
+        border: 1px solid #f8dfc8;
+        border-radius: 8px;
+        padding: 13px 15px;
+        color: #765332;
+        font-size: 13px;
+        margin-bottom: 22px;
+    }
+
+    .slc-action-area {
+        display: flex;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 10px;
+        border-top: 1px solid #e8edf3;
+        padding-top: 22px;
+        margin-top: 18px;
+    }
+
+    .slc-btn {
+        display: inline-block;
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        text-align: center;
+    }
+
+    .slc-btn-back {
+        background: #fff;
+        border: 1px solid #dce3ec;
+        color: #526176;
+    }
+
+    .slc-btn-back:hover {
+        background: #f5f7fa;
+        color: #142b49;
+    }
+
+    .slc-btn-reject {
+        background: #fff;
+        border: 1px solid #dc5353;
+        color: #c43d3d;
+    }
+
+    .slc-btn-reject:hover {
+        background: #fdecec;
+        color: #a52f2f;
+    }
+
+    .slc-btn-approve {
+        background: #142b49;
+        border: 1px solid #142b49;
+        color: #fff;
+    }
+
+    .slc-btn-approve:hover {
+        background: #23466f;
+        border-color: #23466f;
+        color: #fff;
+    }
+
+    @media (max-width: 576px) {
+        .slc-detail-card .card-body {
+            padding: 18px;
+        }
+
+        .slc-action-area {
+            flex-direction: column;
+        }
+
+        .slc-action-area .slc-btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="container-fluid">
+
+    <!-- PAGE INTRODUCTION -->
+    <div class="slc-page-intro">
+        <p>
+            Review the proposed membership fee and attendance fines
+            before making an approval decision.
+        </p>
+    </div>
+
+    <div class="card slc-detail-card">
+        <div class="card-body">
+
+            <!-- ACADEMIC INFORMATION -->
+            <h5 class="slc-section-title">
+                <i class="bi bi-calendar3 me-2"></i>
+                Academic Information
+            </h5>
+
+            <div class="row">
+
+                <div class="col-md-6">
+                    <div class="slc-detail-field">
+                        <label>School Year</label>
+                        <input type="text" value="{{ proposal.school_year }}" readonly>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="slc-detail-field">
+                        <label>Effective Date</label>
+                        <input type="text" value="{{ proposal.effective_date|date:'F d, Y' }}" readonly>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="slc-detail-field">
+                        <label>Submitted By</label>
+                        <input type="text" value="{{ proposal.proposed_by.get_full_name|default:proposal.proposed_by.username }}" readonly>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="slc-detail-field">
+                        <label>Date Submitted</label>
+                        <input type="text" value="{{ proposal.date_proposed|date:'F d, Y h:i A' }}" readonly>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- MEMBERSHIP FEE -->
+            <h5 class="slc-section-title">
+                <i class="bi bi-cash-coin me-2"></i>
+                Annual Membership Fee
+            </h5>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="slc-detail-field">
+                        <label>Membership Fee</label>
+                        <input type="text" value="₱{{ proposal.membership_fee|floatformat:2 }}" readonly>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ATTENDANCE FINES -->
+            <h5 class="slc-section-title">
+                <i class="bi bi-clock-history me-2"></i>
+                Attendance Fines
+            </h5>
+
+            <div class="row">
+
+                <div class="col-md-6">
+                    <div class="slc-detail-field">
+                        <label>Missing Time In Fine</label>
+                        <input type="text" value="₱{{ proposal.missing_time_in_fine|floatformat:2 }}" readonly>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="slc-detail-field">
+                        <label>Missing Time Out Fine</label>
+                        <input type="text" value="₱{{ proposal.missing_time_out_fine|floatformat:2 }}" readonly>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="slc-detail-field">
+                        <label>Late Time In Fine</label>
+                        <input type="text" value="₱{{ proposal.late_time_in_fine|floatformat:2 }}" readonly>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="slc-detail-field">
+                        <label>Early Time Out Fine</label>
+                        <input type="text" value="₱{{ proposal.early_time_out_fine|floatformat:2 }}" readonly>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- PRESIDENT'S REMARKS -->
+            <h5 class="slc-section-title">
+                <i class="bi bi-chat-left-text me-2"></i>
+                President's Remarks
+            </h5>
+
+            <div class="slc-detail-field">
+                <textarea rows="3" readonly>{{ proposal.remarks|default:"No additional remarks." }}</textarea>
+            </div>
+
+            <!-- PROPOSAL STATUS -->
+            <h5 class="slc-section-title">
+                <i class="bi bi-clipboard-check me-2"></i>
+                Proposal Status
+            </h5>
+
+            <div class="slc-detail-field">
+
+                {% if proposal.status == "PENDING" %}
+                    <span class="slc-status slc-status-pending">
+                        <i class="bi bi-hourglass-split me-1"></i>
+                        {{ proposal.get_status_display }}
+                    </span>
+                {% elif proposal.status == "APPROVED" %}
+                    <span class="slc-status slc-status-approved">
+                        <i class="bi bi-check-circle me-1"></i>
+                        {{ proposal.get_status_display }}
+                    </span>
+                {% elif proposal.status == "REJECTED" %}
+                    <span class="slc-status slc-status-rejected">
+                        <i class="bi bi-x-circle me-1"></i>
+                        {{ proposal.get_status_display }}
+                    </span>
+                {% else %}
+                    <span class="slc-status slc-status-default">
+                        {{ proposal.get_status_display }}
+                    </span>
+                {% endif %}
+
+            </div>
+
+            {% if proposal.status == "PENDING" %}
+
+                <!-- ADVISER'S REVIEW -->
+                <h5 class="slc-section-title">
+                    <i class="bi bi-pencil-square me-2"></i>
+                    Adviser's Review
+                </h5>
+
+                <div class="slc-review-note">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Review the proposed amounts carefully. You may provide
+                    comments or explain your decision before approving or rejecting.
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="slc-detail-field slc-review-field">
+                        <label for="review_remarks">Review Remarks</label>
+
+                        <textarea
+                            name="review_remarks"
+                            id="review_remarks"
+                            rows="4"
+                            placeholder="Enter your comments or reason for approval/rejection..."
+                        ></textarea>
+                    </div>
+
+                    <div class="slc-action-area">
+
+                        <a href="{% url 'adviser_fee_proposals' %}" class="slc-btn slc-btn-back">
+                            <i class="bi bi-arrow-left me-1"></i>
+                            Back
+                        </a>
+
+                        <button
+                            type="submit"
+                            name="decision"
+                            value="REJECTED"
+                            class="slc-btn slc-btn-reject"
+                            data-confirm="Are you sure you want to reject this fee proposal? Please ensure that your review remarks explain your decision."
+                            data-confirm-title="Confirm Fee Proposal Rejection"
+                            data-confirm-type="danger"
+                            data-confirm-button="Confirm Rejection"
+                        >
+                            <i class="bi bi-x-circle me-1"></i>
+                            Reject Proposal
+                        </button>
+
+                        <button
+                            type="submit"
+                            name="decision"
+                            value="APPROVED"
+                            class="slc-btn slc-btn-approve"
+                            data-confirm="Are you sure you want to approve this fee proposal? Once approved, these fee settings may become active according to their effective date."
+                            data-confirm-title="Confirm Fee Proposal Approval"
+                            data-confirm-type="success"
+                            data-confirm-button="Confirm Approval"
+                        >
+                            <i class="bi bi-check-circle me-1"></i>
+                            Approve Proposal
+                        </button>
+
+                    </div>
+
+                </form>
+
+            {% else %}
+
+                <!-- ADVISER REVIEW RECORD -->
+                <h5 class="slc-section-title">
+                    <i class="bi bi-person-check me-2"></i>
+                    Adviser Review Record
+                </h5>
+
+                <div class="row">
+
+                    <div class="col-md-6">
+                        <div class="slc-detail-field">
+                            <label>Reviewed By</label>
+                            <input
+                                type="text"
+                                value="{{ proposal.reviewed_by.get_full_name|default:proposal.reviewed_by.username|default:'—' }}"
+                                readonly
+                            >
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="slc-detail-field">
+                            <label>Date Reviewed</label>
+                            <input
+                                type="text"
+                                value="{{ proposal.date_reviewed|date:'F d, Y h:i A' }}"
+                                readonly
+                            >
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="slc-detail-field">
+                    <label>Adviser's Review Remarks</label>
+                    <textarea rows="4" readonly>{{ proposal.review_remarks|default:"No review remarks provided." }}</textarea>
+                </div>
+
+                <div class="slc-action-area">
+                    <a href="{% url 'adviser_fee_proposals' %}" class="slc-btn slc-btn-back">
+                        <i class="bi bi-arrow-left me-1"></i>
+                        Back to Proposals
+                    </a>
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

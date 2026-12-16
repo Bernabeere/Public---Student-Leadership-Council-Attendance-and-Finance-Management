@@ -1,0 +1,383 @@
+
+{% extends "base.html" %}
+
+{% block page_title %}Fee Proposal Approvals{% endblock %}
+
+{% block content %}
+
+<style>
+    .slc-page-intro {
+        margin-bottom: 24px;
+    }
+
+    .slc-page-intro h4 {
+        color: #142b49;
+        font-weight: 700;
+        margin-bottom: 7px;
+    }
+
+    .slc-page-intro p {
+        color: #718096;
+        font-size: 14px;
+        margin-bottom: 0;
+    }
+
+    .slc-summary-card {
+        border: 1px solid #e8edf3 !important;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(20, 43, 73, 0.045) !important;
+        height: 100%;
+    }
+
+    .slc-summary-card .card-body {
+        padding: 22px;
+    }
+
+    .slc-summary-label {
+        color: #718096;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .slc-summary-number {
+        color: #142b49;
+        font-size: 30px;
+        font-weight: 800;
+        margin-bottom: 5px;
+    }
+
+    .slc-summary-description {
+        color: #8793a3;
+        font-size: 12px;
+        margin-bottom: 0;
+    }
+
+    .slc-summary-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+    }
+
+    .slc-icon-pending {
+        background: #fff3e8;
+        color: #df914d;
+    }
+
+    .slc-icon-approved {
+        background: #e9f7ef;
+        color: #26945b;
+    }
+
+    .slc-icon-rejected {
+        background: #fdecec;
+        color: #d9534f;
+    }
+
+    .slc-table-card {
+        border: 1px solid #e8edf3 !important;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(20, 43, 73, 0.045) !important;
+        overflow: hidden;
+    }
+
+    .slc-table-card .card-header {
+        padding: 18px 22px;
+        background: #fff;
+        border-bottom: 1px solid #e8edf3;
+    }
+
+    .slc-table-card .card-title {
+        color: #142b49;
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .slc-table-card .card-body {
+        padding: 0;
+    }
+
+    .slc-proposal-table {
+        margin-bottom: 0;
+        min-width: 900px;
+    }
+
+    .slc-proposal-table thead th {
+        background: #f5f7fa;
+        color: #526176;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 14px 16px;
+        white-space: nowrap;
+        border-bottom: 1px solid #e8edf3;
+    }
+
+    .slc-proposal-table tbody td {
+        color: #526176;
+        font-size: 13px;
+        padding: 15px 16px;
+        vertical-align: middle;
+        border-bottom: 1px solid #edf0f4;
+    }
+
+    .slc-proposal-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .slc-proposal-table tbody tr:hover {
+        background: #fff9f3;
+    }
+
+    .slc-proposal-amount {
+        color: #142b49 !important;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .slc-status {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .slc-status-pending {
+        background: #fff3e8;
+        color: #b76b25;
+    }
+
+    .slc-status-approved {
+        background: #e9f7ef;
+        color: #23834f;
+    }
+
+    .slc-status-rejected {
+        background: #fdecec;
+        color: #c43d3d;
+    }
+
+    .slc-status-default {
+        background: #edf0f4;
+        color: #68788c;
+    }
+
+    .slc-action-link {
+        display: inline-block;
+        padding: 7px 13px;
+        border-radius: 7px;
+        background: #142b49;
+        color: #fff !important;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .slc-action-link:hover {
+        background: #23466f;
+    }
+
+    .slc-empty-state {
+        padding: 45px 20px !important;
+        text-align: center;
+        color: #8793a3 !important;
+    }
+
+    .slc-empty-state i {
+        display: block;
+        font-size: 30px;
+        margin-bottom: 10px;
+        color: #b5c0cc;
+    }
+
+    @media (max-width: 768px) {
+        .slc-summary-card .card-body {
+            padding: 17px;
+        }
+    }
+</style>
+
+<div class="container-fluid">
+
+    <!-- PAGE INTRODUCTION -->
+    <div class="slc-page-intro">
+        <p>
+            Review membership fees and attendance fines submitted by the President.
+            You can open each proposal to view its details and take action.
+        </p>
+    </div>
+
+
+    <!-- SUMMARY CARDS -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card slc-summary-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="slc-summary-label">Pending Proposals</div>
+                            <div class="slc-summary-number">{{ pending_count }}</div>
+                            <p class="slc-summary-description">Awaiting Adviser review</p>
+                        </div>
+                        <div class="slc-summary-icon slc-icon-pending">
+                            <i class="bi bi-hourglass-split"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card slc-summary-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="slc-summary-label">Approved Proposals</div>
+                            <div class="slc-summary-number">{{ approved_count }}</div>
+                            <p class="slc-summary-description">Approved fee proposals</p>
+                        </div>
+                        <div class="slc-summary-icon slc-icon-approved">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card slc-summary-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="slc-summary-label">Rejected Proposals</div>
+                            <div class="slc-summary-number">{{ rejected_count }}</div>
+                            <p class="slc-summary-description">Rejected fee proposals</p>
+                        </div>
+                        <div class="slc-summary-icon slc-icon-rejected">
+                            <i class="bi bi-x-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- PROPOSAL TABLE -->
+    <div class="card slc-table-card">
+
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="bi bi-file-earmark-text me-2"></i>
+                All Fee Proposals
+            </h3>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table slc-proposal-table">
+
+                    <thead>
+                        <tr>
+                            <th>School Year</th>
+                            <th>Membership Fee</th>
+                            <th>Proposed By</th>
+                            <th>Date Submitted</th>
+                            <th>Effective Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for proposal in proposals %}
+
+                            <tr>
+
+                                <td class="fw-semibold">
+                                    {{ proposal.school_year }}
+                                </td>
+
+                                <td class="slc-proposal-amount">
+                                    ₱{{ proposal.membership_fee|floatformat:2 }}
+                                </td>
+
+                                <td>
+                                    {{ proposal.proposed_by.get_full_name|default:proposal.proposed_by.username }}
+                                </td>
+
+                                <td>
+                                    {{ proposal.date_proposed|date:"M d, Y h:i A" }}
+                                </td>
+
+                                <td>
+                                    {{ proposal.effective_date|date:"M d, Y" }}
+                                </td>
+
+                                <td>
+                                    {% if proposal.status == "PENDING" %}
+                                        <span class="slc-status slc-status-pending">
+                                            {{ proposal.get_status_display }}
+                                        </span>
+                                    {% elif proposal.status == "APPROVED" %}
+                                        <span class="slc-status slc-status-approved">
+                                            {{ proposal.get_status_display }}
+                                        </span>
+                                    {% elif proposal.status == "REJECTED" %}
+                                        <span class="slc-status slc-status-rejected">
+                                            {{ proposal.get_status_display }}
+                                        </span>
+                                    {% else %}
+                                        <span class="slc-status slc-status-default">
+                                            {{ proposal.get_status_display }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <a href="{% url 'review_fee_proposal' proposal.id %}"
+                                       class="slc-action-link">
+                                        {% if proposal.status == "PENDING" %}
+                                            <i class="bi bi-eye me-1"></i> Review
+                                        {% else %}
+                                            <i class="bi bi-folder2-open me-1"></i> View
+                                        {% endif %}
+                                    </a>
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="7" class="slc-empty-state">
+                                    <i class="bi bi-inbox"></i>
+                                    No fee proposals found.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

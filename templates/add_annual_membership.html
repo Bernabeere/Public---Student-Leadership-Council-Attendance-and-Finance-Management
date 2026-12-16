@@ -1,0 +1,633 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}Annual Membership Registration{% endblock %}
+
+{% block content %}
+
+<style>
+    /* FORM DESIGN */
+    .slc-form-card {
+        border: 1px solid #e9edf2;
+        border-radius: 12px;
+        overflow: visible;
+    }
+
+    .slc-form-section {
+        color: #142b49;
+        font-size: 16px;
+        font-weight: 700;
+        padding-bottom: 12px;
+        margin: 10px 0 22px;
+        border-bottom: 2px solid #f4ad70;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .slc-form-section i {
+        color: #df914d;
+        font-size: 19px;
+    }
+
+    .slc-field {
+        margin-bottom: 22px;
+        position: relative;
+    }
+
+    .slc-field label {
+        display: block;
+        color: #26364a;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .slc-field input,
+    .slc-field select,
+    .slc-field textarea {
+        display: block;
+        width: 100%;
+        min-height: 42px;
+        padding: 9px 12px;
+        border: 1px solid #dce3ec;
+        border-radius: 8px;
+        background: #fff;
+        color: #26364a;
+        font-size: 14px;
+        outline: none;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .slc-field input:focus,
+    .slc-field select:focus,
+    .slc-field textarea:focus {
+        border-color: #f4ad70;
+        box-shadow: 0 0 0 3px rgba(244, 173, 112, .15);
+    }
+
+    .slc-field .errorlist,
+    .slc-errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 6px 0 0;
+        color: #dc3545;
+        font-size: 12px;
+    }
+
+    .slc-form-description {
+        color: #718096;
+        font-size: 13px;
+    }
+
+    /* STUDENT SEARCH */
+    .student-search-results {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 1050;
+        background: #fff;
+        border: 1px solid #dce3ec;
+        border-radius: 8px;
+        box-shadow: 0 8px 20px rgba(20, 43, 73, .12);
+        max-height: 230px;
+        overflow-y: auto;
+        margin-top: 4px;
+        font-size: 13px;
+    }
+
+    .student-search-item {
+        padding: 12px 14px;
+        cursor: pointer;
+        border-bottom: 1px solid #edf0f4;
+        color: #26364a;
+        transition: background .2s;
+    }
+
+    .student-search-item:last-child {
+        border-bottom: none;
+    }
+
+    .student-search-item:hover {
+        background: #fff5eb;
+    }
+
+    .student-search-item strong {
+        display: block;
+        color: #142b49;
+        font-weight: 700;
+    }
+
+    .student-search-item small {
+        display: block;
+        color: #718096;
+        margin-top: 4px;
+    }
+
+    .selected-student {
+        margin-top: 9px;
+        padding: 10px 12px;
+        background: #eef7f0;
+        border: 1px solid #cde8d2;
+        border-radius: 8px;
+        color: #246b3b;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .selected-student:empty {
+        display: none;
+    }
+
+    /* BUTTONS */
+    .slc-form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        padding-top: 22px;
+        margin-top: 15px;
+        border-top: 1px solid #e9edf2;
+    }
+
+    .slc-btn {
+        border-radius: 8px;
+        padding: 10px 20px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all .2s ease;
+    }
+
+    .slc-btn-cancel {
+        background: #fff;
+        color: #68788c;
+        border: 1px solid #dce3ec;
+    }
+
+    .slc-btn-cancel:hover {
+        background: #f5f7fa;
+        color: #142b49;
+    }
+
+    .slc-btn-save {
+        background: #142b49;
+        color: #fff;
+        border: 1px solid #142b49;
+    }
+
+    .slc-btn-save:hover {
+        background: #23466f;
+        color: #fff;
+        transform: translateY(-1px);
+    }
+
+    @media (max-width: 576px) {
+        .slc-form-actions {
+            flex-direction: column-reverse;
+        }
+
+        .slc-btn {
+            justify-content: center;
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="container-fluid">
+
+    <!-- PAGE HEADER -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+                <div>
+
+                    <p class="slc-form-description mb-0">
+                        Register an existing student for SLC membership for a specific school year.
+                    </p>
+                </div>
+
+                <a href="{% url 'members' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Back to Members
+                </a>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- NON-FIELD ERRORS -->
+    {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+            <strong>Please correct the following errors:</strong>
+            {{ form.non_field_errors }}
+        </div>
+    {% endif %}
+
+    <!-- MEMBERSHIP FORM -->
+    <div class="row">
+        <div class="col-12">
+
+            <div class="card slc-form-card">
+
+                <div class="card-header py-3">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-card-checklist me-2" style="color:#df914d;"></i>
+                        Annual Membership Information
+                    </h5>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <form method="POST" novalidate>
+                        {% csrf_token %}
+
+                        <!-- STUDENT INFORMATION -->
+                        <h6 class="slc-form-section">
+                            <i class="bi bi-person"></i>
+                            Student Information
+                        </h6>
+
+                        <div class="row">
+
+                            <div class="col-md-7">
+                                <div class="slc-field">
+
+                                    <label for="student-search">
+                                        Select Student <span class="text-danger">*</span>
+                                    </label>
+
+                                    {{ form.member_search }}
+                                    {{ form.member }}
+
+                                    {{ form.member_search.errors }}
+                                    {{ form.member.errors }}
+
+                                    <div id="student-search-results"
+                                         class="student-search-results">
+                                    </div>
+
+                                    <div id="selected-student"
+                                         class="selected-student">
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="col-md-5">
+                                <div class="slc-field">
+                                    <label for="{{ form.school_year.id_for_label }}">
+                                        School Year <span class="text-danger">*</span>
+                                    </label>
+
+                                    {{ form.school_year }}
+                                    {{ form.school_year.errors }}
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- ACADEMIC INFORMATION -->
+                        <h6 class="slc-form-section mt-4">
+                            <i class="bi bi-mortarboard"></i>
+                            Academic Information
+                        </h6>
+
+                        <div class="row">
+
+                            <div class="col-md-6 col-lg-4">
+                                <div class="slc-field">
+                                    <label for="{{ form.program.id_for_label }}">
+                                        Course / Program <span class="text-danger">*</span>
+                                    </label>
+
+                                    {{ form.program }}
+                                    {{ form.program.errors }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4">
+                                <div class="slc-field">
+                                    <label for="{{ form.year_level.id_for_label }}">
+                                        Year Level <span class="text-danger">*</span>
+                                    </label>
+
+                                    {{ form.year_level }}
+                                    {{ form.year_level.errors }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4">
+                                <div class="slc-field">
+                                    <label for="{{ form.block_section.id_for_label }}">
+                                        Block / Section
+                                    </label>
+
+                                    {{ form.block_section }}
+                                    {{ form.block_section.errors }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4"
+                                 id="block-other-container"
+                                 style="display:none;">
+
+                                <div class="slc-field">
+                                    <label for="{{ form.block_section_other.id_for_label }}">
+                                        Specify Block / Section <span class="text-danger">*</span>
+                                    </label>
+
+                                    {{ form.block_section_other }}
+                                    {{ form.block_section_other.errors }}
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- SLC MEMBERSHIP INFORMATION -->
+                        <h6 class="slc-form-section mt-4">
+                            <i class="bi bi-award"></i>
+                            SLC Membership Information
+                        </h6>
+
+                        <div class="row">
+
+                            <div class="col-md-6 col-lg-4">
+                                <div class="slc-field">
+                                    <label for="{{ form.position.id_for_label }}">
+                                        SLC Position <span class="text-danger">*</span>
+                                    </label>
+
+                                    {{ form.position }}
+                                    {{ form.position.errors }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4"
+                                 id="position-other-container"
+                                 style="display:none;">
+
+                                <div class="slc-field">
+                                    <label for="{{ form.position_other.id_for_label }}">
+                                        Specify SLC Position <span class="text-danger">*</span>
+                                    </label>
+
+                                    {{ form.position_other }}
+                                    {{ form.position_other.errors }}
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6 col-lg-4">
+                                <div class="slc-field">
+                                    <label for="{{ form.enrollment_status.id_for_label }}">
+                                        Enrollment Status <span class="text-danger">*</span>
+                                    </label>
+
+                                    {{ form.enrollment_status }}
+                                    {{ form.enrollment_status.errors }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4">
+                                <div class="slc-field">
+                                    <label for="{{ form.date_joined.id_for_label }}">
+                                        Date Joined
+                                    </label>
+
+                                    {{ form.date_joined }}
+                                    {{ form.date_joined.errors }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4" id="dateStoppedWrap">
+                                <div class="slc-field">
+                                    <label for="{{ form.date_stopped.id_for_label }}">
+                                        Date Stopped <span class="text-danger">*</span>
+                                    </label>
+
+                                    {{ form.date_stopped }}
+                                    {{ form.date_stopped.errors }}
+
+                                    <small>{{ form.date_stopped.help_text }}</small>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- FORM ACTIONS -->
+                        <div class="slc-form-actions">
+
+                            <a href="{% url 'members' %}" class="slc-btn slc-btn-cancel">
+                                <i class="bi bi-x-circle"></i>
+                                Cancel
+                            </a>
+
+                            <button type="submit" class="slc-btn slc-btn-save">
+                                <i class="bi bi-check-circle"></i>
+                                Save Annual Membership
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- =====================================
+     STUDENT SEARCH AND CONDITIONAL FIELDS
+===================================== -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // =====================================
+    // STUDENT SEARCH
+    // =====================================
+
+    const searchInput = document.getElementById("student-search");
+    const studentIdInput = document.getElementById("id_member");
+    const resultsContainer = document.getElementById("student-search-results");
+    const selectedStudent = document.getElementById("selected-student");
+
+    let searchTimeout;
+
+    if (searchInput && studentIdInput && resultsContainer) {
+
+        searchInput.addEventListener("input", function () {
+
+            clearTimeout(searchTimeout);
+
+            studentIdInput.value = "";
+            selectedStudent.textContent = "";
+
+            const query = searchInput.value.trim();
+
+            if (query.length < 2) {
+                resultsContainer.innerHTML = "";
+                return;
+            }
+
+            resultsContainer.textContent = "Searching...";
+
+            searchTimeout = setTimeout(function () {
+
+                fetch("{% url 'search_students' %}?q=" + encodeURIComponent(query))
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error("Search request failed.");
+                        }
+
+                        return response.json();
+                    })
+                    .then(data => {
+
+                        resultsContainer.innerHTML = "";
+
+                        if (!data.results || data.results.length === 0) {
+                            resultsContainer.textContent = "No matching students found.";
+                            return;
+                        }
+
+                        data.results.forEach(function (student) {
+
+                            const result = document.createElement("div");
+                            result.className = "student-search-item";
+
+                            const name = document.createElement("strong");
+                            name.textContent = student.name;
+
+                            const id = document.createElement("small");
+                            id.textContent = "Student ID: " + student.student_id;
+
+                            result.appendChild(name);
+                            result.appendChild(id);
+
+                            result.addEventListener("click", function () {
+
+                                studentIdInput.value = student.id;
+                                searchInput.value = student.name;
+
+                                selectedStudent.textContent =
+                                    "Selected: " + student.name +
+                                    " (" + student.student_id + ")";
+
+                                resultsContainer.innerHTML = "";
+
+                            });
+
+                            resultsContainer.appendChild(result);
+
+                        });
+
+                    })
+                    .catch(error => {
+
+                        resultsContainer.textContent =
+                            "Unable to search students. Please try again.";
+
+                        console.error(error);
+
+                    });
+
+            }, 300);
+
+        });
+    }
+
+    // =====================================
+    // BLOCK / SECTION - OTHER FIELD
+    // =====================================
+
+    const blockSelect = document.getElementById("id_block_section");
+    const blockOtherContainer = document.getElementById("block-other-container");
+    const blockOtherInput = document.getElementById("id_block_section_other");
+
+    if (blockSelect && blockOtherContainer && blockOtherInput) {
+
+        function toggleBlockOther() {
+
+            const show = blockSelect.value === "Others";
+
+            blockOtherContainer.style.display = show ? "block" : "none";
+            blockOtherInput.required = show;
+
+            if (!show) {
+                blockOtherInput.value = "";
+            }
+        }
+
+        blockSelect.addEventListener("change", toggleBlockOther);
+        toggleBlockOther();
+    }
+
+    // =====================================
+    // SLC POSITION - OTHER FIELD
+    // =====================================
+
+    const positionSelect = document.getElementById("id_position");
+    const positionOtherContainer = document.getElementById("position-other-container");
+    const positionOtherInput = document.getElementById("id_position_other");
+
+    if (positionSelect && positionOtherContainer && positionOtherInput) {
+
+        function togglePositionOther() {
+
+            const show = positionSelect.value === "Others";
+
+            positionOtherContainer.style.display = show ? "block" : "none";
+            positionOtherInput.required = show;
+
+            if (!show) {
+                positionOtherInput.value = "";
+            }
+        }
+
+        positionSelect.addEventListener("change", togglePositionOther);
+        togglePositionOther();
+    }
+
+});
+</script>
+
+<script>
+(function () {
+    "use strict";
+
+    var status = document.getElementById("{{ form.enrollment_status.id_for_label }}");
+    var wrap = document.getElementById("dateStoppedWrap");
+    var dateStopped = document.getElementById("{{ form.date_stopped.id_for_label }}");
+
+    if (!status || !wrap) {
+        return;
+    }
+
+    function toggleDateStopped() {
+        var stopped = status.value === "STOPPED";
+
+        wrap.style.display = stopped ? "" : "none";
+        dateStopped.required = stopped;
+
+        if (!stopped) {
+            dateStopped.value = "";
+        }
+    }
+
+    status.addEventListener("change", toggleDateStopped);
+    toggleDateStopped();
+})();
+</script>
+
+{% endblock %}

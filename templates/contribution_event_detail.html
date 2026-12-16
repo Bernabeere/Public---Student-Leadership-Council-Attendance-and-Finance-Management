@@ -1,0 +1,430 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ event.title }} | Contribution Event{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h2 class="mb-1">Contribution Event Details</h2>
+            <p class="text-muted mb-0">
+                Manage student obligations and event contribution payments.
+            </p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{% url 'contribution_event_list' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Events
+            </a>
+
+            {% if event.status == "OPEN" %}
+            <form method="POST"
+                  action="{% url 'generate_contribution_obligations' event.id %}"
+                  onsubmit="return confirm('Generate any missing student obligations for this event? Existing obligations and payments will be preserved.');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-primary">
+                    <i class="bi bi-arrow-repeat"></i> Generate Missing Obligations
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+
+    <!-- EVENT INFORMATION -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Event Information</h5>
+
+            {% if event.status == "OPEN" %}
+                <span class="badge bg-success">Open for Collection</span>
+            {% else %}
+                <span class="badge bg-secondary">Collection Closed</span>
+            {% endif %}
+        </div>
+
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <small class="text-muted">Contribution / Event Name</small>
+                    <h5 class="mb-0">{{ event.title }}</h5>
+                </div>
+
+                <div class="col-md-3">
+                    <small class="text-muted">Academic Year</small>
+                    <div class="fw-semibold">{{ event.school_year }}</div>
+                </div>
+
+                <div class="col-md-3">
+                    <small class="text-muted">Contribution per Student</small>
+                    <div class="fw-semibold">₱{{ event.contribution_amount|floatformat:2 }}</div>
+                </div>
+
+                <div class="col-12">
+                    <small class="text-muted">Description / Purpose</small>
+                    <div>{{ event.description|default:"No description provided."|linebreaksbr }}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Created By</small>
+                    <div>{{ event.created_by|default:"—" }}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Date Created</small>
+                    <div>{{ event.date_created|date:"F d, Y h:i A" }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- COLLECTION SUMMARY -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-sm-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <small class="text-muted">Students Assigned</small>
+                    <h3 class="mb-0">{{ total_assigned }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <small class="text-muted">Total Expected</small>
+                    <h3 class="mb-0">₱{{ total_expected|floatformat:2 }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <small class="text-muted">Total Collected</small>
+                    <h3 class="mb-0 text-success">₱{{ total_collected|floatformat:2 }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <small class="text-muted">Outstanding Balance</small>
+                    <h3 class="mb-0 text-danger">₱{{ total_outstanding|floatformat:2 }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STUDENT OBLIGATIONS -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Student Contribution Obligations</h5>
+        </div>
+
+        <div class="card-body">
+            {% if contributions %}
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 50px;">#</th>
+                            <th>Student ID</th>
+                            <th>Student Name</th>
+                            <th class="text-end">Amount Due</th>
+                            <th class="text-end">Amount Paid</th>
+                            <th class="text-end">Balance</th>
+                            <th class="text-center">Payment Status</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for contribution in contributions %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+
+                            <td>{{ contribution.member.student_id_number }}</td>
+
+                            <td>
+                                {{ contribution.member.last_name }},
+                                {{ contribution.member.first_name }}
+                                {% if contribution.member.middle_name %}
+                                    {{ contribution.member.middle_name|slice:":1" }}.
+                                {% endif %}
+                                {{ contribution.member.suffix }}
+                            </td>
+
+                            <td class="text-end">
+                                ₱{{ contribution.amount|floatformat:2 }}
+                            </td>
+
+                            <td class="text-end text-success">
+                                ₱{{ contribution.total_paid|floatformat:2 }}
+                            </td>
+
+                            <td class="text-end fw-semibold">
+                                ₱{{ contribution.balance|floatformat:2 }}
+                            </td>
+
+                            <td class="text-center">
+                                {% if contribution.payment_status == "PAID" %}
+                                    <span class="badge bg-success">Fully Paid</span>
+                                {% elif contribution.payment_status == "PARTIALLY_PAID" %}
+                                    <span class="badge bg-warning text-dark">Partially Paid</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Unpaid</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-center">
+                                {% if event.status == "OPEN" and contribution.balance > 0 %}
+                                <button type="button"
+                                        class="btn btn-sm btn-primary record-payment-btn"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#contributionPaymentModal"
+                                        data-url="{% url 'record_event_contribution_payment' contribution.id %}"
+                                        data-student="{{ contribution.member.last_name }}, {{ contribution.member.first_name }}"
+                                        data-student-id="{{ contribution.member.student_id_number }}"
+                                        data-event="{{ event.title }}"
+                                        data-balance="{{ contribution.balance }}">
+                                    <i class="bi bi-cash"></i> Record Payment
+                                </button>
+                                {% elif contribution.balance <= 0 %}
+                                    <span class="text-success small fw-semibold">Completed</span>
+                                {% else %}
+                                    <span class="text-muted small">Collection Closed</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center text-muted">
+                                No student obligations found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <div class="alert alert-info mb-0">
+                    No student obligations have been generated for this event.
+                    {% if event.status == "OPEN" %}
+                    Use the <strong>Generate Missing Obligations</strong> button to generate obligations
+                    for enrolled SLC members in this academic year.
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- PAYMENT HISTORY -->
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h5 class="mb-0">Contribution Payment History</h5>
+        </div>
+
+        <div class="card-body">
+            {% with has_payments=False %}
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Receipt Number</th>
+                            <th>Student ID</th>
+                            <th>Student Name</th>
+                            <th>Payment Method</th>
+                            <th class="text-end">Amount</th>
+                            <th>Recorded By</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for contribution in contributions %}
+                            {% for payment in contribution.contribution_payments.all %}
+                            <tr>
+                                <td>{{ payment.payment_date|date:"M d, Y" }}</td>
+                                <td>{{ payment.receipt_number|default:"—" }}</td>
+                                <td>{{ contribution.member.student_id_number }}</td>
+                                <td>
+                                    {{ contribution.member.last_name }},
+                                    {{ contribution.member.first_name }}
+                                </td>
+                                <td>{{ payment.get_payment_method_display }}</td>
+                                <td class="text-end">₱{{ payment.amount|floatformat:2 }}</td>
+                                <td>{{ payment.recorded_by|default:"—" }}</td>
+                            </tr>
+                            {% endfor %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="text-muted small mb-0">
+                Payment records are retained with their original receipt numbers.
+                Reprinting a receipt does not create a new payment or receipt number.
+            </p>
+            {% endwith %}
+        </div>
+    </div>
+
+</div>
+
+<!-- RECORD CONTRIBUTION PAYMENT MODAL -->
+<div class="modal fade" id="contributionPaymentModal" tabindex="-1"
+     aria-labelledby="contributionPaymentModalLabel" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <form method="POST" id="contributionPaymentForm">
+                {% csrf_token %}
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="contributionPaymentModalLabel">
+                        Record Event Contribution Payment
+                    </h5>
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="alert alert-info">
+                        <div><strong>Student:</strong> <span id="paymentStudentName"></span></div>
+                        <div><strong>Student ID:</strong> <span id="paymentStudentId"></span></div>
+                        <div><strong>Event:</strong> <span id="paymentEventName"></span></div>
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <strong>Remaining Balance:</strong>
+                            <strong id="paymentRemainingBalance"></strong>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="paymentAmount" class="form-label">
+                            Payment Amount (₱)
+                        </label>
+                        <input type="number"
+                               class="form-control"
+                               id="paymentAmount"
+                               name="amount"
+                               min="0.01"
+                               step="0.01"
+                               required>
+                        <div class="form-text">
+                            You may enter a partial payment or pay the full remaining balance.
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="paymentMethod" class="form-label">Payment Method</label>
+                        <select class="form-select" id="paymentMethod"
+                                name="payment_method" required>
+                            <option value="CASH">Cash</option>
+                            <option value="GCASH">GCash</option>
+                            <option value="BANK_TRANSFER">Bank Transfer</option>
+                            <option value="OTHER">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="paymentRemarks" class="form-label">
+                            Remarks <span class="text-muted">(Optional)</span>
+                        </label>
+                        <textarea class="form-control"
+                                  id="paymentRemarks"
+                                  name="remarks"
+                                  rows="2"></textarea>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        Save Payment
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const paymentModal = document.getElementById("contributionPaymentModal");
+    const paymentForm = document.getElementById("contributionPaymentForm");
+
+    const studentName = document.getElementById("paymentStudentName");
+    const studentId = document.getElementById("paymentStudentId");
+    const eventName = document.getElementById("paymentEventName");
+    const remainingBalance = document.getElementById("paymentRemainingBalance");
+    const paymentAmount = document.getElementById("paymentAmount");
+
+    document.querySelectorAll(".record-payment-btn").forEach(function (button) {
+
+        button.addEventListener("click", function () {
+
+            const balance = Number(this.dataset.balance);
+
+            paymentForm.action = this.dataset.url;
+
+            studentName.textContent = this.dataset.student;
+            studentId.textContent = this.dataset.studentId;
+            eventName.textContent = this.dataset.event;
+
+            remainingBalance.textContent = "₱" + balance.toLocaleString(
+                "en-PH",
+                {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }
+            );
+
+            paymentAmount.value = balance.toFixed(2);
+            paymentAmount.max = balance.toFixed(2);
+            paymentAmount.min = "0.01";
+
+            document.getElementById("paymentMethod").value = "CASH";
+            document.getElementById("paymentRemarks").value = "";
+        });
+    });
+
+    paymentForm.addEventListener("submit", function (event) {
+
+        const amount = Number(paymentAmount.value);
+        const maxAmount = Number(paymentAmount.max);
+
+        if (!Number.isFinite(amount) || amount <= 0) {
+            event.preventDefault();
+            alert("Please enter a valid payment amount.");
+            return;
+        }
+
+        if (amount > maxAmount) {
+            event.preventDefault();
+            alert("The payment amount cannot exceed the remaining balance.");
+            return;
+        }
+
+        if (!confirm("Are you sure you want to save this contribution payment?")) {
+            event.preventDefault();
+        }
+    });
+
+});
+</script>
+{% endblock %}

@@ -1,0 +1,583 @@
+
+{% extends "base.html" %}
+
+{% block title %}Attendance Monitoring{% endblock %}
+{% block page_title %}{% endblock %}
+
+{% block content %}
+
+<style>
+/* =====================================================
+   ATTENDANCE MONITORING - COMPACT PAGE LAYOUT
+===================================================== */
+
+.app-content:has(.attendance-monitoring-page) {
+    padding-top: 5px !important;
+}
+
+.app-content:has(.attendance-monitoring-page) > .container-fluid {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+
+.attendance-monitoring-page {
+    width: 100%;
+    max-width: none;
+    padding: 0 10px !important;
+    margin: 0;
+}
+
+/* PAGE HEADER */
+
+.attendance-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    padding: 0 2px 16px;
+    margin: 0 0 14px;
+}
+
+.attendance-page-title {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: #212529;
+    margin: 0 0 4px;
+}
+
+.attendance-page-subtitle {
+    color: #6c757d;
+    font-size: 0.93rem;
+    margin: 0;
+}
+
+.attendance-page-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.attendance-page-actions .btn {
+    min-height: 39px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* MAIN CARD */
+
+.attendance-sessions-card {
+    width: 100%;
+    border: 0;
+    border-radius: 9px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
+}
+
+.attendance-sessions-card > .card-header {
+    background: #fff;
+    border-bottom: 1px solid #e9ecef;
+    padding: 14px 18px;
+}
+
+.attendance-card-title {
+    font-size: 1.03rem;
+    font-weight: 650;
+    margin: 0;
+    color: #343a40;
+}
+
+.attendance-total-badge {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 7px 11px;
+}
+
+/* SEARCH AREA */
+
+.attendance-search-area {
+    background: #fff;
+    padding: 12px 18px;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.attendance-search-area .form-control,
+.attendance-search-area .input-group-text {
+    min-height: 40px;
+}
+
+.attendance-search-count {
+    font-size: 0.85rem;
+    color: #6c757d;
+}
+
+/* TABLE SCROLL CONTAINER */
+
+.attendance-table-scroll {
+    width: 100%;
+    max-height: calc(100vh - 370px);
+    min-height: 280px;
+    overflow-y: auto;
+    overflow-x: auto;
+    scrollbar-gutter: stable;
+}
+
+/* TABLE */
+
+.attendance-sessions-table {
+    width: 100%;
+    min-width: 850px;
+    margin-bottom: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.attendance-sessions-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #f8f9fa;
+    color: #495057;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    padding: 13px 15px;
+    border-bottom: 1px solid #dee2e6;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.attendance-sessions-table tbody td {
+    padding: 14px 15px;
+    font-size: 0.9rem;
+    vertical-align: middle;
+    border-bottom: 1px solid #edf0f2;
+}
+
+.attendance-sessions-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.attendance-sessions-table tbody tr:hover {
+    background-color: #f8fbff;
+}
+
+.attendance-session-name {
+    font-weight: 600;
+    color: #343a40;
+}
+
+.attendance-session-action {
+    white-space: nowrap;
+}
+
+.attendance-session-action .btn {
+    font-size: 0.82rem;
+    font-weight: 500;
+}
+
+/* STATUS BADGES */
+
+.attendance-sessions-table .badge {
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 6px 10px;
+}
+
+/* EMPTY STATE */
+
+.attendance-empty-state {
+    padding: 45px 20px !important;
+    text-align: center;
+    color: #6c757d;
+}
+
+.attendance-empty-state i {
+    font-size: 2.5rem;
+    display: block;
+    margin-bottom: 12px;
+    color: #adb5bd;
+}
+
+.attendance-empty-state p {
+    margin-bottom: 0;
+}
+
+/* SCROLLBAR */
+
+.attendance-table-scroll::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+}
+
+.attendance-table-scroll::-webkit-scrollbar-track {
+    background: #f1f3f5;
+}
+
+.attendance-table-scroll::-webkit-scrollbar-thumb {
+    background: #c4cbd2;
+    border-radius: 10px;
+}
+
+.attendance-table-scroll::-webkit-scrollbar-thumb:hover {
+    background: #929ba5;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 767.98px) {
+
+    .attendance-monitoring-page {
+        padding: 0 5px !important;
+    }
+
+    .attendance-page-header {
+        align-items: flex-start;
+        padding-bottom: 12px;
+    }
+
+    .attendance-page-title {
+        font-size: 1.4rem;
+    }
+
+    .attendance-page-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .attendance-page-actions .btn {
+        flex: 1;
+    }
+
+    .attendance-table-scroll {
+        max-height: 60vh;
+        min-height: 280px;
+    }
+}
+</style>
+
+
+<div class="container-fluid attendance-monitoring-page">
+
+    <!-- PAGE HEADER -->
+
+    <div class="attendance-page-header">
+
+        <div>
+            <h2 class="attendance-page-title">
+                Attendance Monitoring
+            </h2>
+
+            <p class="attendance-page-subtitle">
+                Create, manage, and monitor individual attendance sessions.
+            </p>
+        </div>
+
+        <div class="attendance-page-actions">
+
+            <!-- PRESIDENT ONLY -->
+
+            {% if not request.user.is_superuser %}
+
+                {% for group in request.user.groups.all %}
+
+                    {% if group.name == "President" %}
+
+                        <a
+                            href="{% url 'create_attendance_session' %}"
+                            class="btn btn-primary"
+                        >
+                            <i class="bi bi-plus-circle"></i>
+                            Create Attendance Session
+                        </a>
+
+                    {% endif %}
+
+                {% endfor %}
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- ATTENDANCE SESSIONS CARD -->
+
+    <div class="card attendance-sessions-card">
+
+        <!-- CARD HEADER -->
+
+        <div class="card-header">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                <h5 class="attendance-card-title">
+                    <i class="bi bi-calendar-check me-2 text-primary"></i>
+                    Attendance Sessions
+                </h5>
+
+                <span class="badge text-bg-light border attendance-total-badge">
+                    {{ total_sessions }} Total Sessions
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- SESSION SEARCH -->
+
+        <div class="attendance-search-area">
+
+            <div class="row align-items-center g-2">
+
+                <div class="col-md-7">
+
+                    <div class="input-group">
+
+                        <span class="input-group-text bg-white">
+                            <i class="bi bi-search text-muted"></i>
+                        </span>
+
+                        <input
+                            type="text"
+                            id="sessionSearch"
+                            class="form-control"
+                            placeholder="Search session title, academic year, date, or status..."
+                            autocomplete="off"
+                        >
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-5 text-md-end">
+
+                    <small
+                        class="attendance-search-count"
+                        id="sessionSearchCount"
+                    ></small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- SCROLLABLE ATTENDANCE RECORDS TABLE -->
+
+        <div class="attendance-table-scroll">
+
+            <table
+                class="table table-hover align-middle attendance-sessions-table"
+                id="sessionsTable"
+            >
+
+                <thead>
+
+                    <tr>
+                        <th>Session</th>
+                        <th>Academic Year</th>
+                        <th>Date</th>
+                        <th>Start Time</th>
+                        <th>Expected Time Out</th>
+                        <th>Status</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for session in recent_sessions %}
+
+                        <tr class="session-row">
+
+                            <td class="attendance-session-name">
+                                {{ session.title }}
+                            </td>
+
+                            <td>
+                                {{ session.school_year }}
+                            </td>
+
+                            <td>
+                                {{ session.date|date:"M d, Y" }}
+                            </td>
+
+                            <td>
+                                {{ session.scheduled_start_time|time:"h:i A" }}
+                            </td>
+
+                            <td>
+                                {{ session.expected_time_out|time:"h:i A" }}
+                            </td>
+
+                            <td>
+
+                                {% if session.status == "ONGOING" %}
+
+                                    <span class="badge text-bg-success">
+                                        Ongoing
+                                    </span>
+
+                                {% elif session.status == "COMPLETED" %}
+
+                                    <span class="badge text-bg-primary">
+                                        Completed
+                                    </span>
+
+                                {% elif session.status == "CANCELLED" %}
+
+                                    <span class="badge text-bg-danger">
+                                        Cancelled
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge text-bg-secondary">
+                                        Scheduled
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td class="text-center attendance-session-action">
+
+                                <a
+                                    href="{% url 'attendance_session_detail' session.id %}"
+                                    class="btn btn-sm btn-outline-primary"
+                                >
+                                    <i class="bi bi-eye me-1"></i>
+                                    View Session
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="7" class="attendance-empty-state">
+
+                                <i class="bi bi-calendar-x"></i>
+
+                                <p class="fw-semibold text-dark mb-1">
+                                    No Attendance Sessions Yet
+                                </p>
+
+                                <p>
+                                    No attendance sessions have been created yet.
+                                </p>
+
+                                <!-- PRESIDENT ONLY -->
+
+                                {% if not request.user.is_superuser %}
+
+                                    {% for group in request.user.groups.all %}
+
+                                        {% if group.name == "President" %}
+
+                                            <a
+                                                href="{% url 'create_attendance_session' %}"
+                                                class="btn btn-primary btn-sm mt-3"
+                                            >
+                                                <i class="bi bi-plus-circle me-1"></i>
+                                                Create Your First Session
+                                            </a>
+
+                                        {% endif %}
+
+                                    {% endfor %}
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+
+                    <!-- NO SEARCH RESULTS -->
+
+                    <tr id="noSessionResults" style="display: none;">
+
+                        <td colspan="7" class="text-center text-muted py-5">
+
+                            <i class="bi bi-search fs-4 d-block mb-2"></i>
+
+                            No matching attendance sessions found.
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- LIVE SESSION SEARCH -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("sessionSearch");
+    const rows = document.querySelectorAll(".session-row");
+    const noResults = document.getElementById("noSessionResults");
+    const countLabel = document.getElementById("sessionSearchCount");
+
+    function filterSessions() {
+
+        const query = searchInput.value.toLowerCase().trim();
+        let visibleCount = 0;
+
+        rows.forEach(function (row) {
+
+            const rowText = row.innerText.toLowerCase();
+            const matches = rowText.includes(query);
+
+            row.style.display = matches ? "" : "none";
+
+            if (matches) {
+                visibleCount++;
+            }
+
+        });
+
+        noResults.style.display =
+            rows.length > 0 && visibleCount === 0 ? "" : "none";
+
+        countLabel.textContent =
+            "Showing " + visibleCount + " of " + rows.length + " sessions";
+
+    }
+
+    searchInput.addEventListener("input", filterSessions);
+
+    filterSessions();
+
+});
+</script>
+
+{% endblock %}

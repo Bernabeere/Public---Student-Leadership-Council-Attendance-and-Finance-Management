@@ -1,0 +1,322 @@
+
+{% extends "base.html" %}
+
+{% block title %}Student Management | SLC Management System{% endblock %}
+{% block page_title %}Student Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <p class="text-muted mb-0">
+            Search and manage registered student profiles.
+        </p>
+
+        <a href="{% url 'add_student' %}" class="btn btn-primary">
+            <i class="bi bi-person-plus me-1"></i>
+            Register Student
+        </a>
+    </div>
+
+    <!-- SEARCH BAR -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-3">
+            <div class="input-group">
+                <span class="input-group-text bg-white">
+                    <i class="bi bi-search"></i>
+                </span>
+
+                <input
+                    type="text"
+                    id="studentSearch"
+                    class="form-control"
+                    placeholder="Search Student ID, name, email, or contact number..."
+                    autocomplete="off"
+                >
+
+                <button
+                    type="button"
+                    id="clearSearch"
+                    class="btn btn-outline-secondary"
+                    title="Clear search"
+                >
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <small class="text-muted d-block mt-2" id="searchResultCount">
+                Loading student records...
+            </small>
+        </div>
+    </div>
+
+    <!-- STUDENT LIST TABLE -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-people me-2 text-primary"></i>
+                Registered Students
+            </h5>
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 student-table">
+
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Student ID</th>
+                            <th>Student Name</th>
+                            <th>Contact Number</th>
+                            <th>Email Address</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="studentTableBody">
+
+                        {% for student in students %}
+                        <tr class="student-row"
+                            data-search="{{ student.student_id_number }} {{ student.first_name }} {{ student.middle_name }} {{ student.last_name }} {{ student.suffix }} {{ student.email }} {{ student.contact_number }}">
+
+                            <!-- STUDENT ID -->
+                            <td class="ps-4">
+                                <span class="student-id">
+                                    {{ student.student_id_number }}
+                                </span>
+                            </td>
+
+                            <!-- STUDENT NAME -->
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="student-avatar">
+                                        <i class="bi bi-person"></i>
+                                    </div>
+
+                                    <div class="student-name">
+                                        {{ student.last_name }},
+                                        {{ student.first_name }}
+                                        {% if student.middle_name %}
+                                            {{ student.middle_name }}
+                                        {% endif %}
+                                        {% if student.suffix %}
+                                            {{ student.suffix }}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+
+                            <!-- CONTACT NUMBER -->
+                            <td>
+                                {% if student.contact_number %}
+                                    {{ student.contact_number }}
+                                {% else %}
+                                    <span class="text-muted">Not provided</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- EMAIL ADDRESS -->
+                            <td>
+                                {% if student.email %}
+                                    {{ student.email }}
+                                {% else %}
+                                    <span class="text-muted">Not provided</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- ACTIONS -->
+                            <td class="text-center">
+                                <div class="d-inline-flex gap-1">
+
+                                    <a href="{% url 'student_profile' student.id %}"
+                                       class="btn btn-sm btn-outline-primary"
+                                       title="View Profile">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+
+                                    <a href="{% url 'edit_student' student.id %}"
+                                       class="btn btn-sm btn-outline-secondary"
+                                       title="Edit Student">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+
+                                    <a href="{% url 'delete_student' student.id %}"
+                                       class="btn btn-sm btn-outline-danger"
+                                       title="Delete Student">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+
+                                </div>
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+                        <tr id="emptyStudentRecords">
+                            <td colspan="5" class="text-center py-5">
+                                <i class="bi bi-people text-muted"
+                                   style="font-size: 40px;"></i>
+
+                                <h6 class="fw-bold mt-3">No Student Records</h6>
+
+                                <p class="text-muted mb-0">
+                                    No students have been registered yet.
+                                </p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- NO SEARCH RESULTS -->
+            <div id="noResults" class="text-center py-5 d-none">
+                <i class="bi bi-search text-muted" style="font-size: 40px;"></i>
+
+                <h6 class="fw-bold mt-3">No Matching Students Found</h6>
+
+                <p class="text-muted mb-0">
+                    Try another Student ID, name, email, or contact number.
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<style>
+    .student-table {
+        font-size: 14px;
+        min-width: 850px;
+    }
+
+    .student-table thead th {
+        background-color: #f8f9fa;
+        color: #495057;
+        font-weight: 700;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        padding: 15px 12px;
+        border-bottom: 1px solid #e9ecef;
+        white-space: nowrap;
+    }
+
+    .student-table tbody td {
+        padding: 13px 12px;
+        vertical-align: middle;
+        border-bottom: 1px solid #f0f1f3;
+    }
+
+    .student-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .student-id {
+        color: #344767;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .student-name {
+        font-weight: 600;
+        color: #344054;
+        min-width: 170px;
+    }
+
+    .student-avatar {
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+        border-radius: 50%;
+        background-color: #e8f0fe;
+        color: #0d6efd;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+    }
+
+    .student-table .btn {
+        width: 32px;
+        height: 30px;
+        padding: 4px;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .student-table tbody tr:hover {
+        background-color: #f8faff;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("studentSearch");
+    const clearButton = document.getElementById("clearSearch");
+    const studentRows = document.querySelectorAll(".student-row");
+
+    const resultCount = document.getElementById("searchResultCount");
+    const noResults = document.getElementById("noResults");
+
+    function searchStudents() {
+
+        const keyword = searchInput.value.trim().toLowerCase();
+        let matches = 0;
+
+        studentRows.forEach(function (row) {
+
+            const searchableText = row.dataset.search.toLowerCase();
+
+            const isMatch = keyword === "" ||
+                            searchableText.includes(keyword);
+
+            row.classList.toggle("d-none", !isMatch);
+
+            if (isMatch) {
+                matches++;
+            }
+        });
+
+        if (keyword === "") {
+
+            noResults.classList.add("d-none");
+
+            resultCount.textContent =
+                matches + (matches === 1
+                    ? " student record."
+                    : " student records.");
+
+        } else {
+
+            noResults.classList.toggle("d-none", matches !== 0);
+
+            resultCount.textContent =
+                matches + (matches === 1
+                    ? " matching student found."
+                    : " matching students found.");
+        }
+    }
+
+    searchInput.addEventListener("input", searchStudents);
+
+    clearButton.addEventListener("click", function () {
+        searchInput.value = "";
+        searchStudents();
+        searchInput.focus();
+    });
+
+    searchStudents();
+
+});
+</script>
+{% endblock %}

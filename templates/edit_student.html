@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block page_title %}Edit Student{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <div class="card card-primary card-outline">
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="card-body">
+
+
+                {% if form.errors %}
+                    <div class="alert alert-danger">
+                        Please check the form for errors.
+                    </div>
+                {% endif %}
+
+                {{ form.non_field_errors }}
+
+                {% for field in form %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <div class="form-text">{{ field.help_text }}</div>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+            </div>
+
+            <div class="card-footer d-flex justify-content-end gap-2">
+                <a href="{% url 'members' %}" class="btn btn-secondary">
+                    <i class="bi bi-x-circle me-1"></i> Cancel
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i> Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

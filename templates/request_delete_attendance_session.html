@@ -1,0 +1,226 @@
+
+{% extends "base.html" %}
+
+{% block title %}Request Session Deletion{% endblock %}
+
+{% block page_title %}Request Session Deletion{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-8">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-header bg-white py-3">
+
+                    <p class="text-muted mb-0 small">
+                        Review the session information before submitting your request.
+                    </p>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        <strong>Important:</strong>
+                        Submitting this request will not immediately delete the attendance session.
+                        The session will remain available until the Adviser reviews and approves your request.
+                    </div>
+
+                    <h6 class="fw-bold mb-3">Session Information</h6>
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle">
+                            <tbody>
+                                <tr>
+                                    <th class="bg-light" style="width: 35%;">
+                                        Session Title
+                                    </th>
+                                    <td>{{ session.title }}</td>
+                                </tr>
+
+                                <tr>
+                                    <th class="bg-light">Academic Year</th>
+                                    <td>{{ session.school_year }}</td>
+                                </tr>
+
+                                <tr>
+                                    <th class="bg-light">Attendance Date</th>
+                                    <td>{{ session.date|date:"F d, Y" }}</td>
+                                </tr>
+
+                                <tr>
+                                    <th class="bg-light">Scheduled Start Time</th>
+                                    <td>{{ session.scheduled_start_time|time:"h:i A" }}</td>
+                                </tr>
+
+                                <tr>
+                                    <th class="bg-light">Time-in Deadline</th>
+                                    <td>{{ session.time_in_deadline|time:"h:i A" }}</td>
+                                </tr>
+
+                                <tr>
+                                    <th class="bg-light">Expected Time-out</th>
+                                    <td>{{ session.expected_time_out|time:"h:i A" }}</td>
+                                </tr>
+
+                                <tr>
+                                    <th class="bg-light">Status</th>
+                                    <td>
+                                        <span class="badge bg-primary">
+                                            {{ session.get_status_display }}
+                                        </span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <th class="bg-light">Remarks</th>
+                                    <td>
+                                        {% if session.remarks %}
+                                            {{ session.remarks|linebreaksbr }}
+                                        {% else %}
+                                            <span class="text-muted">No remarks provided.</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="alert alert-danger mt-4 mb-0">
+                        <strong>
+                            <i class="bi bi-shield-exclamation me-2"></i>
+                            Deletion Request Confirmation
+                        </strong>
+
+                        <p class="mb-0 mt-2">
+                            Are you sure you want to request the deletion of this attendance session?
+                            Once approved, the session and its associated attendance records may be permanently deleted.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="card-footer bg-white p-3 d-flex justify-content-end gap-2">
+
+                    <a href="{% url 'session_management' %}"
+                       class="btn btn-light border">
+                        <i class="bi bi-arrow-left me-1"></i>
+                        Cancel
+                    </a>
+
+                    <button type="button"
+                            class="btn btn-danger"
+                            data-bs-toggle="modal"
+                            data-bs-target="#confirmDeleteModal">
+                        <i class="bi bi-trash me-1"></i>
+                        Submit Deletion Request
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- CUSTOM DELETION CONFIRMATION MODAL -->
+<div class="modal fade" id="confirmDeleteModal"
+     tabindex="-1"
+     aria-labelledby="confirmDeleteModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content border-0 shadow">
+
+            <div class="modal-header border-0 pb-0">
+
+                <h5 class="modal-title fw-bold" id="confirmDeleteModalLabel">
+                    <i class="bi bi-trash3-fill text-danger me-2"></i>
+                    Confirm Session Deletion Request
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+
+            </div>
+
+            <div class="modal-body py-4">
+
+                <div class="text-center mb-3">
+                    <div class="delete-confirm-icon mx-auto">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                    </div>
+                </div>
+
+                <h6 class="text-center fw-bold">
+                    Submit this deletion request?
+                </h6>
+
+                <p class="text-muted text-center mb-0">
+                    You are requesting the deletion of
+                    <strong>{{ session.title }}</strong>.
+
+                    This request will be forwarded to the Adviser
+                    for review. The session will remain available
+                    until the request is approved.
+                </p>
+
+                <div class="alert alert-warning mt-3 mb-0 small">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Once approved, the session and its associated
+                    attendance records may be permanently deleted.
+                </div>
+
+            </div>
+
+            <div class="modal-footer border-0 pt-0 justify-content-center">
+
+                <button type="button"
+                        class="btn btn-light border px-4"
+                        data-bs-dismiss="modal">
+                    Cancel
+                </button>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <button type="submit" class="btn btn-danger px-4">
+                        <i class="bi bi-trash me-1"></i>
+                        Yes, Submit Request
+                    </button>
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .delete-confirm-icon {
+        width: 65px;
+        height: 65px;
+        border-radius: 50%;
+        background-color: #fce8e8;
+        color: #dc3545;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+    }
+</style>
+{% endblock %}

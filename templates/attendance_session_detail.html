@@ -1,0 +1,1416 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ session.title }}{% endblock %}
+{% block page_title %}{% endblock %}
+
+{% block content %}
+
+<style>
+/* =====================================================
+   ATTENDANCE SESSION DETAIL
+===================================================== */
+
+.app-content:has(.attendance-detail-page) {
+    padding-top: 5px !important;
+}
+
+.app-content:has(.attendance-detail-page) > .container-fluid {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+
+.attendance-detail-page {
+    width: 100%;
+    max-width: none;
+    padding: 0 10px !important;
+    margin: 0;
+}
+
+/* HEADER */
+
+.attendance-detail-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    background: #ffffff;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #e5e7eb;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.attendance-detail-heading {
+    min-width: 0;
+}
+
+.attendance-detail-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #212529;
+    margin: 0 0 3px;
+    overflow-wrap: anywhere;
+}
+
+.attendance-detail-subtitle {
+    color: #6c757d;
+    font-size: 0.88rem;
+    margin: 0;
+}
+
+.attendance-detail-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.attendance-detail-header-actions .btn {
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    font-weight: 500;
+}
+
+/* MAIN LAYOUT */
+
+.attendance-detail-layout {
+    align-items: flex-start;
+}
+
+.attendance-main-content,
+.attendance-side-column {
+    min-width: 0;
+}
+
+/* SESSION INFORMATION */
+
+.attendance-session-information {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 12px 15px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.04);
+}
+
+.attendance-info-section {
+    color: #475569;
+    font-size: 0.86rem;
+    line-height: 1.9;
+}
+
+.attendance-info-section strong {
+    color: #1e293b;
+    font-weight: 600;
+}
+
+.attendance-info-separator {
+    color: #94a3b8;
+    margin: 0 6px;
+}
+
+/* ACTION BUTTONS */
+
+.attendance-session-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.attendance-session-actions .btn {
+    min-height: 38px;
+    font-weight: 500;
+}
+
+/* ATTENDANCE CARD */
+
+.attendance-records-card {
+    min-width: 0;
+    border: 0;
+    border-radius: 9px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
+}
+
+.attendance-records-card > .card-header {
+    background: #ffffff;
+    border-bottom: 1px solid #e9ecef;
+    padding: 14px 17px;
+}
+
+.attendance-records-card .card-header h5 {
+    font-size: 1.02rem;
+}
+
+.attendance-records-card .card-header small {
+    font-size: 0.82rem;
+}
+
+.attendance-record-count {
+    font-size: 0.8rem;
+    padding: 7px 10px;
+    white-space: nowrap;
+}
+
+/* SEARCH */
+
+.attendance-search-area {
+    background: #ffffff;
+    padding: 11px 15px;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.attendance-search-area .form-control,
+.attendance-search-area .input-group-text {
+    min-height: 39px;
+}
+
+.attendance-search-count {
+    color: #6c757d;
+    font-size: 0.82rem;
+}
+
+/* TABLE */
+
+.attendance-table-scroll {
+    width: 100%;
+    max-height: calc(100vh - 360px);
+    min-height: 300px;
+    overflow-y: auto;
+    overflow-x: auto;
+    scrollbar-gutter: stable;
+}
+
+.attendance-records-table {
+    width: 100%;
+    min-width: 950px;
+    margin-bottom: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    white-space: nowrap;
+}
+
+.attendance-records-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #f8f9fa;
+    color: #495057;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.25px;
+    padding: 12px 13px;
+    white-space: nowrap;
+    border-bottom: 1px solid #dee2e6;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.attendance-records-table tbody td {
+    font-size: 0.86rem;
+    padding: 12px 13px;
+    vertical-align: middle;
+    border-bottom: 1px solid #edf0f2;
+}
+
+.attendance-records-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.attendance-records-table tbody tr:hover {
+    background-color: #f8fbff;
+}
+
+.attendance-records-table .badge {
+    font-size: 0.74rem;
+    padding: 6px 9px;
+}
+
+.attendance-records-table .btn {
+    font-size: 0.78rem;
+    white-space: nowrap;
+}
+
+.attendance-records-table .attendance-student-name {
+    font-weight: 600;
+    color: #343a40;
+}
+
+.attendance-records-table .attendance-student-id {
+    font-weight: 600;
+    color: #475569;
+}
+
+/* TABLE SCROLLBAR */
+
+.attendance-table-scroll::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+}
+
+.attendance-table-scroll::-webkit-scrollbar-track {
+    background: #f1f3f5;
+}
+
+.attendance-table-scroll::-webkit-scrollbar-thumb {
+    background: #c4cbd2;
+    border-radius: 10px;
+}
+
+.attendance-table-scroll::-webkit-scrollbar-thumb:hover {
+    background: #929ba5;
+}
+
+/* SUMMARY */
+
+.attendance-side-panel {
+    position: sticky;
+    top: 85px;
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding-bottom: 5px;
+}
+
+.attendance-summary-panel {
+    background-color: #edf0ff;
+    border: 1px solid #dce1fa;
+    border-radius: 9px;
+    overflow: hidden;
+}
+
+.attendance-summary-panel > .card-header {
+    background: transparent;
+    border-bottom: 1px solid rgba(100, 116, 139, 0.18);
+    padding: 13px;
+    text-align: center;
+}
+
+.attendance-summary-panel > .card-body {
+    padding: 12px;
+}
+
+.attendance-summary-card {
+    background-color: #ffffff;
+    border: 0;
+    border-radius: 7px;
+    height: 100%;
+    text-align: center;
+}
+
+.attendance-summary-card .card-body {
+    padding: 12px 7px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 75px;
+}
+
+.attendance-summary-card small {
+    display: block;
+    text-align: center;
+    color: #6c757d;
+    font-size: 0.74rem;
+    margin-bottom: 5px;
+}
+
+.attendance-summary-card h4 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0;
+    overflow-wrap: anywhere;
+    text-align: center;
+}
+
+/* EXCEL EXPORT */
+
+.attendance-export-card {
+    border: 1px solid #d1e7dd;
+    background-color: #f0f8f3;
+    border-radius: 9px;
+}
+
+.attendance-export-card .card-body {
+    text-align: center;
+    padding: 16px 13px;
+}
+
+.attendance-export-icon {
+    font-size: 2rem;
+    color: #198754;
+}
+
+.attendance-export-card .btn {
+    width: 100%;
+    font-weight: 600;
+}
+
+/* EMPTY STATES */
+
+.attendance-empty-state {
+    padding: 35px 15px !important;
+    text-align: center;
+    color: #6c757d;
+}
+
+/* =====================================================
+   CUSTOM ATTENDANCE CONFIRMATION MODAL
+===================================================== */
+
+.attendance-confirm-modal .modal-content {
+    border: none;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 15px 50px rgba(15, 23, 42, 0.22);
+}
+
+.attendance-confirm-modal .modal-body {
+    padding: 30px 28px 22px;
+    text-align: center;
+}
+
+.attendance-confirm-icon {
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 2rem;
+}
+
+.attendance-confirm-icon.time-in {
+    background: #e6f6ed;
+    color: #198754;
+}
+
+.attendance-confirm-icon.time-out {
+    background: #e8f0ff;
+    color: #0d6efd;
+}
+
+.attendance-confirm-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 9px;
+}
+
+.attendance-confirm-description {
+    color: #64748b;
+    font-size: 0.92rem;
+    line-height: 1.65;
+    margin-bottom: 18px;
+}
+
+.attendance-confirm-student {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 13px;
+    margin-bottom: 18px;
+}
+
+.attendance-confirm-student-name {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #334155;
+}
+
+.attendance-confirm-student-id {
+    font-size: 0.82rem;
+    color: #64748b;
+    margin-top: 3px;
+}
+
+.attendance-confirm-note {
+    font-size: 0.8rem;
+    color: #64748b;
+    margin-bottom: 0;
+}
+
+.attendance-confirm-modal .modal-footer {
+    border-top: 1px solid #edf0f2;
+    padding: 15px 22px;
+    justify-content: center;
+    gap: 10px;
+}
+
+.attendance-confirm-modal .modal-footer .btn {
+    min-width: 125px;
+    min-height: 42px;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.attendance-confirm-modal .btn-confirm-time-in {
+    background: #198754;
+    color: white;
+    border: 1px solid #198754;
+}
+
+.attendance-confirm-modal .btn-confirm-time-in:hover {
+    background: #146c43;
+}
+
+.attendance-confirm-modal .btn-confirm-time-out {
+    background: #0d6efd;
+    color: white;
+    border: 1px solid #0d6efd;
+}
+
+.attendance-confirm-modal .btn-confirm-time-out:hover {
+    background: #0b5ed7;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 991.98px) {
+    .attendance-side-panel {
+        position: static;
+        max-height: none;
+        overflow-y: visible;
+    }
+
+    .attendance-table-scroll {
+        max-height: 65vh;
+        min-height: 280px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .attendance-detail-page {
+        padding: 0 5px !important;
+    }
+
+    .attendance-detail-header {
+        align-items: flex-start;
+        padding: 10px 5px;
+    }
+
+    .attendance-detail-title {
+        font-size: 1.15rem;
+    }
+
+    .attendance-detail-header-actions {
+        width: 100%;
+    }
+
+    .attendance-detail-header-actions .btn {
+        flex: 1;
+    }
+
+    .attendance-session-information {
+        padding: 10px;
+    }
+
+    .attendance-session-actions .btn {
+        flex: 1 1 auto;
+    }
+
+    .attendance-table-scroll {
+        max-height: 60vh;
+        min-height: 280px;
+    }
+
+    .attendance-confirm-modal .modal-body {
+        padding: 25px 18px 18px;
+    }
+
+    .attendance-confirm-modal .modal-footer {
+        padding: 12px;
+    }
+
+    .attendance-confirm-modal .modal-footer .btn {
+        flex: 1;
+        min-width: 0;
+    }
+}
+</style>
+
+
+<div class="container-fluid attendance-detail-page">
+
+    <!-- STICKY HEADER -->
+
+    <div class="attendance-detail-header">
+
+        <div class="attendance-detail-heading">
+            <h2 class="attendance-detail-title">{{ session.title }}</h2>
+            <p class="attendance-detail-subtitle">
+                Attendance Session Details and Records
+            </p>
+        </div>
+
+        <div class="attendance-detail-header-actions">
+            <a href="/members/attendance/" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-left"></i>
+                Back to Attendance Monitoring
+            </a>
+        </div>
+
+    </div>
+
+
+    <div class="row g-3 attendance-detail-layout">
+
+        <!-- LEFT: ATTENDANCE RECORDS -->
+
+        <div class="col-lg-9 attendance-main-content">
+
+            <!-- SESSION INFORMATION -->
+
+            <div class="attendance-session-information">
+
+                <div class="attendance-info-section">
+
+                    <strong>Academic Year:</strong>
+                    {{ session.school_year }}
+
+                    <span class="attendance-info-separator">|</span>
+
+                    <strong>Attendance Date:</strong>
+                    {{ session.date|date:"F d, Y" }}
+
+                    <span class="attendance-info-separator">|</span>
+
+                    <strong>Scheduled Start:</strong>
+                    {{ session.scheduled_start_time|time:"h:i A" }}
+
+                    <span class="attendance-info-separator">|</span>
+
+                    <strong>Time-in Deadline:</strong>
+                    {{ session.time_in_deadline|time:"h:i A" }}
+
+                    <span class="attendance-info-separator">|</span>
+
+                    <strong>Expected Time-out:</strong>
+                    {{ session.expected_time_out|time:"h:i A" }}
+
+                    <span class="attendance-info-separator">|</span>
+
+                    <strong>Created By:</strong>
+                    {{ session.created_by }}
+
+                    <span class="attendance-info-separator">|</span>
+
+                    <strong>Session Status:</strong>
+
+                    {% if session.status == "ONGOING" %}
+                        <span class="badge bg-success">Ongoing</span>
+                    {% elif session.status == "COMPLETED" %}
+                        <span class="badge bg-primary">Completed</span>
+                    {% elif session.status == "CANCELLED" %}
+                        <span class="badge bg-danger">Cancelled</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Scheduled</span>
+                    {% endif %}
+
+                    <span class="attendance-info-separator">|</span>
+
+                    <strong>Applicable Fee Settings:</strong>
+                    {{ session.fee_settings }}
+
+                    {% if session.remarks %}
+                        <span class="attendance-info-separator">|</span>
+                        <strong>Remarks:</strong>
+                        {{ session.remarks }}
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- SESSION ACTIONS -->
+
+            <div class="attendance-session-actions">
+
+                {% if session.status == "SCHEDULED" or session.status == "ONGOING" %}
+
+                    <a href="{% url 'qr_attendance_scanner' session.id %}"
+                       class="btn btn-primary">
+                        <i class="bi bi-qr-code-scan me-1"></i>
+                        Open QR Scanner
+                    </a>
+
+                    {% for group in user.groups.all %}
+                        {% if group.name == "President" or group.name == "Adviser" %}
+
+                            <form method="POST"
+                                  action="{% url 'complete_attendance_session' session.id %}"
+                                  class="d-inline">
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="btn btn-danger"
+                                        data-confirm="Are you sure you want to complete this attendance session? This action will automatically assess all applicable attendance fines and close the session."
+                                        data-confirm-title="Complete Attendance Session"
+                                        data-confirm-type="warning"
+                                        data-confirm-button="Complete Session">
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    Complete Session & Assess Fines
+                                </button>
+                            </form>
+
+                        {% endif %}
+                    {% endfor %}
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- STUDENT ATTENDANCE RECORDS -->
+
+            <div class="card attendance-records-card">
+
+                <div class="card-header">
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+
+                        <div>
+                            <h5 class="fw-bold mb-1">
+                                <i class="bi bi-people me-1"></i>
+                                Student Attendance Records
+                            </h5>
+
+                            <small class="text-muted">
+                                Students with Annual Membership records for
+                                {{ session.school_year }}
+                            </small>
+                        </div>
+
+                        <span class="badge bg-primary attendance-record-count">
+                            {{ total_records }} Students
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- SEARCH -->
+
+                <div class="attendance-search-area">
+
+                    <div class="row align-items-center g-2">
+
+                        <div class="col-md-8">
+
+                            <div class="input-group">
+                                <span class="input-group-text bg-white">
+                                    <i class="bi bi-search"></i>
+                                </span>
+
+                                <input type="text"
+                                       id="attendanceSearch"
+                                       class="form-control"
+                                       placeholder="Search student ID, name, time, status, or fine..."
+                                       autocomplete="off">
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-4 text-md-end">
+                            <small class="attendance-search-count"
+                                   id="attendanceSearchCount"></small>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- TABLE -->
+
+                <div class="attendance-table-scroll">
+
+                    <table class="table table-hover table-striped align-middle attendance-records-table"
+                           id="attendanceRecordsTable">
+
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Student Name</th>
+                                <th>Time In</th>
+                                <th>Time Out</th>
+                                <th>Status</th>
+                                <th>Total Fine</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for record in attendance_records %}
+
+                                <tr class="attendance-record-row">
+
+                                    <td class="attendance-student-id">
+                                        {{ record.member.student_id_number }}
+                                    </td>
+
+                                    <td class="attendance-student-name">
+                                        {{ record.member.last_name }},
+                                        {{ record.member.first_name }}
+                                        {{ record.member.middle_name }}
+                                    </td>
+
+                                    <td>
+                                        {% if record.time_in %}
+                                            {{ record.time_in|date:"h:i A" }}
+                                        {% else %}
+                                            <span class="text-muted">Not recorded</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        {% if record.time_out %}
+                                            {{ record.time_out|date:"h:i A" }}
+                                        {% else %}
+                                            <span class="text-muted">Not recorded</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        {% if record.status == "PRESENT" %}
+                                            <span class="badge bg-success">Present</span>
+                                        {% elif record.status == "LATE" %}
+                                            <span class="badge bg-warning text-dark">Late</span>
+                                        {% elif record.status == "ABSENT" %}
+                                            <span class="badge bg-danger">Absent</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Incomplete</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td class="fw-semibold">
+                                        ₱{{ record.total_fine|floatformat:2 }}
+                                    </td>
+
+                                    <td class="text-center">
+
+                                        {% if session.status == "SCHEDULED" or session.status == "ONGOING" %}
+
+                                            {% if not record.time_in %}
+
+                                                <form method="POST"
+                                                      action="{% url 'manual_time_in' record.id %}"
+                                                      class="d-inline attendance-action-form"
+                                                      data-action-type="TIME_IN"
+                                                      data-student-name="{{ record.member.first_name }} {{ record.member.last_name }}"
+                                                      data-student-id="{{ record.member.student_id_number }}">
+                                                    {% csrf_token %}
+
+                                                    <button type="button"
+                                                            class="btn btn-sm btn-success attendance-confirm-trigger">
+                                                        <i class="bi bi-box-arrow-in-right me-1"></i>
+                                                        Time In
+                                                    </button>
+                                                </form>
+
+                                            {% elif not record.time_out %}
+
+                                                <form method="POST"
+                                                      action="{% url 'manual_time_out' record.id %}"
+                                                      class="d-inline attendance-action-form"
+                                                      data-action-type="TIME_OUT"
+                                                      data-student-name="{{ record.member.first_name }} {{ record.member.last_name }}"
+                                                      data-student-id="{{ record.member.student_id_number }}">
+                                                    {% csrf_token %}
+
+                                                    <button type="button"
+                                                            class="btn btn-sm btn-primary attendance-confirm-trigger">
+                                                        <i class="bi bi-box-arrow-right me-1"></i>
+                                                        Time Out
+                                                    </button>
+                                                </form>
+
+                                            {% else %}
+
+                                                <span class="badge bg-success">
+                                                    <i class="bi bi-check-circle me-1"></i>
+                                                    Completed
+                                                </span>
+
+                                            {% endif %}
+
+                                        {% else %}
+
+                                            <span class="text-muted small">Session closed</span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                </tr>
+
+                            {% empty %}
+
+                                <tr>
+                                    <td colspan="7" class="attendance-empty-state">
+                                        <i class="bi bi-people fs-3 d-block mb-2"></i>
+
+                                        <p class="fw-semibold text-dark mb-1">
+                                            No Attendance Records
+                                        </p>
+
+                                        <p class="mb-0">
+                                            No Annual Membership records were found
+                                            for {{ session.school_year }}.
+                                        </p>
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                            <tr id="noAttendanceResults" style="display: none;">
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    No matching student attendance records found.
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- RIGHT: ATTENDANCE SUMMARY -->
+
+        <div class="col-lg-3 attendance-side-column">
+
+            <div class="attendance-side-panel">
+
+                <div class="card attendance-summary-panel mb-3">
+
+                    <div class="card-header">
+                        <h6 class="fw-bold mb-0">
+                            <i class="bi bi-bar-chart me-1"></i>
+                            Attendance Summary
+                        </h6>
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="row g-2">
+
+                            <div class="col-6">
+                                <div class="card attendance-summary-card">
+                                    <div class="card-body">
+                                        <small>Total Records</small>
+                                        <h4>{{ total_records }}</h4>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="card attendance-summary-card">
+                                    <div class="card-body">
+                                        <small>Present</small>
+                                        <h4 class="text-success">{{ present_count }}</h4>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="card attendance-summary-card">
+                                    <div class="card-body">
+                                        <small>Late</small>
+                                        <h4 class="text-warning">{{ late_count }}</h4>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="card attendance-summary-card">
+                                    <div class="card-body">
+                                        <small>Absent</small>
+                                        <h4 class="text-danger">{{ absent_count }}</h4>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="card attendance-summary-card">
+                                    <div class="card-body">
+                                        <small>Incomplete</small>
+                                        <h4 class="text-warning">{{ incomplete_count }}</h4>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="card attendance-summary-card">
+                                    <div class="card-body">
+                                        <small>Total Assessed Fines</small>
+                                        <h4>₱{{ total_fines|floatformat:2 }}</h4>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- EXCEL REPORT -->
+
+                <div class="card attendance-export-card">
+
+                    <div class="card-body">
+
+                        <i class="bi bi-file-earmark-excel attendance-export-icon"></i>
+
+                        <h6 class="fw-bold mt-2 mb-1">
+                            Attendance Report
+                        </h6>
+
+                        <p class="text-muted small mb-3">
+                            Download the formal Excel report containing
+                            attendance records, summary, and assessed fines.
+                        </p>
+
+                        <a href="{% url 'export_attendance_report' session.id %}"
+                           class="btn btn-success">
+                            <i class="bi bi-download me-1"></i>
+                            Download Excel Report
+                        </a>
+
+                        <small class="text-muted d-block mt-2">
+                            Excel Workbook (.xlsx)
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     CUSTOM TIME IN / TIME OUT CONFIRMATION MODAL
+====================================================== -->
+
+<div class="modal fade attendance-confirm-modal"
+     id="attendanceConfirmModal"
+     tabindex="-1"
+     aria-labelledby="attendanceConfirmTitle"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-body">
+
+                <div id="attendanceConfirmIcon"
+                     class="attendance-confirm-icon time-in">
+                    <i id="attendanceConfirmIconSymbol" class="bi bi-box-arrow-in-right"></i>
+                </div>
+
+                <h5 class="attendance-confirm-title"
+                    id="attendanceConfirmTitle">
+                    Confirm Time In
+                </h5>
+
+                <p class="attendance-confirm-description"
+                   id="attendanceConfirmDescription">
+                    Are you sure you want to record this student's Time In?
+                </p>
+
+                <div class="attendance-confirm-student">
+
+                    <div class="attendance-confirm-student-name"
+                         id="attendanceConfirmStudentName">
+                    </div>
+
+                    <div class="attendance-confirm-student-id">
+                        Student ID:
+                        <strong id="attendanceConfirmStudentId"></strong>
+                    </div>
+
+                </div>
+
+                <p class="attendance-confirm-note"
+                   id="attendanceConfirmNote">
+                    Please verify the student information before proceeding.
+                </p>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-light border"
+                        data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-1"></i>
+                    Cancel
+                </button>
+
+                <button type="button"
+                        id="attendanceConfirmProceed"
+                        class="btn btn-confirm-time-in">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Confirm Time In
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     ATTENDANCE SEARCH, CONFIRMATION AND AUTO-REFRESH
+====================================================== -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("attendanceSearch");
+    const countLabel = document.getElementById("attendanceSearchCount");
+    const noResults = document.getElementById("noAttendanceResults");
+
+    let isUpdating = false;
+    let isSubmitting = false;
+    let selectedAttendanceForm = null;
+
+    const modalElement = document.getElementById(
+        "attendanceConfirmModal"
+    );
+
+    const confirmationModal = new bootstrap.Modal(modalElement);
+
+    const confirmIcon = document.getElementById("attendanceConfirmIcon");
+    const confirmIconSymbol = document.getElementById("attendanceConfirmIconSymbol");
+    const confirmTitle = document.getElementById("attendanceConfirmTitle");
+    const confirmDescription = document.getElementById("attendanceConfirmDescription");
+    const confirmStudentName = document.getElementById("attendanceConfirmStudentName");
+    const confirmStudentId = document.getElementById("attendanceConfirmStudentId");
+    const confirmNote = document.getElementById("attendanceConfirmNote");
+    const confirmProceedButton = document.getElementById("attendanceConfirmProceed");
+
+
+    /* =================================================
+       OPEN TIME IN / TIME OUT CONFIRMATION
+    ================================================= */
+
+    document.addEventListener("click", function (event) {
+
+        if (!(event.target instanceof Element)) {
+            return;
+        }
+
+        const button = event.target.closest(
+            ".attendance-confirm-trigger"
+        );
+
+        if (!button || isSubmitting || selectedAttendanceForm) {
+            return;
+        }
+
+        event.preventDefault();
+
+        const form = button.closest(".attendance-action-form");
+
+        if (!form) {
+            return;
+        }
+
+        selectedAttendanceForm = form;
+
+        const actionType = form.dataset.actionType;
+
+        confirmStudentName.textContent = form.dataset.studentName || "";
+        confirmStudentId.textContent = form.dataset.studentId || "";
+
+        if (actionType === "TIME_IN") {
+
+            confirmIcon.className = "attendance-confirm-icon time-in";
+            confirmIconSymbol.className = "bi bi-box-arrow-in-right";
+
+            confirmTitle.textContent = "Confirm Time In";
+
+            confirmDescription.textContent =
+                "You are about to record the student's attendance arrival time.";
+
+            confirmNote.textContent =
+                "The system will automatically determine whether the student is Present or Late based on the session's Time-in Deadline.";
+
+            confirmProceedButton.className = "btn btn-confirm-time-in";
+
+            confirmProceedButton.innerHTML =
+                '<i class="bi bi-check-circle me-1"></i> Confirm Time In';
+
+        } else if (actionType === "TIME_OUT") {
+
+            confirmIcon.className = "attendance-confirm-icon time-out";
+            confirmIconSymbol.className = "bi bi-box-arrow-right";
+
+            confirmTitle.textContent = "Confirm Time Out";
+
+            confirmDescription.textContent =
+                "You are about to record the student's attendance departure time.";
+
+            confirmNote.textContent =
+                "Please verify the student information. Once recorded, the attendance time record will be completed.";
+
+            confirmProceedButton.className = "btn btn-confirm-time-out";
+
+            confirmProceedButton.innerHTML =
+                '<i class="bi bi-check-circle me-1"></i> Confirm Time Out';
+
+        } else {
+
+            selectedAttendanceForm = null;
+            return;
+
+        }
+
+        confirmationModal.show();
+
+    });
+
+
+    /* =================================================
+       CONFIRM AND SUBMIT ATTENDANCE
+    ================================================= */
+
+    confirmProceedButton.addEventListener("click", function () {
+
+        if (!selectedAttendanceForm || isSubmitting) {
+            return;
+        }
+
+        const formToSubmit = selectedAttendanceForm;
+
+        isSubmitting = true;
+        selectedAttendanceForm = null;
+
+        confirmProceedButton.disabled = true;
+
+        confirmProceedButton.innerHTML =
+            '<span class="spinner-border spinner-border-sm me-2"></span> Processing...';
+
+        // Prevent the automatic refresh while submitting.
+        confirmationModal.hide();
+
+        HTMLFormElement.prototype.submit.call(formToSubmit);
+
+    });
+
+
+    /* =================================================
+       RESET MODAL AFTER CANCELLATION
+    ================================================= */
+
+    modalElement.addEventListener("hidden.bs.modal", function () {
+
+        if (!isSubmitting) {
+            selectedAttendanceForm = null;
+        }
+
+        confirmProceedButton.disabled = false;
+
+        confirmProceedButton.innerHTML =
+            '<i class="bi bi-check-circle me-1"></i> Confirm';
+
+    });
+
+
+    /* =================================================
+       ATTENDANCE SEARCH
+    ================================================= */
+
+    function filterAttendanceRecords() {
+
+        const rows = document.querySelectorAll(
+            ".attendance-record-row"
+        );
+
+        const query = searchInput.value.toLowerCase().trim();
+
+        let visibleCount = 0;
+
+        rows.forEach(function (row) {
+
+            const matches = row.innerText.toLowerCase().includes(query);
+
+            row.style.display = matches ? "" : "none";
+
+            if (matches) {
+                visibleCount++;
+            }
+
+        });
+
+        if (noResults) {
+            noResults.style.display =
+                rows.length > 0 && visibleCount === 0 ? "" : "none";
+        }
+
+        countLabel.textContent =
+            "Showing " + visibleCount + " of " + rows.length + " records";
+
+    }
+
+    searchInput.addEventListener("input", filterAttendanceRecords);
+
+
+    /* =================================================
+       AUTOMATIC ATTENDANCE REFRESH
+    ================================================= */
+
+    async function refreshAttendanceRecords() {
+
+        // Never refresh during attendance interaction.
+        if (
+            isUpdating ||
+            isSubmitting ||
+            document.hidden ||
+            selectedAttendanceForm ||
+            modalElement.classList.contains("show")
+        ) {
+            return;
+        }
+
+        isUpdating = true;
+
+        try {
+
+            const response = await fetch(window.location.href, {
+                method: "GET",
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error(
+                    "Unable to retrieve attendance records."
+                );
+            }
+
+            const html = await response.text();
+
+            const parser = new DOMParser();
+
+            const updatedPage = parser.parseFromString(
+                html,
+                "text/html"
+            );
+
+            // Check again before changing the page.
+            if (
+                isSubmitting ||
+                selectedAttendanceForm ||
+                modalElement.classList.contains("show")
+            ) {
+                return;
+            }
+
+            /* UPDATE ATTENDANCE TABLE */
+
+            const currentTable = document.getElementById(
+                "attendanceRecordsTable"
+            );
+
+            const updatedTable = updatedPage.getElementById(
+                "attendanceRecordsTable"
+            );
+
+            if (currentTable && updatedTable) {
+
+                const currentBody = currentTable.querySelector("tbody");
+                const updatedBody = updatedTable.querySelector("tbody");
+
+                if (currentBody && updatedBody) {
+                    currentBody.innerHTML = updatedBody.innerHTML;
+                }
+
+            }
+
+            /* UPDATE SUMMARY PANEL */
+
+            const currentPanel = document.querySelector(
+                ".attendance-side-panel"
+            );
+
+            const updatedPanel = updatedPage.querySelector(
+                ".attendance-side-panel"
+            );
+
+            if (currentPanel && updatedPanel) {
+                currentPanel.innerHTML = updatedPanel.innerHTML;
+            }
+
+            /* UPDATE STUDENT COUNT */
+
+            const currentBadge = document.querySelector(
+                ".attendance-records-card .attendance-record-count"
+            );
+
+            const updatedBadge = updatedPage.querySelector(
+                ".attendance-records-card .attendance-record-count"
+            );
+
+            if (currentBadge && updatedBadge) {
+                currentBadge.textContent = updatedBadge.textContent;
+            }
+
+            filterAttendanceRecords();
+
+        } catch (error) {
+
+            console.error("Attendance auto-refresh:", error);
+
+        } finally {
+
+            isUpdating = false;
+
+        }
+
+    }
+
+
+    /* INITIALIZE */
+
+    filterAttendanceRecords();
+
+    setInterval(refreshAttendanceRecords, 5000);
+
+});
+</script>
+
+{% endblock %}

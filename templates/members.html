@@ -1,0 +1,1522 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Annual Membership Records | SLC Management System{% endblock %}
+{% block page_title %}{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* PAGE LAYOUT */
+    body.membership-page { overflow: hidden !important; }
+
+    body.membership-page .app-wrapper {
+        height: 100vh !important;
+        height: 100dvh !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+    }
+
+    body.membership-page .app-main {
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+    }
+
+    body.membership-page .app-content-header { display: none !important; }
+
+    body.membership-page .app-content {
+        display: flex !important;
+        flex: 1 1 auto !important;
+        flex-direction: column !important;
+        min-height: 0 !important;
+        height: 100% !important;
+        padding-top: 8px !important;
+        padding-bottom: 10px !important;
+        overflow: hidden !important;
+    }
+
+    body.membership-page .app-content > .container-fluid {
+        display: flex !important;
+        flex: 1 1 auto !important;
+        flex-direction: column !important;
+        min-height: 0 !important;
+        height: 100% !important;
+        padding-left: 25px !important;
+        padding-right: 25px !important;
+        overflow: hidden !important;
+    }
+
+    .membership-page-root {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        gap: 14px;
+    }
+
+    /* PAGE HEADING */
+    .membership-page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        flex-shrink: 0;
+        margin: 0;
+    }
+
+    .membership-page-header h4 {
+        margin: 0 0 3px;
+        color: #17365d;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.4px;
+    }
+
+    .membership-page-description {
+        margin: 0;
+        color: #718096;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .membership-back-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 8px 14px;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    /* MEMBERSHIP CARD */
+    .membership-card {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        margin: 0 !important;
+        overflow: hidden;
+        border: 1px solid #e5eaf1;
+        border-radius: 11px;
+        background: #ffffff;
+        box-shadow: 0 3px 14px rgba(31, 55, 85, 0.06);
+    }
+
+    .membership-card-header {
+        flex-shrink: 0;
+        padding: 14px 16px;
+        border-bottom: 1px solid #e9edf3;
+        background: #ffffff;
+    }
+
+    /* TOOLBAR */
+    .membership-toolbar {
+        display: flex;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 10px;
+        width: 100%;
+    }
+
+    .membership-filter-group {
+        display: flex;
+        align-items: center;
+        flex: 0 0 auto;
+        gap: 7px;
+    }
+
+    .membership-toolbar-label {
+        margin: 0;
+        color: #536579;
+        font-size: 12px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .membership-year-select {
+        width: 130px;
+        min-width: 115px;
+        height: 36px;
+        border: 1px solid #dce3ec;
+        border-radius: 6px;
+        color: #263b53;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .membership-search-group {
+        display: flex;
+        align-items: center;
+        flex: 1 1 220px;
+        min-width: 150px;
+        max-width: 280px;
+    }
+
+    .membership-search-group .input-group-text {
+        height: 36px;
+        padding: 0 10px;
+        border-color: #dce3ec;
+        border-radius: 6px 0 0 6px;
+        background: #f7f9fc;
+        color: #718096;
+        font-size: 13px;
+    }
+
+    .membership-search-group .form-control {
+        height: 36px;
+        min-width: 0;
+        border-color: #dce3ec;
+        font-size: 13px;
+        box-shadow: none;
+    }
+
+    .membership-search-group .form-control:focus {
+        border-color: #6c9ee8;
+        box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.08);
+    }
+
+    .membership-search-group .btn {
+        height: 36px;
+        border-color: #dce3ec;
+        border-radius: 0 6px 6px 0;
+        font-size: 13px;
+    }
+
+    .membership-record-count {
+        display: flex;
+        align-items: center;
+        flex: 0 0 auto;
+        gap: 5px;
+        padding: 8px 10px;
+        border: 1px solid #e5ebf3;
+        border-radius: 6px;
+        background: #f7f9fc;
+        color: #536579;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .membership-record-count strong {
+        color: #174a85;
+        font-size: 14px;
+        font-weight: 800;
+    }
+
+    /* ACTION BUTTONS */
+    .membership-action-buttons {
+        display: flex;
+        align-items: center;
+        flex: 0 0 auto;
+        gap: 7px;
+        margin-left: auto;
+    }
+
+    .membership-action-buttons .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 36px;
+        padding: 7px 11px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: all 0.18s ease;
+    }
+
+    .membership-action-buttons .btn:hover,
+    .membership-back-button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 3px 8px rgba(25, 50, 80, 0.12);
+    }
+
+    .membership-print-button {
+        color: #ffffff;
+        border-color: #536579;
+        background: #536579;
+    }
+
+    .membership-print-button:hover {
+        color: #ffffff;
+        border-color: #35465a;
+        background: #35465a;
+    }
+
+    /* DOWNLOAD REPORT FORM */
+    .membership-export-form {
+        display: inline-flex;
+        margin: 0;
+    }
+
+    /* PRINT AREA - SCREEN LAYOUT */
+    .membership-print-area {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 0;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .membership-print-header,
+    .membership-signatories {
+        display: none;
+    }
+
+    /* SERIES NUMBER - PRINT ONLY */
+    .print-series-column {
+        display: none;
+    }
+
+    /* TABLE SCROLLING */
+    .membership-table-container {
+        display: block;
+        flex: 1 1 0;
+        min-height: 0;
+        height: 0;
+        width: 100%;
+        max-height: 100%;
+        overflow-x: auto;
+        overflow-y: auto;
+        position: relative;
+        overscroll-behavior: contain;
+        scrollbar-width: auto;
+        scrollbar-color: #8495aa #f1f4f8;
+    }
+
+    .membership-table-container table {
+        width: 100%;
+        min-width: 1250px;
+        margin-bottom: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+        table-layout: auto;
+    }
+
+    /* STUDENT ID COLUMN */
+    .membership-table-container th:nth-child(2),
+    .membership-table-container td:nth-child(2) {
+        width: 1%;
+        white-space: nowrap !important;
+        overflow: visible;
+        text-overflow: clip;
+    }
+
+    /* OTHER DATA COLUMNS */
+    .membership-table-container th:nth-child(3),
+    .membership-table-container td:nth-child(3) { width: 15%; }
+
+    .membership-table-container th:nth-child(4),
+    .membership-table-container td:nth-child(4) { width: 7%; }
+
+    .membership-table-container th:nth-child(5),
+    .membership-table-container td:nth-child(5) { width: 9%; }
+
+    .membership-table-container th:nth-child(6),
+    .membership-table-container td:nth-child(6) { width: 16%; }
+
+    .membership-table-container th:nth-child(7),
+    .membership-table-container td:nth-child(7) { width: 8%; }
+
+    .membership-table-container th:nth-child(8),
+    .membership-table-container td:nth-child(8) { width: 10%; }
+
+    .membership-table-container th:nth-child(9),
+    .membership-table-container td:nth-child(9) { width: 8%; }
+
+    .membership-table-container th:nth-child(10),
+    .membership-table-container td:nth-child(10) {
+        width: 18%;
+        min-width: 220px;
+    }
+
+    .membership-table-container thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        padding: 13px 10px;
+        border-bottom: 1px solid #dfe6ef;
+        background: #f3f6fb;
+        color: #536579;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.35px;
+        text-transform: uppercase;
+        white-space: normal;
+        overflow-wrap: break-word;
+    }
+
+    .membership-table-container tbody td {
+        padding: 12px 10px;
+        color: #35465a;
+        font-size: 13px;
+        font-weight: 500;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: normal;
+        vertical-align: middle;
+        overflow: hidden;
+        text-overflow: clip;
+        line-height: 1.4;
+    }
+
+    .membership-table-container tbody td:nth-child(2) {
+        white-space: nowrap !important;
+        overflow-wrap: normal !important;
+        word-break: normal !important;
+    }
+
+    .membership-table-container thead th:nth-child(6),
+    .membership-table-container tbody td:nth-child(6) {
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+        word-break: normal;
+        text-overflow: clip;
+        line-height: 1.4;
+    }
+
+    .membership-table-container tbody tr:hover td {
+        background-color: #f5f9ff;
+    }
+
+    .membership-table-container tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .membership-table-container .badge {
+        padding: 6px 9px;
+        border-radius: 5px;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    /* EDIT AND DELETE BUTTONS */
+    .membership-table-container tbody td:nth-child(10) {
+        padding-left: 8px;
+        padding-right: 8px;
+        overflow: visible;
+        text-overflow: clip;
+        white-space: nowrap;
+    }
+
+    .membership-row-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: nowrap;
+        gap: 8px;
+        width: 100%;
+        min-width: 0;
+        overflow: visible;
+    }
+
+    .membership-row-actions .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        gap: 5px;
+        min-width: 76px;
+        padding: 7px 9px;
+        border-radius: 5px;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    .membership-no-results { display: none; }
+
+    /* VISIBLE SCROLLBAR */
+    .membership-table-container::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+    }
+
+    .membership-table-container::-webkit-scrollbar-track {
+        background: #f1f4f8;
+    }
+
+    .membership-table-container::-webkit-scrollbar-thumb {
+        border: 2px solid #f1f4f8;
+        border-radius: 10px;
+        background: #8495aa;
+    }
+
+    .membership-table-container::-webkit-scrollbar-thumb:hover {
+        background: #536579;
+    }
+
+    /* MODALS */
+    .membership-modal .modal-content {
+        overflow: hidden;
+        border: 0;
+        border-radius: 12px;
+        box-shadow: 0 12px 40px rgba(15, 35, 60, 0.18);
+    }
+
+    .membership-modal .modal-header {
+        padding: 18px 22px;
+        border-bottom: 1px solid #e9edf3;
+    }
+
+    .membership-modal .modal-title {
+        color: #17365d;
+        font-size: 18px;
+        font-weight: 800;
+    }
+
+    .membership-modal .modal-body { padding: 22px; }
+
+    .membership-modal h6 {
+        color: #263b53;
+        font-size: 14px;
+        font-weight: 800;
+    }
+
+    .membership-modal p,
+    .membership-modal .form-text {
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .membership-modal .form-label {
+        color: #536579;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .membership-modal .btn {
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 1200px) {
+        .membership-toolbar { flex-wrap: wrap; }
+        .membership-action-buttons { margin-left: 0; }
+    }
+
+    @media (max-width: 768px) {
+        body.membership-page { overflow: auto !important; }
+
+        body.membership-page .app-wrapper,
+        body.membership-page .app-main,
+        body.membership-page .app-content,
+        body.membership-page .app-content > .container-fluid {
+            height: auto !important;
+            min-height: 0 !important;
+            overflow: visible !important;
+        }
+
+        body.membership-page .app-content > .container-fluid {
+            padding-left: 12px !important;
+            padding-right: 12px !important;
+        }
+
+        .membership-page-root { min-height: 0; }
+
+        .membership-page-header { align-items: flex-start; }
+
+        .membership-page-header h4 { font-size: 19px; }
+
+        .membership-toolbar { flex-wrap: wrap; }
+
+        .membership-filter-group { width: 100%; }
+
+        .membership-year-select { flex: 1; }
+
+        .membership-search-group {
+            flex: 1 1 100%;
+            max-width: none;
+        }
+
+        .membership-record-count { flex: 1 1 auto; }
+
+        .membership-action-buttons {
+            flex: 1 1 100%;
+            flex-wrap: wrap;
+        }
+
+        .membership-action-buttons .btn { flex: 1 1 auto; }
+
+        .membership-export-form { flex: 1 1 auto; }
+
+        .membership-export-form .btn { width: 100%; }
+
+        .membership-print-area {
+            flex: none;
+            min-height: 0;
+            overflow: visible;
+        }
+
+        .membership-table-container {
+            flex: none;
+            height: auto;
+            max-height: 55vh;
+            min-height: 250px;
+            overflow: auto;
+        }
+
+        .membership-card { flex: none; }
+    }
+
+    @media (max-width: 480px) {
+        .membership-page-header { gap: 8px; }
+
+        .membership-page-description {
+            max-width: 250px;
+            font-size: 12px;
+        }
+
+        .membership-back-button {
+            padding: 6px 8px;
+            font-size: 11px;
+        }
+
+        .membership-action-buttons .btn { font-size: 11px; }
+    }
+
+    /* A4 PORTRAIT PRINT LAYOUT */
+    @page {
+        size: A4 portrait;
+        margin: 0.25in 0;
+    }
+
+    @media print {
+        html,
+        body {
+            position: static !important;
+            display: block !important;
+            width: 210mm !important;
+            min-width: 0 !important;
+            height: auto !important;
+            min-height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: visible !important;
+            background: #ffffff !important;
+        }
+
+        body * {
+            visibility: hidden !important;
+        }
+
+        body > .membership-print-area,
+        body > .membership-print-area * {
+            visibility: visible !important;
+        }
+
+        body > .membership-print-area {
+            display: block !important;
+            position: absolute !important;
+            top: 0.25in !important;
+            left: 10mm !important;
+            right: auto !important;
+            width: 190mm !important;
+            min-width: 190mm !important;
+            max-width: 190mm !important;
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            transform: none !important;
+            box-sizing: border-box !important;
+            overflow: visible !important;
+            border: 0 !important;
+            box-shadow: none !important;
+            background: #ffffff !important;
+        }
+
+        .membership-card-header,
+        .membership-page-header,
+        .membership-modal,
+        .membership-row-actions,
+        .membership-table-container thead th:last-child,
+        .membership-table-container tbody td:last-child,
+        .membership-no-results,
+        #membershipNoResults {
+            display: none !important;
+        }
+
+        .membership-table-container .print-series-column {
+            display: table-cell !important;
+        }
+
+        .membership-print-header {
+            display: block !important;
+            position: static !important;
+            width: 100% !important;
+            margin: 0 0 12px !important;
+            padding: 0 !important;
+            box-sizing: border-box !important;
+            border: 0 !important;
+            color: #000000 !important;
+            background: #ffffff !important;
+            text-align: center !important;
+        }
+
+        .membership-print-logo {
+            display: none !important;
+        }
+
+        .membership-print-heading {
+            display: block !important;
+            text-align: center !important;
+            color: #000000 !important;
+        }
+
+        .membership-print-heading h2 {
+            margin: 0 0 2px !important;
+            color: #000000 !important;
+            font-size: 13pt !important;
+            font-weight: bold !important;
+        }
+
+        .membership-print-heading h3 {
+            margin: 0 0 6px !important;
+            color: #000000 !important;
+            font-size: 11pt !important;
+            font-weight: bold !important;
+        }
+
+        .membership-print-heading p {
+            margin: 0 0 2px !important;
+            color: #000000 !important;
+            font-size: 8.5pt !important;
+        }
+
+        .membership-table-container {
+            display: block !important;
+            position: static !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: visible !important;
+            box-sizing: border-box !important;
+            background: #ffffff !important;
+        }
+
+        .membership-table-container table {
+            display: table !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            border-collapse: collapse !important;
+            table-layout: auto !important;
+        }
+
+        .membership-table-container thead {
+            display: table-header-group !important;
+        }
+
+        .membership-table-container tbody {
+            display: table-row-group !important;
+        }
+
+        .membership-table-container thead th {
+            position: static !important;
+            padding: 5px 3px !important;
+            border: 1px solid #555555 !important;
+            background: #e9eef5 !important;
+            color: #000000 !important;
+            font-size: 7pt !important;
+            font-weight: bold !important;
+            text-align: left !important;
+            white-space: normal !important;
+            overflow-wrap: break-word !important;
+        }
+
+        .membership-table-container tbody tr {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        .membership-table-container tbody td {
+            padding: 5px 3px !important;
+            border: 1px solid #777777 !important;
+            color: #000000 !important;
+            font-size: 7pt !important;
+            white-space: normal !important;
+            overflow-wrap: anywhere !important;
+            word-break: normal !important;
+            text-overflow: clip !important;
+            vertical-align: middle !important;
+            background: #ffffff !important;
+        }
+
+        .membership-table-container th:nth-child(1),
+        .membership-table-container td:nth-child(1) {
+            width: 5% !important;
+            text-align: center !important;
+            white-space: nowrap !important;
+        }
+
+        .membership-table-container th:nth-child(2),
+        .membership-table-container td:nth-child(2) {
+            width: 1% !important;
+            white-space: nowrap !important;
+            overflow-wrap: normal !important;
+            word-break: normal !important;
+        }
+
+        .membership-table-container th:nth-child(3),
+        .membership-table-container td:nth-child(3) { width: 22% !important; }
+
+        .membership-table-container th:nth-child(4),
+        .membership-table-container td:nth-child(4) { width: 8% !important; }
+
+        .membership-table-container th:nth-child(5),
+        .membership-table-container td:nth-child(5) { width: 12% !important; }
+
+        .membership-table-container th:nth-child(6),
+        .membership-table-container td:nth-child(6) {
+            width: 18% !important;
+            white-space: normal !important;
+            overflow-wrap: anywhere !important;
+        }
+
+        .membership-table-container th:nth-child(7),
+        .membership-table-container td:nth-child(7) { width: 11% !important; }
+
+        .membership-table-container th:nth-child(8),
+        .membership-table-container td:nth-child(8) { width: 15% !important; }
+
+        .membership-table-container th:nth-child(9),
+        .membership-table-container td:nth-child(9) { width: 13% !important; }
+
+        .membership-table-container .badge {
+            padding: 0 !important;
+            border: 0 !important;
+            background: transparent !important;
+            color: #000000 !important;
+            font-size: 7pt !important;
+            font-weight: normal !important;
+        }
+
+        .membership-signatories {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            justify-content: flex-start !important;
+            gap: 22px !important;
+            width: 100% !important;
+            margin-top: 30px !important;
+            padding: 0 2px !important;
+            box-sizing: border-box !important;
+            color: #000000 !important;
+            background: #ffffff !important;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        .membership-signatory {
+            flex: 0 0 auto !important;
+            width: 260px !important;
+            min-width: 0 !important;
+            color: #000000 !important;
+            text-align: left !important;
+        }
+
+        .membership-signatory-label {
+            display: block !important;
+            min-height: 15px !important;
+            margin-bottom: 10px !important;
+            color: #000000 !important;
+            font-size: 8pt !important;
+        }
+
+        .membership-signature-line {
+            display: block !important;
+            width: 100% !important;
+            height: 20px !important;
+            margin: 0 0 3px !important;
+            border-bottom: 1px solid #000000 !important;
+        }
+
+        .membership-signatory-name { display: none !important; }
+
+        .membership-signatory-position {
+            margin: 0 !important;
+            color: #000000 !important;
+            font-size: 8pt !important;
+            font-weight: bold !important;
+            text-align: left !important;
+        }
+
+        * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="membership-page-root">
+
+    <!-- PAGE HEADING -->
+    <div class="membership-page-header">
+        <div>
+            <h4>Annual Membership Records</h4>
+            <p class="membership-page-description">
+                View and manage annual SLC membership records by academic year.
+            </p>
+        </div>
+
+        <!-- This page hides the shared title row, so its own header
+             carries the Back to Main button at the upper right. -->
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-primary btn-sm slc-back-main d-print-none">
+            <i class="bi bi-arrow-left"></i>
+            Back to Main
+        </a>
+    </div>
+
+    <!-- MEMBERSHIP CARD -->
+    <div class="card membership-card">
+
+        <!-- TOOLBAR -->
+        <div class="membership-card-header">
+            <div class="membership-toolbar">
+
+                <!-- ACADEMIC YEAR -->
+                <form method="GET" class="membership-filter-group">
+                    <label for="school_year" class="membership-toolbar-label">
+                        Academic Year
+                    </label>
+
+                    <select
+                        name="school_year"
+                        id="school_year"
+                        class="form-select form-select-sm membership-year-select"
+                        onchange="this.form.submit()"
+                    >
+                        {% for year in school_year_options %}
+                            <option
+                                value="{{ year }}"
+                                {% if selected_school_year == year %}selected{% endif %}
+                            >
+                                {{ year }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </form>
+
+                <!-- SEARCH -->
+                <div class="membership-search-group">
+                    <span class="input-group-text">
+                        <i class="bi bi-search"></i>
+                    </span>
+
+                    <input
+                        type="search"
+                        id="membershipSearch"
+                        class="form-control"
+                        placeholder="Search student, ID, program..."
+                        aria-label="Search membership records"
+                        autocomplete="off"
+                    >
+
+                    <button
+                        type="button"
+                        class="btn btn-outline-secondary"
+                        id="clearMembershipSearch"
+                        title="Clear Search"
+                        aria-label="Clear Search"
+                    >
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+
+                <!-- RECORD COUNT -->
+                <div class="membership-record-count">
+                    <span>Annual Membership Records:</span>
+                    <strong id="membershipRecordCount">{{ total_memberships }}</strong>
+                </div>
+
+                <!-- ACTION BUTTONS -->
+                <div class="membership-action-buttons">
+
+                    <button
+                        type="button"
+                        class="btn membership-print-button"
+                        id="printMembershipRecords"
+                    >
+                        <i class="bi bi-printer"></i>
+                        Print
+                    </button>
+
+                    <!-- FILTERED EXCEL EXPORT -->
+                    <form
+                        method="POST"
+                        action="{% url 'export_annual_membership_report' %}"
+                        class="membership-export-form"
+                        id="membershipExportForm"
+                    >
+                        {% csrf_token %}
+
+                        <input
+                            type="hidden"
+                            name="school_year"
+                            value="{{ selected_school_year }}"
+                        >
+
+                        <input
+                            type="hidden"
+                            name="membership_ids"
+                            id="membershipExportIds"
+                        >
+
+                        <button type="submit" class="btn btn-outline-success">
+                            <i class="bi bi-file-earmark-excel"></i>
+                            Download Report
+                        </button>
+                    </form>
+
+                    <!-- ADD MEMBERSHIP: DIRECT EXCEL IMPORT -->
+                    <button
+                        type="button"
+                        class="btn btn-success"
+                        data-bs-toggle="modal"
+                        data-bs-target="#membershipImportModal"
+                    >
+                        <i class="bi bi-plus-circle"></i>
+                        Add Membership
+                    </button>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- DEDICATED PRINT AREA -->
+        <div class="membership-print-area">
+
+            <!-- PRINT HEADER (plain text) -->
+            <div class="membership-print-header">
+                <div class="membership-print-heading">
+                    <h2>Student Leadership Council</h2>
+                    <h3>Annual Membership Records</h3>
+                    <p>Academic Year: {{ selected_school_year }}</p>
+                </div>
+            </div>
+
+            <!-- STUDENT TABLE -->
+            <div class="membership-table-container" id="membershipTableContainer">
+                <table class="table table-hover table-striped align-middle">
+                    <thead>
+                        <tr>
+                            <th class="print-series-column">Series No.</th>
+                            <th>Student ID</th>
+                            <th>Full Name</th>
+                            <th>Gender</th>
+                            <th>School Year</th>
+                            <th>Program</th>
+                            <th>Year Level</th>
+                            <th>Block / Section</th>
+                            <th>Position</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="membershipTableBody">
+                        {% for membership in memberships %}
+                            <tr
+                                class="membership-record-row"
+                                data-membership-id="{{ membership.id }}"
+                            >
+                                <td class="print-series-column print-series-number"></td>
+
+                                <td>{{ membership.member.student_id_number }}</td>
+
+                                <td>
+                                    {{ membership.member.last_name }},
+                                    {{ membership.member.first_name }}
+                                    {% if membership.member.middle_name %}
+                                        {{ membership.member.middle_name }}
+                                    {% endif %}
+                                    {% if membership.member.suffix %}
+                                        {{ membership.member.suffix }}
+                                    {% endif %}
+                                </td>
+
+                                <td>{{ membership.member.gender|default:"—" }}</td>
+                                <td>{{ membership.school_year }}</td>
+                                <td>
+                                    {{ membership.program }}
+                                    {% if membership.enrollment_status == "STOPPED" %}
+                                        <div>
+                                            <span class="badge text-bg-warning">
+                                                Stopped{% if membership.date_stopped %} · {{ membership.date_stopped|date:"M d, Y" }}{% endif %}
+                                            </span>
+                                        </div>
+                                    {% elif membership.enrollment_status == "NOT_ENROLLED" %}
+                                        <div>
+                                            <span class="badge text-bg-secondary">Not Enrolled</span>
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td>{{ membership.year_level }}</td>
+                                <td>{{ membership.block_section|default:"—" }}</td>
+                                <td>{{ membership.position }}</td>
+
+                                <td>
+                                    <div class="membership-row-actions">
+                                        <a
+                                            href="{% url 'edit_annual_membership' membership.id %}?school_year={{ selected_school_year|urlencode }}"
+                                            class="btn btn-sm btn-outline-primary"
+                                            title="Edit Annual Membership"
+                                        >
+                                            <i class="bi bi-pencil-square"></i>
+                                            Edit
+                                        </a>
+
+                                        <a
+                                            href="{% url 'delete_annual_membership' membership.id %}?school_year={{ selected_school_year|urlencode }}"
+                                            class="btn btn-sm btn-outline-danger"
+                                            title="Delete Annual Membership"
+                                        >
+                                            <i class="bi bi-trash"></i>
+                                            Delete
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr class="membership-empty-row">
+                                <td colspan="10" class="text-center text-body-secondary py-5">
+                                    <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                    <strong>No Annual Membership Records</strong>
+                                    <div class="small mt-1">
+                                        No records found for A.Y. {{ selected_school_year }}.
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+
+                        <tr id="membershipNoResults" class="membership-no-results">
+                            <td colspan="10" class="text-center text-body-secondary py-5">
+                                <i class="bi bi-search fs-2 d-block mb-2"></i>
+                                <strong>No Matching Records Found</strong>
+                                <div class="small mt-1">
+                                    Try another student ID, name, or keyword.
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- PRINT SIGNATORIES -->
+            <div class="membership-signatories">
+
+                <div class="membership-signatory">
+                    <span class="membership-signatory-label">Prepared by:</span>
+                    <div class="membership-signature-line"></div>
+                    <p class="membership-signatory-position">SLC Treasurer</p>
+                </div>
+
+                <div class="membership-signatory">
+                    <span class="membership-signatory-label">Noted by:</span>
+                    <div class="membership-signature-line"></div>
+                    <p class="membership-signatory-position">SLC President</p>
+                </div>
+
+                <div class="membership-signatory">
+                    <span class="membership-signatory-label">&nbsp;</span>
+                    <div class="membership-signature-line"></div>
+                    <p class="membership-signatory-position">SLC Adviser</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- EXCEL IMPORT MODAL -->
+<div
+    class="modal fade membership-modal"
+    id="membershipImportModal"
+    tabindex="-1"
+    aria-labelledby="membershipImportModalLabel"
+    aria-hidden="true"
+    data-bs-backdrop="static"
+    data-bs-keyboard="false"
+>
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="membershipImportModalLabel">
+                        <i class="bi bi-file-earmark-excel text-success me-2"></i>
+                        Import Annual Membership Records
+                    </h5>
+
+                    <small class="text-body-secondary">
+                        Download the template, complete your student data, and upload the file.
+                    </small>
+                </div>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Close"
+                ></button>
+            </div>
+
+            <div class="modal-body">
+
+                <!-- STEP 1 -->
+                <div class="mb-4">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="text-primary fs-3">
+                            <i class="bi bi-file-earmark-arrow-down"></i>
+                        </div>
+
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">Step 1. Download the Excel Template</h6>
+
+                            <p class="text-body-secondary mb-2">
+                                Use the official template to ensure that your student information
+                                follows the required format and dropdown selections.
+                            </p>
+
+                            <a
+                                href="{% url 'download_annual_membership_template' %}"
+                                class="btn btn-outline-success btn-sm"
+                            >
+                                <i class="bi bi-download me-1"></i>
+                                Download Excel Template
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <hr>
+
+                <!-- STEP 2 -->
+                <div class="mt-4">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="text-primary fs-3">
+                            <i class="bi bi-file-earmark-arrow-up"></i>
+                        </div>
+
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">Step 2. Upload the Completed Excel File</h6>
+
+                            <p class="text-body-secondary mb-3">
+                                Select the completed Excel template in
+                                <strong>.xlsx</strong> format.
+                            </p>
+
+                            <form
+                                method="POST"
+                                action="{% url 'upload_annual_membership_excel' %}"
+                                enctype="multipart/form-data"
+                                id="membershipImportForm"
+                            >
+                                {% csrf_token %}
+
+                                <div class="mb-3">
+                                    <label for="membership_excel" class="form-label">
+                                        Select Excel File
+                                    </label>
+
+                                    <input
+                                        type="file"
+                                        name="excel_file"
+                                        id="membership_excel"
+                                        class="form-control"
+                                        accept=".xlsx"
+                                        required
+                                    >
+
+                                    <div class="form-text">
+                                        Only Excel Workbook files (.xlsx) are accepted.
+                                    </div>
+                                </div>
+
+                                <div class="alert alert-warning small mb-3">
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                                    <strong>Important:</strong>
+                                    Existing Student ID records will be skipped.
+                                    Their student information, annual membership records,
+                                    financial records, and payment history will not be overwritten.
+                                </div>
+
+                                <div class="d-flex justify-content-end gap-2">
+                                    <button
+                                        type="button"
+                                        class="btn btn-outline-secondary"
+                                        data-bs-dismiss="modal"
+                                    >
+                                        Cancel
+                                    </button>
+
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-upload me-1"></i>
+                                        Upload Excel File
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // APPLY PAGE-SPECIFIC LAYOUT
+    document.body.classList.add("membership-page");
+
+
+    // MEMBERSHIP TABLE SEARCH
+    const searchInput = document.getElementById("membershipSearch");
+    const clearSearchButton = document.getElementById("clearMembershipSearch");
+    const tableBody = document.getElementById("membershipTableBody");
+    const noResultsRow = document.getElementById("membershipNoResults");
+    const recordCount = document.getElementById("membershipRecordCount");
+
+    const membershipRows = tableBody
+        ? Array.from(tableBody.querySelectorAll(".membership-record-row"))
+        : [];
+
+    function getVisibleMembershipRows() {
+        return membershipRows.filter(function (row) {
+            return row.style.display !== "none";
+        });
+    }
+
+    function filterMembershipRecords() {
+        if (!searchInput || !tableBody || !noResultsRow) {
+            return;
+        }
+
+        const searchValue = searchInput.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        membershipRows.forEach(function (row) {
+            const rowText = row.textContent.toLowerCase();
+            const matches = rowText.includes(searchValue);
+
+            row.style.display = matches ? "" : "none";
+
+            if (matches) {
+                visibleCount++;
+            }
+        });
+
+        noResultsRow.style.display =
+            membershipRows.length > 0 && visibleCount === 0
+                ? "table-row"
+                : "none";
+
+        if (recordCount) {
+            recordCount.textContent = visibleCount;
+        }
+    }
+
+    if (searchInput && clearSearchButton && tableBody && noResultsRow) {
+        searchInput.addEventListener("input", filterMembershipRecords);
+
+        clearSearchButton.addEventListener("click", function () {
+            searchInput.value = "";
+            filterMembershipRecords();
+            searchInput.focus();
+        });
+
+        filterMembershipRecords();
+    }
+
+
+    // DOWNLOAD FILTERED MEMBERSHIP REPORT
+    const exportForm = document.getElementById("membershipExportForm");
+    const exportIdsInput = document.getElementById("membershipExportIds");
+
+    if (exportForm && exportIdsInput) {
+        exportForm.addEventListener("submit", function (event) {
+
+            const visibleRows = getVisibleMembershipRows();
+
+            if (visibleRows.length === 0) {
+                event.preventDefault();
+
+                window.slcPopup.alert(
+                    "There are no visible membership records to download.",
+                    "warning",
+                    "No Records Found"
+                );
+
+                return;
+            }
+
+            const membershipIds = visibleRows
+                .map(function (row) {
+                    return row.dataset.membershipId;
+                })
+                .filter(function (id) {
+                    return id && /^\d+$/.test(id);
+                });
+
+            if (membershipIds.length === 0) {
+                event.preventDefault();
+
+                window.slcPopup.alert(
+                    "Unable to identify the visible membership records. Please refresh the page and try again.",
+                    "warning",
+                    "Unable to Download"
+                );
+
+                return;
+            }
+
+            exportIdsInput.value = membershipIds.join(",");
+        });
+    }
+
+
+    // PRINT MEMBERSHIP RECORDS
+    const printButton = document.getElementById("printMembershipRecords");
+    const printArea = document.querySelector(".membership-print-area");
+
+    let printPlaceholder = null;
+
+    function movePrintAreaToBody() {
+        if (!printArea || printPlaceholder) {
+            return;
+        }
+
+        printPlaceholder = document.createComment(
+            "Membership print area original position"
+        );
+
+        printArea.parentNode.insertBefore(printPlaceholder, printArea);
+        document.body.appendChild(printArea);
+    }
+
+    function restorePrintArea() {
+        if (!printArea || !printPlaceholder) {
+            return;
+        }
+
+        printPlaceholder.parentNode.insertBefore(
+            printArea,
+            printPlaceholder
+        );
+
+        printPlaceholder.remove();
+        printPlaceholder = null;
+    }
+
+    function updatePrintSeriesNumbers() {
+        const visibleRows = getVisibleMembershipRows();
+
+        visibleRows.forEach(function (row, index) {
+            const seriesCell = row.querySelector(".print-series-number");
+
+            if (seriesCell) {
+                seriesCell.textContent = index + 1;
+            }
+        });
+    }
+
+    window.addEventListener("afterprint", restorePrintArea);
+
+    if (printButton) {
+        printButton.addEventListener("click", function () {
+
+            const visibleRows = getVisibleMembershipRows();
+
+            if (visibleRows.length === 0) {
+                window.slcPopup.alert(
+                    "There are no membership records to print.",
+                    "warning",
+                    "No Records Found"
+                );
+                return;
+            }
+
+            updatePrintSeriesNumbers();
+            movePrintAreaToBody();
+
+            window.print();
+        });
+    }
+
+
+    // EXCEL IMPORT CONFIRMATION
+    const importForm = document.getElementById("membershipImportForm");
+    const excelInput = document.getElementById("membership_excel");
+
+    if (!importForm || !excelInput) {
+        return;
+    }
+
+    importForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        if (!excelInput.files || excelInput.files.length === 0) {
+            window.slcPopup.alert(
+                "Please select an Excel file before uploading.",
+                "warning",
+                "No File Selected"
+            );
+            return;
+        }
+
+        const file = excelInput.files[0];
+
+        if (!file.name.toLowerCase().endsWith(".xlsx")) {
+            window.slcPopup.alert(
+                "Please select an Excel file with the .xlsx extension.",
+                "warning",
+                "Invalid File"
+            );
+
+            excelInput.value = "";
+            return;
+        }
+
+        window.slcPopup.confirm({
+            title: "Confirm Excel Import",
+            message:
+                "Are you sure you want to upload this Excel file?\n\n" +
+                "Existing Student ID records and their financial records " +
+                "and payment history will not be overwritten.",
+            type: "warning",
+            confirmText: "Upload File",
+            cancelText: "Cancel",
+            onConfirm: function () {
+                importForm.submit();
+            }
+        });
+    });
+
+});
+</script>
+{% endblock %}

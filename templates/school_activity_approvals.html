@@ -1,0 +1,349 @@
+
+{% extends "base.html" %}
+
+{% block title %}School Activity Approvals | SLC Management System{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid school-activity-approvals-page">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">School Activity Approvals</h3>
+            <p class="text-muted mb-0">
+                Review and decide on School Activity proposals submitted by the President.
+            </p>
+        </div>
+
+        <a href="{% url 'attendance_dashboard' %}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Attendance
+        </a>
+    </div>
+
+    <!-- INFORMATION NOTICE -->
+    <div class="alert alert-info border-0 shadow-sm mb-4">
+        <div class="d-flex align-items-start">
+            <i class="bi bi-info-circle-fill fs-5 me-3"></i>
+            <div>
+                <strong>Adviser Review</strong>
+                <p class="mb-0 mt-1">
+                    Review the activity information before approving or rejecting
+                    the proposal. The President can create individual attendance
+                    sessions only after the general School Activity is approved.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Pending Proposals</p>
+                            <h3 class="fw-bold mb-0">
+                                {{ pending_activities|length }}
+                            </h3>
+                        </div>
+                        <div class="text-warning fs-2">
+                            <i class="bi bi-hourglass-split"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Approved Activities</p>
+                            <h3 class="fw-bold mb-0">
+                                {{ approved_activities|length }}
+                            </h3>
+                        </div>
+                        <div class="text-success fs-2">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Rejected Activities</p>
+                            <h3 class="fw-bold mb-0">
+                                {{ rejected_activities|length }}
+                            </h3>
+                        </div>
+                        <div class="text-danger fs-2">
+                            <i class="bi bi-x-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- PENDING PROPOSALS -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-hourglass-split text-warning me-2"></i>
+                Pending Proposals
+            </h5>
+        </div>
+
+        <div class="card-body p-0">
+
+            {% if pending_activities %}
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Activity</th>
+                                <th>School Year</th>
+                                <th>Activity Period</th>
+                                <th>Venue</th>
+                                <th>Proposed By</th>
+                                <th>Date Submitted</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for activity in pending_activities %}
+                                <tr>
+                                    <td class="ps-3">
+                                        <div class="fw-semibold">
+                                            {{ activity.title }}
+                                        </div>
+                                        {% if activity.description %}
+                                            <small class="text-muted">
+                                                {{ activity.description|truncatechars:65 }}
+                                            </small>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>{{ activity.school_year }}</td>
+
+                                    <td>
+                                        <div>
+                                            {{ activity.start_date|date:"M d, Y" }}
+                                        </div>
+                                        <small class="text-muted">
+                                            to {{ activity.end_date|date:"M d, Y" }}
+                                        </small>
+                                    </td>
+
+                                    <td>
+                                        {{ activity.venue|default:"Not specified" }}
+                                    </td>
+
+                                    <td>
+                                        {{ activity.proposed_by.get_full_name|default:activity.proposed_by.username }}
+                                    </td>
+
+                                    <td>
+                                        {{ activity.date_proposed|date:"M d, Y" }}
+                                    </td>
+
+                                    <td class="text-center">
+                                        <a href="{% url 'review_school_activity' activity.id %}"
+                                           class="btn btn-sm btn-primary">
+                                            <i class="bi bi-eye me-1"></i>
+                                            Review
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="text-center py-5 px-3">
+                    <i class="bi bi-inbox text-muted"
+                       style="font-size: 3rem;"></i>
+
+                    <h5 class="fw-semibold mt-3">
+                        No Pending Proposals
+                    </h5>
+
+                    <p class="text-muted mb-0">
+                        There are currently no School Activity proposals
+                        waiting for your approval.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- APPROVED ACTIVITIES -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-check-circle text-success me-2"></i>
+                Approved Activities
+            </h5>
+        </div>
+
+        <div class="card-body p-0">
+
+            {% if approved_activities %}
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Activity</th>
+                                <th>School Year</th>
+                                <th>Activity Period</th>
+                                <th>Proposed By</th>
+                                <th>Date Reviewed</th>
+                                <th>Reviewed By</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for activity in approved_activities %}
+                                <tr>
+                                    <td class="ps-3 fw-semibold">
+                                        {{ activity.title }}
+                                    </td>
+
+                                    <td>{{ activity.school_year }}</td>
+
+                                    <td>
+                                        {{ activity.start_date|date:"M d, Y" }}
+                                        <small class="text-muted d-block">
+                                            to {{ activity.end_date|date:"M d, Y" }}
+                                        </small>
+                                    </td>
+
+                                    <td>
+                                        {{ activity.proposed_by.get_full_name|default:activity.proposed_by.username }}
+                                    </td>
+
+                                    <td>
+                                        {{ activity.date_reviewed|date:"M d, Y"|default:"—" }}
+                                    </td>
+
+                                    <td>
+                                        {% if activity.reviewed_by %}
+                                            {{ activity.reviewed_by.get_full_name|default:activity.reviewed_by.username }}
+                                        {% else %}
+                                            —
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="text-center py-4">
+                    <p class="text-muted mb-0">
+                        No approved School Activities yet.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- REJECTED ACTIVITIES -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-x-circle text-danger me-2"></i>
+                Rejected Activities
+            </h5>
+        </div>
+
+        <div class="card-body p-0">
+
+            {% if rejected_activities %}
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Activity</th>
+                                <th>School Year</th>
+                                <th>Proposed By</th>
+                                <th>Date Reviewed</th>
+                                <th>Review Remarks</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for activity in rejected_activities %}
+                                <tr>
+                                    <td class="ps-3 fw-semibold">
+                                        {{ activity.title }}
+                                    </td>
+
+                                    <td>{{ activity.school_year }}</td>
+
+                                    <td>
+                                        {{ activity.proposed_by.get_full_name|default:activity.proposed_by.username }}
+                                    </td>
+
+                                    <td>
+                                        {{ activity.date_reviewed|date:"M d, Y"|default:"—" }}
+                                    </td>
+
+                                    <td>
+                                        {{ activity.review_remarks|default:"No remarks provided"|truncatechars:100 }}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="text-center py-4">
+                    <p class="text-muted mb-0">
+                        No rejected School Activity proposals.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

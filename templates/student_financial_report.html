@@ -1,0 +1,2468 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Student Financial Report | SLC Management System{% endblock %}
+{% block page_title %}Student Financial Report{% endblock %}
+
+{% block content %}
+
+<style>
+    .student-search-results {
+        max-height: 300px;
+        overflow-y: auto;
+        border: 1px solid var(--bs-border-color);
+        border-radius: .375rem;
+        margin-top: 8px;
+    }
+
+    .student-result {
+        display: block;
+        width: 100%;
+        text-align: left;
+        padding: 10px 14px;
+        border: 0;
+        border-bottom: 1px solid var(--bs-border-color);
+        background: transparent;
+        color: inherit;
+    }
+
+    .student-result:hover,
+    .student-result:focus {
+        background: var(--bs-tertiary-bg);
+    }
+
+    .selected-student {
+        display: none;
+        margin-top: 12px;
+    }
+
+    .payment-form-label {
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .payment-action {
+        white-space: nowrap;
+    }
+
+    .payment-audit-actions {
+        min-width: 230px;
+    }
+
+    @page {
+        size: A4 portrait;
+        margin: 0.25in 0;
+    }
+</style>
+
+
+<div class="fin-toolbar no-print">
+
+    {% include "includes/finance_tabs.html" with active="student" %}
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+
+        <a
+            href="{% url 'all_payment_audit_history' %}"
+            class="btn btn-outline-primary"
+            title="View the audit history of all payment transactions"
+        >
+            <i class="bi bi-clock-history me-1"></i>
+            View Audit History
+        </a>
+
+        {% if student %}
+            <button type="button" class="btn btn-dark" data-slc-print>
+                <i class="bi bi-printer"></i>
+                Print
+            </button>
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<!-- SEARCH AND FILTER -->
+<div class="card mb-4 no-print">
+    <div class="card-body">
+        <form method="GET" id="studentFinancialSearchForm">
+
+            <div class="row g-3 align-items-end">
+
+                <div class="col-lg-8 col-md-7">
+                    <label for="studentSearch" class="form-label">
+                        Search Student
+                    </label>
+
+                    <div class="input-group">
+                        <span class="input-group-text bg-white">
+                            <i class="bi bi-search"></i>
+                        </span>
+
+                        <input
+                            type="text"
+                            id="studentSearch"
+                            class="form-control"
+                            placeholder="Enter student ID or name..."
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <small class="text-muted d-block mt-2"
+                           id="studentSearchCount">
+                        Type a student ID or name to search.
+                    </small>
+
+                    <div
+                        id="studentSearchResults"
+                        class="student-search-results"
+                        style="display:none;"
+                    >
+                        {% for item in students %}
+                            <button
+                                type="button"
+                                class="student-result"
+                                data-student-id="{{ item.id }}"
+                                data-search="{{ item.student_id_number }} {{ item.last_name }} {{ item.first_name }} {{ item.middle_name|default:'' }} {{ item.suffix|default:'' }}"
+                                data-name="{{ item.last_name }}, {{ item.first_name }}{% if item.middle_name %} {{ item.middle_name }}{% endif %}{% if item.suffix %} {{ item.suffix }}{% endif %}"
+                                data-id-number="{{ item.student_id_number }}"
+                            >
+                                <div class="fw-semibold">
+                                    {{ item.last_name }}, {{ item.first_name }}
+                                    {% if item.middle_name %}{{ item.middle_name }}{% endif %}
+                                    {% if item.suffix %} {{ item.suffix }}{% endif %}
+                                </div>
+
+                                <small class="text-body-secondary">
+                                    Student ID: {{ item.student_id_number }}
+                                </small>
+                            </button>
+                        {% endfor %}
+                    </div>
+
+                    <small class="text-danger d-none" id="noStudentResults">
+                        No matching students found.
+                    </small>
+
+                    <div
+                        class="selected-student alert alert-primary mb-0"
+                        id="selectedStudentDisplay"
+                    >
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="d-block">Selected Student</small>
+                                <strong id="selectedStudentName"></strong>
+                                <small class="d-block" id="selectedStudentID"></small>
+                            </div>
+
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-outline-secondary"
+                                id="changeStudentButton"
+                            >
+                                <i class="bi bi-pencil me-1"></i>Change
+                            </button>
+                        </div>
+                    </div>
+
+                    <input
+                        type="hidden"
+                        name="student_id"
+                        id="student_id"
+                        value="{{ student_id|default:'' }}"
+                    >
+                </div>
+
+                <div class="col-lg-4 col-md-5">
+                    <label for="school_year" class="form-label">
+                        School Year
+                    </label>
+
+                    <select
+                        name="school_year"
+                        id="school_year"
+                        class="form-select"
+                    >
+                        <option value="">All School Years</option>
+
+                        {% for year in school_years %}
+                            <option
+                                value="{{ year }}"
+                                {% if selected_school_year == year %}selected{% endif %}
+                            >
+                                {{ year }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <small class="text-muted">
+                        Changing this filter automatically updates the report.
+                    </small>
+                </div>
+
+            </div>
+        </form>
+    </div>
+</div>
+
+
+{% if student %}
+
+<!-- ============================================================
+     PRINT AREA
+============================================================= -->
+<div class="slc-print-area">
+
+    <div class="slc-print-header">
+        <div class="slc-print-heading">
+            <h2>Student Leadership Council</h2>
+            <h3>Student Financial Report</h3>
+            <p>
+                Student:
+                <strong>
+                    {{ student.last_name }}, {{ student.first_name }}{% if student.middle_name %} {{ student.middle_name }}{% endif %}{% if student.suffix %} {{ student.suffix }}{% endif %}
+                </strong>
+                &nbsp;({{ student.student_id_number }})
+            </p>
+            <p>
+                Academic Year:
+                <strong>{% if selected_school_year %}{{ selected_school_year }}{% else %}All School Years{% endif %}</strong>
+            </p>
+        </div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="slc-print-section">Financial Summary</div>
+
+    <table class="slc-print-table">
+        <thead>
+            <tr>
+                <th>Category</th>
+                <th class="num">Amount</th>
+                <th class="num">Paid</th>
+                <th class="num">Balance</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Attendance Fines</td>
+                <td class="num">₱{{ total_attendance_fines|floatformat:2 }}</td>
+                <td class="num">₱{{ total_fines_paid|floatformat:2 }}</td>
+                <td class="num">₱{{ total_fines_balance|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <td>Event Contributions</td>
+                <td class="num">₱{{ total_event_contributions|floatformat:2 }}</td>
+                <td class="num">₱{{ total_event_contributions_paid|floatformat:2 }}</td>
+                <td class="num">₱{{ total_event_contributions_balance|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <td>Annual Membership Fees</td>
+                <td class="num">₱{{ total_membership_fees|floatformat:2 }}</td>
+                <td class="num">₱{{ total_membership_paid|floatformat:2 }}</td>
+                <td class="num">₱{{ total_membership_balance|floatformat:2 }}</td>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr>
+                <td>TOTAL</td>
+                <td class="num">₱{{ total_obligations|floatformat:2 }}</td>
+                <td class="num">₱{{ total_paid|floatformat:2 }}</td>
+                <td class="num">₱{{ overall_balance|floatformat:2 }}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    {% if total_for_refund %}
+        <p class="slc-print-note">
+            FOR REFUND: ₱{{ total_for_refund|floatformat:2 }} was paid for items dated on or after the
+            student's Date Stopped. It is not part of the totals above.
+        </p>
+    {% endif %}
+
+
+    <!-- GROUP 1 -->
+    <div class="slc-print-group">Group 1: Fines, Contributions &amp; Membership Fee</div>
+
+    <div class="slc-print-section">Attendance Fines</div>
+
+    <table class="slc-print-table">
+        <thead>
+            <tr>
+                <th class="ctr">No.</th>
+                <th>Date</th>
+                <th>Session / Activity</th>
+                <th>Fine Type</th>
+                <th class="num">Amount</th>
+                <th class="num">Paid</th>
+                <th class="num">Balance</th>
+                <th>Remarks</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for fine in fine_charges %}
+                <tr>
+                    <td class="ctr">{{ forloop.counter }}</td>
+                    <td class="nowrap">{{ fine.attendance_record.session.date|date:"M d, Y" }}</td>
+                    <td>{{ fine.attendance_record.session.title }}</td>
+                    <td>{{ fine.get_fine_type_display }}</td>
+                    <td class="num">₱{{ fine.amount|floatformat:2 }}</td>
+                    <td class="num">₱{{ fine.total_paid|floatformat:2 }}</td>
+                    <td class="num">₱{{ fine.balance|floatformat:2 }}</td>
+                    <td>{% if fine.payment_status == "FOR_REFUND" %}FOR REFUND ₱{{ fine.refund_amount|floatformat:2 }}{% elif fine.payment_status == "NOT_PAYABLE" %}Not payable{% endif %}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="8" class="ctr">No attendance fine records found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="slc-print-section">Event Contributions</div>
+
+    <table class="slc-print-table">
+        <thead>
+            <tr>
+                <th class="ctr">No.</th>
+                <th>Activity / Contribution</th>
+                <th>Academic Year</th>
+                <th class="num">Amount</th>
+                <th class="num">Paid</th>
+                <th class="num">Balance</th>
+                <th>Remarks</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for contribution in student_contributions %}
+                <tr>
+                    <td class="ctr">{{ forloop.counter }}</td>
+                    <td>{{ contribution.title }}</td>
+                    <td class="nowrap">{{ contribution.school_year }}</td>
+                    <td class="num">₱{{ contribution.amount|floatformat:2 }}</td>
+                    <td class="num">₱{{ contribution.total_paid|floatformat:2 }}</td>
+                    <td class="num">₱{{ contribution.balance|floatformat:2 }}</td>
+                    <td>{% if contribution.payment_status == "FOR_REFUND" %}FOR REFUND ₱{{ contribution.refund_amount|floatformat:2 }}{% elif contribution.payment_status == "NOT_PAYABLE" %}Not payable{% endif %}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7" class="ctr">No event contribution records found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="slc-print-section">Annual Membership Fee</div>
+
+    <table class="slc-print-table">
+        <thead>
+            <tr>
+                <th class="ctr">No.</th>
+                <th>Academic Year</th>
+                <th>Program</th>
+                <th>Year Level</th>
+                <th>Status</th>
+                <th class="num">Fee</th>
+                <th class="num">Paid</th>
+                <th class="num">Balance</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for membership in memberships %}
+                <tr>
+                    <td class="ctr">{{ forloop.counter }}</td>
+                    <td class="nowrap">{{ membership.school_year }}</td>
+                    <td>{{ membership.program }}</td>
+                    <td>{{ membership.year_level }}</td>
+                    <td>
+                        {{ membership.get_enrollment_status_display }}{% if membership.enrollment_status == "STOPPED" and membership.date_stopped %} (since {{ membership.date_stopped|date:"M d, Y" }}){% endif %}
+                    </td>
+                    <td class="num">
+                        {% if membership.membership_fee_required and membership.membership_fee_amount != None %}₱{{ membership.membership_fee_amount|floatformat:2 }}{% else %}—{% endif %}
+                    </td>
+                    <td class="num">
+                        {% if membership.membership_fee_required %}₱{{ membership.total_membership_fee_paid|floatformat:2 }}{% else %}—{% endif %}
+                    </td>
+                    <td class="num">
+                        {% if membership.membership_fee_required and membership.membership_fee_balance != None %}₱{{ membership.membership_fee_balance|floatformat:2 }}{% else %}—{% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="8" class="ctr">No annual membership records found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+
+    <!-- GROUP 2 -->
+    <div class="slc-print-group">Group 2: Payment Transactions</div>
+
+    <table class="slc-print-table">
+        <thead>
+            <tr>
+                <th class="ctr">No.</th>
+                <th>Date</th>
+                <th>Receipt No.</th>
+                <th>Type</th>
+                <th>Description</th>
+                <th>Method</th>
+                <th class="num">Amount</th>
+                <th>Remarks</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for transaction in payment_transactions %}
+                <tr>
+                    <td class="ctr">{{ forloop.counter }}</td>
+                    <td class="nowrap">{{ transaction.date|date:"M d, Y" }}</td>
+                    <td class="nowrap">{{ transaction.receipt|default:"—" }}</td>
+                    <td>{{ transaction.type }}</td>
+                    <td>{{ transaction.description }}</td>
+                    <td>{{ transaction.method }}</td>
+                    <td class="num">₱{{ transaction.amount|floatformat:2 }}</td>
+                    <td>{% if transaction.refund %}FOR REFUND ₱{{ transaction.refund|floatformat:2 }}{% endif %}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="8" class="ctr">No payment transactions recorded.</td></tr>
+            {% endfor %}
+        </tbody>
+        {% if payment_transactions %}
+            <tfoot>
+                <tr>
+                    <td colspan="6">TOTAL PAYMENTS RECEIVED</td>
+                    <td class="num">₱{{ total_paid|add:total_for_refund|floatformat:2 }}</td>
+                    <td>{% if total_for_refund %}of which for refund: ₱{{ total_for_refund|floatformat:2 }}{% endif %}</td>
+                </tr>
+            </tfoot>
+        {% endif %}
+    </table>
+
+    <p class="slc-print-note">
+        This statement reflects the financial records available in the
+        SLC Management System at the time of printing.
+    </p>
+
+    {% include "includes/print_signatories.html" %}
+
+</div>
+
+
+<!-- COMPLETE DETAILED REPORT - SCREEN ONLY -->
+<div class="screen-report">
+
+    <!-- STUDENT INFORMATION -->
+    <div class="card mb-4">
+
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="bi bi-person-badge me-2"></i>
+                Student Information
+            </h3>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+                    <small class="text-body-secondary">Student ID Number</small>
+                    <h5 class="mb-0">{{ student.student_id_number }}</h5>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <small class="text-body-secondary">Full Name</small>
+                    <h5 class="mb-0">
+                        {{ student.last_name }}, {{ student.first_name }}
+                        {% if student.middle_name %}{{ student.middle_name }}{% endif %}
+                        {% if student.suffix %} {{ student.suffix }}{% endif %}
+                    </h5>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-body-secondary">Contact Number</small>
+                    <div>{{ student.contact_number|default:"—" }}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-body-secondary">Email Address</small>
+                    <div>{{ student.email|default:"—" }}</div>
+                </div>
+
+            </div>
+
+            <hr>
+
+            {% if selected_school_year %}
+                <span class="badge text-bg-info">
+                    Filtered School Year: {{ selected_school_year }}
+                </span>
+            {% else %}
+                <span class="badge text-bg-primary">
+                    All School Years Included
+                </span>
+            {% endif %}
+
+        </div>
+    </div>
+
+
+    <!-- FINANCIAL SUMMARY -->
+    <div class="row">
+
+        <div class="col-lg-4 col-md-6 col-12">
+            <div class="info-box shadow-sm">
+                <span class="info-box-icon text-bg-primary">
+                    <i class="bi bi-receipt"></i>
+                </span>
+
+                <div class="info-box-content">
+                    <span class="info-box-text">Total Obligations</span>
+                    <span class="info-box-number">
+                        ₱{{ total_obligations|floatformat:2 }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6 col-12">
+            <div class="info-box shadow-sm">
+                <span class="info-box-icon text-bg-success">
+                    <i class="bi bi-cash-stack"></i>
+                </span>
+
+                <div class="info-box-content">
+                    <span class="info-box-text">Total Payments</span>
+                    <span class="info-box-number">
+                        ₱{{ total_paid|floatformat:2 }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6 col-12">
+            <div class="info-box shadow-sm">
+                <span class="info-box-icon text-bg-danger">
+                    <i class="bi bi-wallet2"></i>
+                </span>
+
+                <div class="info-box-content">
+                    <span class="info-box-text">Overall Outstanding Balance</span>
+                    <span class="info-box-number">
+                        ₱{{ overall_balance|floatformat:2 }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- GROUP NAVIGATION -->
+    <div class="fr-groupnav no-print">
+        <a href="#group-obligations">
+            <span class="fr-num">1</span>
+            Fines, Contributions &amp; Membership Fee
+        </a>
+        <a href="#group-payments">
+            <span class="fr-num">2</span>
+            Payment Transactions
+        </a>
+    </div>
+
+    <style>
+        .fr-groupnav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 4px 0 22px;
+        }
+
+        .fr-groupnav a {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 16px 9px 10px;
+            border: 1.5px solid #dbe4ef;
+            border-radius: 999px;
+            background: #ffffff;
+            color: #142b49;
+            font-size: 13.5px;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 2px 8px rgba(20, 43, 73, 0.06);
+            transition: transform 0.18s ease, box-shadow 0.25s ease, border-color 0.2s ease;
+        }
+
+        .fr-groupnav a:hover {
+            transform: translateY(-2px);
+            border-color: #1765b5;
+            box-shadow: 0 8px 20px rgba(23, 101, 181, 0.18);
+        }
+
+        .fr-groupnav .fr-num {
+            width: 26px;
+            height: 26px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #142b49, #1765b5);
+            color: #ffffff;
+            font-size: 13px;
+        }
+
+        .fr-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin: 10px 0 18px;
+            padding: 16px 20px;
+            border-radius: 16px;
+            color: #ffffff;
+            background: linear-gradient(120deg, #071b3a, #142b49 45%, #1765b5);
+            box-shadow: 0 10px 26px rgba(20, 43, 73, 0.22);
+            scroll-margin-top: calc(var(--slc-banner-height, 150px) + 14px);
+        }
+
+        .fr-group.payments {
+            background: linear-gradient(120deg, #064e3b, #0b7a58 50%, #22c08a);
+            box-shadow: 0 10px 26px rgba(18, 146, 106, 0.28);
+        }
+
+        .fr-group-title {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .fr-group-badge {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.18);
+            font-size: 19px;
+            font-weight: 800;
+        }
+
+        .fr-group h2 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+        }
+
+        .fr-group p {
+            margin: 2px 0 0;
+            color: rgba(255, 255, 255, 0.82);
+            font-size: 12.5px;
+        }
+
+        .fr-group-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .fr-stat {
+            min-width: 116px;
+            padding: 8px 14px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.14);
+            text-align: right;
+        }
+
+        .fr-stat small {
+            display: block;
+            color: rgba(255, 255, 255, 0.78);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+
+        .fr-stat strong {
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        @media print {
+            .fr-groupnav,
+            .fr-group {
+                display: none !important;
+            }
+        }
+    </style>
+
+
+    <!-- ============================================================
+         GROUP 1 - OBLIGATIONS
+    ============================================================= -->
+    <div class="fr-group" id="group-obligations">
+        <div class="fr-group-title">
+            <span class="fr-group-badge">1</span>
+            <div>
+                <h2>Fines, Contributions &amp; Membership Fee</h2>
+                <p>What the student owes. Items dated on or after the Date Stopped are not payable; payments made for them are tagged FOR REFUND.</p>
+            </div>
+        </div>
+
+        <div class="fr-group-stats">
+            <div class="fr-stat">
+                <small>Total Obligations</small>
+                <strong>₱{{ total_obligations|floatformat:2 }}</strong>
+            </div>
+            <div class="fr-stat">
+                <small>Outstanding</small>
+                <strong>₱{{ overall_balance|floatformat:2 }}</strong>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ATTENDANCE FINE SUMMARY -->
+    <div class="card mb-4">
+
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="bi bi-exclamation-circle me-2"></i>
+                Attendance Fine Summary
+            </h3>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row text-center">
+
+                <div class="col-md-4 mb-3">
+                    <small class="text-body-secondary">Total Attendance Fines</small>
+                    <h5 class="text-primary mb-0">
+                        ₱{{ total_attendance_fines|floatformat:2 }}
+                    </h5>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <small class="text-body-secondary">Total Paid</small>
+                    <h5 class="text-success mb-0">
+                        ₱{{ total_fines_paid|floatformat:2 }}
+                    </h5>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <small class="text-body-secondary">Outstanding Balance</small>
+                    <h5 class="text-danger mb-0">
+                        ₱{{ total_fines_balance|floatformat:2 }}
+                    </h5>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>Attendance Date</th>
+                            <th>Activity / Meeting</th>
+                            <th>School Year</th>
+                            <th>Fine Type</th>
+                            <th class="text-end">Amount</th>
+                            <th class="text-end">Paid</th>
+                            <th class="text-end">Balance</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-center no-print">Action</th>
+                        </tr>
+
+                        {% if total_for_refund %}
+                            <tr>
+                                <th>Payments For Refund (not part of the balance)</th>
+                                <td class="text-end text-danger fw-semibold">
+                                    ₱{{ total_for_refund|floatformat:2 }}
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </thead>
+
+                    <tbody>
+
+                        {% for fine in fine_charges %}
+                            <tr>
+
+                                <td>
+                                    {{ fine.attendance_record.session.date|date:"M d, Y" }}
+                                </td>
+
+                                <td>
+                                    {{ fine.attendance_record.session.title }}
+                                </td>
+
+                                <td>{{ fine.school_year }}</td>
+
+                                <td>{{ fine.get_fine_type_display }}</td>
+
+                                <td class="text-end">
+                                    ₱{{ fine.amount|floatformat:2 }}
+                                </td>
+
+                                <td class="text-end">
+                                    ₱{{ fine.total_paid|floatformat:2 }}
+                                </td>
+
+                                <td class="text-end">
+                                    ₱{{ fine.balance|floatformat:2 }}
+                                </td>
+
+                                <td class="text-center">
+                                    {% if fine.payment_status == "FOR_REFUND" %}
+                                        <span class="badge text-bg-danger">FOR REFUND</span>
+                                        <div class="small text-body-secondary">₱{{ fine.refund_amount|floatformat:2 }} paid</div>
+                                    {% elif fine.payment_status == "NOT_PAYABLE" %}
+                                        <span class="badge text-bg-secondary">NOT PAYABLE</span>
+                                    {% else %}
+                                        {{ fine.payment_status }}
+                                    {% endif %}
+                                </td>
+
+                                <td class="text-center no-print">
+                                    {% if is_treasurer %}
+                                        {% if fine.balance > 0 %}
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-success payment-action open-fine-payment"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#finePaymentModal"
+                                                data-payment-url="{% url 'record_attendance_fine_payment' fine.id %}"
+                                                data-school-year="{{ fine.school_year }}"
+                                                data-balance="{{ fine.balance|floatformat:2 }}"
+                                                data-fine-description="{{ fine.attendance_record.session.title }} - {{ fine.get_fine_type_display }}"
+                                            >
+                                                <i class="bi bi-cash-coin me-1"></i>
+                                                Record Payment
+                                            </button>
+                                        {% else %}
+                                            <span class="text-body-secondary small">—</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="text-body-secondary small">Treasurer only</span>
+                                    {% endif %}
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+                            <tr>
+                                <td colspan="9" class="text-center text-body-secondary py-4">
+                                    No attendance fine charges found.
+                                </td>
+                            </tr>
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- EVENT CONTRIBUTION SUMMARY -->
+    <div class="card mb-4">
+
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="bi bi-gift me-2"></i>
+                Event Contribution Summary
+            </h3>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row text-center">
+
+                <div class="col-md-4 mb-3">
+                    <small class="text-body-secondary">Total Contributions</small>
+                    <h5 class="text-primary mb-0">
+                        ₱{{ total_event_contributions|floatformat:2 }}
+                    </h5>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <small class="text-body-secondary">Total Paid</small>
+                    <h5 class="text-success mb-0">
+                        ₱{{ total_event_contributions_paid|floatformat:2 }}
+                    </h5>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <small class="text-body-secondary">Outstanding Balance</small>
+                    <h5 class="text-danger mb-0">
+                        ₱{{ total_event_contributions_balance|floatformat:2 }}
+                    </h5>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>Activity / Contribution</th>
+                            <th>School Year</th>
+                            <th class="text-end">Amount</th>
+                            <th class="text-end">Paid</th>
+                            <th class="text-end">Balance</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-center no-print">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for contribution in student_contributions %}
+                            <tr>
+
+                                <td>{{ contribution.title }}</td>
+
+                                <td>{{ contribution.school_year }}</td>
+
+                                <td class="text-end">
+                                    ₱{{ contribution.amount|floatformat:2 }}
+                                </td>
+
+                                <td class="text-end">
+                                    ₱{{ contribution.total_paid|floatformat:2 }}
+                                </td>
+
+                                <td class="text-end">
+                                    ₱{{ contribution.balance|floatformat:2 }}
+                                </td>
+
+                                <td class="text-center">
+                                    {% if contribution.payment_status == "FOR_REFUND" %}
+                                        <span class="badge text-bg-danger">FOR REFUND</span>
+                                        <div class="small text-body-secondary">₱{{ contribution.refund_amount|floatformat:2 }} paid</div>
+                                    {% elif contribution.payment_status == "NOT_PAYABLE" %}
+                                        <span class="badge text-bg-secondary">NOT PAYABLE</span>
+                                    {% else %}
+                                        {{ contribution.payment_status }}
+                                    {% endif %}
+                                </td>
+
+                                <td class="text-center no-print">
+                                    {% if is_treasurer %}
+                                        {% if contribution.balance > 0 %}
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-success payment-action open-contribution-payment"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#contributionPaymentModal"
+                                                data-payment-url="{% url 'record_event_contribution_payment' contribution.id %}"
+                                                data-school-year="{{ contribution.school_year }}"
+                                                data-balance="{{ contribution.balance|floatformat:2 }}"
+                                                data-contribution-description="{{ contribution.title }}"
+                                            >
+                                                <i class="bi bi-cash-coin me-1"></i>
+                                                Record Payment
+                                            </button>
+                                        {% else %}
+                                            <span class="text-body-secondary small">—</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="text-body-secondary small">Treasurer only</span>
+                                    {% endif %}
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center text-body-secondary py-4">
+                                    No event contributions found.
+                                </td>
+                            </tr>
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ANNUAL MEMBERSHIP FEE SUMMARY -->
+    <div class="card mb-4">
+
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="bi bi-card-checklist me-2"></i>
+                Annual Membership Fee Summary
+            </h3>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row text-center">
+
+                <div class="col-md-4 mb-3">
+                    <small class="text-body-secondary">Total Membership Fees</small>
+                    <h5 class="text-primary mb-0">
+                        ₱{{ total_membership_fees|floatformat:2 }}
+                    </h5>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <small class="text-body-secondary">Total Paid</small>
+                    <h5 class="text-success mb-0">
+                        ₱{{ total_membership_paid|floatformat:2 }}
+                    </h5>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <small class="text-body-secondary">Outstanding Balance</small>
+                    <h5 class="text-danger mb-0">
+                        ₱{{ total_membership_balance|floatformat:2 }}
+                    </h5>
+                </div>
+
+            </div>
+
+            {% if review_required_count > 0 %}
+                <div class="alert alert-warning mb-0">
+                    <i class="bi bi-exclamation-triangle me-1"></i>
+                    {{ review_required_count }} enrolled membership record(s)
+                    require fee review because no membership fee snapshot is available.
+                </div>
+            {% endif %}
+
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>School Year</th>
+                            <th>Program</th>
+                            <th>Year Level</th>
+                            <th>Enrollment Status</th>
+                            <th class="text-end">Fee</th>
+                            <th class="text-end">Paid</th>
+                            <th class="text-end">Balance</th>
+                            <th class="text-center">Payment Status</th>
+                            <th class="text-center no-print">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for membership in memberships %}
+                            <tr>
+
+                                <td>{{ membership.school_year }}</td>
+                                <td>{{ membership.program }}</td>
+                                <td>{{ membership.year_level }}</td>
+                                <td>
+                                    {{ membership.get_enrollment_status_display }}
+                                    {% if membership.enrollment_status == "STOPPED" and membership.date_stopped %}
+                                        <div class="small text-body-secondary">
+                                            since {{ membership.date_stopped|date:"M d, Y" }}
+                                        </div>
+                                    {% endif %}
+                                </td>
+
+                                <td class="text-end">
+                                    {% if membership.membership_fee_required and membership.membership_fee_amount != None %}
+                                        ₱{{ membership.membership_fee_amount|floatformat:2 }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td class="text-end">
+                                    {% if membership.membership_fee_required %}
+                                        ₱{{ membership.total_membership_fee_paid|floatformat:2 }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td class="text-end">
+                                    {% if membership.membership_fee_balance != None %}
+                                        {% if membership.membership_fee_required %}
+                                            ₱{{ membership.membership_fee_balance|floatformat:2 }}
+                                        {% else %}
+                                            —
+                                        {% endif %}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td class="text-center">
+                                    {{ membership.get_membership_fee_payment_status_display|default:membership.membership_fee_payment_status }}
+                                </td>
+
+                                <td class="text-center no-print">
+                                    {% if is_treasurer %}
+                                        {% if membership.membership_fee_required and membership.membership_fee_balance > 0 %}
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-success payment-action open-membership-payment"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#membershipPaymentModal"
+                                                data-payment-url="{% url 'record_membership_payment' membership.id %}"
+                                                data-school-year="{{ membership.school_year }}"
+                                                data-balance="{{ membership.membership_fee_balance|floatformat:2 }}"
+                                            >
+                                                <i class="bi bi-cash-coin me-1"></i>
+                                                Record Payment
+                                            </button>
+                                        {% else %}
+                                            <span class="text-body-secondary small">—</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="text-body-secondary small">Treasurer only</span>
+                                    {% endif %}
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+                            <tr>
+                                <td colspan="9" class="text-center text-body-secondary py-4">
+                                    No annual membership records found.
+                                </td>
+                            </tr>
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ============================================================
+         GROUP 2 - PAYMENT TRANSACTIONS
+    ============================================================= -->
+    <div class="fr-group payments" id="group-payments">
+        <div class="fr-group-title">
+            <span class="fr-group-badge">2</span>
+            <div>
+                <h2>Payment Transactions</h2>
+                <p>Every payment received: fines, contributions and membership fee.</p>
+            </div>
+        </div>
+
+        <div class="fr-group-stats">
+            <div class="fr-stat">
+                <small>Total Received</small>
+                <strong>₱{{ total_paid|add:total_for_refund|floatformat:2 }}</strong>
+            </div>
+            <div class="fr-stat">
+                <small>Transactions</small>
+                <strong>{{ payment_transactions|length }}</strong>
+            </div>
+            {% if total_for_refund %}
+                <div class="fr-stat" style="background: rgba(255, 255, 255, 0.28);">
+                    <small>For Refund</small>
+                    <strong>₱{{ total_for_refund|floatformat:2 }}</strong>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+
+    <!-- ATTENDANCE FINE PAYMENT HISTORY -->
+    <div class="card mb-4">
+
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="bi bi-wallet me-2"></i>
+                Attendance Fine Payment History
+            </h3>
+
+            <div class="card-tools">
+                <span class="badge text-bg-success">
+                    {{ fine_payments|length }} Payments
+                </span>
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>Receipt Number</th>
+                            <th>Payment Date</th>
+                            <th>School Year</th>
+                            <th>Payment Method</th>
+                            <th>Reference Number</th>
+                            <th class="text-end">Payment Amount</th>
+                            <th class="text-end">Allocated</th>
+                            <th class="text-end">Unallocated</th>
+                            <th>Recorded By</th>
+                            <th class="text-center no-print">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for payment in fine_payments %}
+                            <tr>
+
+                                <td>
+                                    <span class="fw-semibold">
+                                        {{ payment.receipt_number|default:"Pending" }}
+                                    </span>
+
+                                    {% if payment.status == "VOIDED" %}
+                                        <div>
+                                            <span class="badge text-bg-danger">VOIDED</span>
+                                        </div>
+                                    {% endif %}
+
+                                    {% if payment.is_for_refund %}
+                                        <div>
+                                            <span class="badge text-bg-danger">
+                                                FOR REFUND ₱{{ payment.refund_amount|floatformat:2 }}
+                                            </span>
+                                        </div>
+                                    {% endif %}
+                                </td>
+
+                                <td>{{ payment.payment_date|date:"M d, Y" }}</td>
+                                <td>{{ payment.school_year }}</td>
+                                <td>{{ payment.get_payment_method_display }}</td>
+                                <td>{{ payment.reference_number|default:"—" }}</td>
+
+                                <td class="text-end">
+                                    ₱{{ payment.amount|floatformat:2 }}
+                                </td>
+
+                                <td class="text-end">
+                                    ₱{{ payment.total_allocated|floatformat:2 }}
+                                </td>
+
+                                <td class="text-end">
+                                    ₱{{ payment.unallocated_amount|floatformat:2 }}
+                                </td>
+
+                                <td>{{ payment.recorded_by|default:"—" }}</td>
+
+                                <td class="text-center no-print payment-audit-actions">
+                                    {% include "includes/payment_audit_actions.html" with edit_url="edit_attendance_fine_payment" void_url="void_attendance_fine_payment" reprint_url="reprint_attendance_fine_payment_receipt" %}
+                                </td>
+
+                            </tr>
+
+                            <tr class="table-light">
+                                <td colspan="10">
+
+                                    <small class="fw-semibold">
+                                        Payment Allocations:
+                                    </small>
+
+                                    {% for allocation in payment.allocations.all %}
+                                        <div class="ms-3 small">
+                                            {{ allocation.fine_charge.attendance_record.session.date|date:"M d, Y" }}
+                                            — {{ allocation.fine_charge.attendance_record.session.title }}
+                                            — {{ allocation.fine_charge.get_fine_type_display }}
+                                            — ₱{{ allocation.amount|floatformat:2 }}
+                                        </div>
+                                    {% empty %}
+                                        <div class="ms-3 small text-body-secondary">
+                                            No fine charges allocated to this payment.
+                                        </div>
+                                    {% endfor %}
+
+                                </td>
+                            </tr>
+
+                        {% empty %}
+                            <tr>
+                                <td colspan="10" class="text-center text-body-secondary py-4">
+                                    No attendance fine payments recorded.
+                                </td>
+                            </tr>
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- EVENT CONTRIBUTION PAYMENT HISTORY -->
+    <div class="card mb-4">
+
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="bi bi-cash-coin me-2"></i>
+                Event Contribution Payment History
+            </h3>
+
+            <div class="card-tools">
+                <span class="badge text-bg-success">
+                    {{ event_contribution_payments|length }} Payments
+                </span>
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>Receipt Number</th>
+                            <th>Payment Date</th>
+                            <th>Activity / Contribution</th>
+                            <th>School Year</th>
+                            <th>Payment Method</th>
+                            <th>Reference Number</th>
+                            <th class="text-end">Amount</th>
+                            <th>Recorded By</th>
+                            <th>Remarks</th>
+                            <th class="text-center no-print">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for payment in event_contribution_payments %}
+                            <tr>
+                                <td>
+                                    <span class="fw-semibold">
+                                        {{ payment.receipt_number|default:"Pending" }}
+                                    </span>
+
+                                    {% if payment.status == "VOIDED" %}
+                                        <div>
+                                            <span class="badge text-bg-danger">VOIDED</span>
+                                        </div>
+                                    {% endif %}
+
+                                    {% if payment.is_for_refund %}
+                                        <div>
+                                            <span class="badge text-bg-danger">
+                                                FOR REFUND ₱{{ payment.refund_amount|floatformat:2 }}
+                                            </span>
+                                        </div>
+                                    {% endif %}
+                                </td>
+
+                                <td>{{ payment.payment_date|date:"M d, Y" }}</td>
+                                <td>{{ payment.contribution_title }}</td>
+                                <td>{{ payment.school_year }}</td>
+                                <td>{{ payment.get_payment_method_display }}</td>
+                                <td>{{ payment.reference_number|default:"—" }}</td>
+
+                                <td class="text-end">
+                                    ₱{{ payment.amount|floatformat:2 }}
+                                </td>
+
+                                <td>{{ payment.recorded_by|default:"—" }}</td>
+                                <td>{{ payment.remarks|default:"—" }}</td>
+
+                                <td class="text-center no-print payment-audit-actions">
+                                    {% include "includes/payment_audit_actions.html" with edit_url="edit_event_contribution_payment" void_url="void_event_contribution_payment" reprint_url="reprint_event_contribution_payment_receipt" %}
+                                </td>
+                            </tr>
+
+                        {% empty %}
+                            <tr>
+                                <td colspan="10" class="text-center text-body-secondary py-4">
+                                    No event contribution payments recorded.
+                                </td>
+                            </tr>
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ANNUAL MEMBERSHIP PAYMENT HISTORY -->
+    <div class="card mb-4">
+
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="bi bi-cash-coin me-2"></i>
+                Annual Membership Payment History
+            </h3>
+
+            <div class="card-tools">
+                <span class="badge text-bg-success">
+                    {{ membership_payments|length }} Payments
+                </span>
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>Receipt Number</th>
+                            <th>Payment Date</th>
+                            <th>School Year</th>
+                            <th>Payment Method</th>
+                            <th>Reference Number</th>
+                            <th class="text-end">Amount</th>
+                            <th>Recorded By</th>
+                            <th>Remarks</th>
+                            <th class="text-center no-print">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for payment in membership_payments %}
+                            <tr>
+                                <td>
+                                    <span class="fw-semibold">
+                                        {{ payment.receipt_number|default:"Pending" }}
+                                    </span>
+
+                                    {% if payment.status == "VOIDED" %}
+                                        <div>
+                                            <span class="badge text-bg-danger">VOIDED</span>
+                                        </div>
+                                    {% endif %}
+                                </td>
+
+                                <td>{{ payment.payment_date|date:"M d, Y" }}</td>
+                                <td>{{ payment.school_year }}</td>
+                                <td>{{ payment.get_payment_method_display }}</td>
+                                <td>{{ payment.reference_number|default:"—" }}</td>
+
+                                <td class="text-end">
+                                    ₱{{ payment.amount|floatformat:2 }}
+                                </td>
+
+                                <td>{{ payment.recorded_by|default:"—" }}</td>
+                                <td>{{ payment.remarks|default:"—" }}</td>
+
+                                <td class="text-center no-print payment-audit-actions">
+                                    {% include "includes/payment_audit_actions.html" with edit_url="edit_membership_payment" void_url="void_membership_payment" reprint_url="reprint_membership_payment_receipt" %}
+                                </td>
+                            </tr>
+
+                        {% empty %}
+                            <tr>
+                                <td colspan="9" class="text-center text-body-secondary py-4">
+                                    No annual membership payments recorded.
+                                </td>
+                            </tr>
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- OVERALL FINANCIAL STATEMENT -->
+    <div class="card mb-4">
+
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="bi bi-calculator me-2"></i>
+                Overall Financial Statement
+            </h3>
+        </div>
+
+        <div class="card-body">
+
+            <table class="table table-bordered align-middle mb-0">
+                <tbody>
+
+                    <tr>
+                        <th>Total Attendance Fines</th>
+                        <td class="text-end">
+                            ₱{{ total_attendance_fines|floatformat:2 }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Total Event Contributions</th>
+                        <td class="text-end">
+                            ₱{{ total_event_contributions|floatformat:2 }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Total Annual Membership Fees</th>
+                        <td class="text-end">
+                            ₱{{ total_membership_fees|floatformat:2 }}
+                        </td>
+                    </tr>
+
+                    <tr class="table-primary">
+                        <th>Total Financial Obligations</th>
+                        <th class="text-end">
+                            ₱{{ total_obligations|floatformat:2 }}
+                        </th>
+                    </tr>
+
+                    <tr>
+                        <th>Total Payments Received</th>
+                        <td class="text-end">
+                            ₱{{ total_paid|floatformat:2 }}
+                        </td>
+                    </tr>
+
+                    <tr class="table-danger">
+                        <th>Overall Outstanding Balance</th>
+                        <th class="text-end">
+                            ₱{{ overall_balance|floatformat:2 }}
+                        </th>
+                    </tr>
+
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+    <div class="text-end text-body-secondary small mb-3">
+        This financial statement reflects the records available in the
+        SLC Management System at the time of viewing.
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     MEMBERSHIP PAYMENT MODAL
+===================================================== -->
+{% if is_treasurer %}
+<div
+    class="modal fade no-print"
+    id="membershipPaymentModal"
+    tabindex="-1"
+    aria-labelledby="membershipPaymentModalLabel"
+    aria-hidden="true"
+>
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <form method="POST" id="membershipPaymentForm">
+
+                {% csrf_token %}
+
+                <input
+                    type="hidden"
+                    name="school_year"
+                    value="{{ selected_school_year }}"
+                >
+
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="membershipPaymentModalLabel">
+                        <i class="bi bi-cash-coin me-2"></i>
+                        Record Membership Payment
+                    </h5>
+
+                    <button
+                        type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"
+                        aria-label="Close"
+                    ></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="alert alert-light border">
+                        <div class="small text-body-secondary">
+                            Student
+                        </div>
+
+                        <strong>
+                            {{ student.last_name }}, {{ student.first_name }}
+                            {% if student.middle_name %}{{ student.middle_name }}{% endif %}
+                            {% if student.suffix %} {{ student.suffix }}{% endif %}
+                        </strong>
+
+                        <div class="small text-body-secondary">
+                            Student ID: {{ student.student_id_number }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="payment-form-label">
+                            Membership School Year
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="membershipPaymentSchoolYear"
+                            readonly
+                        >
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="payment-form-label">
+                            Outstanding Balance
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control fw-bold text-danger"
+                            id="membershipPaymentBalance"
+                            readonly
+                        >
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="payment-form-label">
+                            Amount Received
+                        </label>
+
+                        {{ membership_payment_form.amount }}
+
+                        {% for error in membership_payment_form.amount.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+
+                        <small class="text-muted">
+                            The amount is initially set to the outstanding balance.
+                            You may reduce it to record a partial payment.
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="payment-form-label">
+                            Payment Method
+                        </label>
+
+                        {{ membership_payment_form.payment_method }}
+
+                        {% for error in membership_payment_form.payment_method.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="payment-form-label">
+                            Remarks
+                        </label>
+
+                        {{ membership_payment_form.remarks }}
+
+                        {% for error in membership_payment_form.remarks.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="alert alert-info small mb-0">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Payment date and receipt control number will be
+                        generated automatically when the payment is saved.
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal"
+                    >
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Save Payment
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- =====================================================
+     ATTENDANCE FINE PAYMENT MODAL
+===================================================== -->
+<div
+    class="modal fade no-print"
+    id="finePaymentModal"
+    tabindex="-1"
+    aria-labelledby="finePaymentModalLabel"
+    aria-hidden="true"
+>
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <form method="POST" id="finePaymentForm">
+
+                {% csrf_token %}
+
+                <input
+                    type="hidden"
+                    name="school_year"
+                    value="{{ selected_school_year }}"
+                >
+
+                <div class="modal-header bg-success text-white">
+
+                    <h5 class="modal-title" id="finePaymentModalLabel">
+                        <i class="bi bi-cash-coin me-2"></i>
+                        Record Attendance Fine Payment
+                    </h5>
+
+                    <button
+                        type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"
+                        aria-label="Close"
+                    ></button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="alert alert-light border">
+
+                        <div class="small text-body-secondary">
+                            Student
+                        </div>
+
+                        <strong>
+                            {{ student.last_name }}, {{ student.first_name }}
+                            {% if student.middle_name %}{{ student.middle_name }}{% endif %}
+                            {% if student.suffix %} {{ student.suffix }}{% endif %}
+                        </strong>
+
+                        <div class="small text-body-secondary">
+                            Student ID: {{ student.student_id_number }}
+                        </div>
+
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="payment-form-label">
+                            Fine Description
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="finePaymentDescription"
+                            readonly
+                        >
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="payment-form-label">
+                            School Year
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="finePaymentSchoolYear"
+                            readonly
+                        >
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="payment-form-label">
+                            Outstanding Balance
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control fw-bold text-danger"
+                            id="finePaymentBalance"
+                            readonly
+                        >
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="payment-form-label">
+                            Amount Received
+                        </label>
+
+                        {{ fine_payment_form.amount }}
+
+                        {% for error in fine_payment_form.amount.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+
+                        <small class="text-muted">
+                            The amount is initially set to the balance of this
+                            specific fine. You may reduce it for a partial payment.
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="payment-form-label">
+                            Payment Method
+                        </label>
+
+                        {{ fine_payment_form.payment_method }}
+
+                        {% for error in fine_payment_form.payment_method.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="payment-form-label">
+                            Remarks
+                        </label>
+
+                        {{ fine_payment_form.remarks }}
+
+                        {% for error in fine_payment_form.remarks.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="alert alert-info small mb-0">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Payment date and receipt control number will be
+                        generated automatically. This payment will be
+                        allocated to the selected attendance fine only.
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal"
+                    >
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Save Payment
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- =====================================================
+     EVENT CONTRIBUTION PAYMENT MODAL
+===================================================== -->
+<div
+    class="modal fade no-print"
+    id="contributionPaymentModal"
+    tabindex="-1"
+    aria-labelledby="contributionPaymentModalLabel"
+    aria-hidden="true"
+>
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <form method="POST" id="contributionPaymentForm">
+
+                {% csrf_token %}
+
+                <input
+                    type="hidden"
+                    name="school_year"
+                    value="{{ selected_school_year }}"
+                >
+
+                <div class="modal-header bg-success text-white">
+
+                    <h5 class="modal-title" id="contributionPaymentModalLabel">
+                        <i class="bi bi-cash-coin me-2"></i>
+                        Record Contribution Payment
+                    </h5>
+
+                    <button
+                        type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"
+                        aria-label="Close"
+                    ></button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="alert alert-light border">
+
+                        <div class="small text-body-secondary">
+                            Student
+                        </div>
+
+                        <strong>
+                            {{ student.last_name }}, {{ student.first_name }}
+                            {% if student.middle_name %}{{ student.middle_name }}{% endif %}
+                            {% if student.suffix %} {{ student.suffix }}{% endif %}
+                        </strong>
+
+                        <div class="small text-body-secondary">
+                            Student ID: {{ student.student_id_number }}
+                        </div>
+
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="payment-form-label">
+                            Activity / Contribution
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="contributionPaymentDescription"
+                            readonly
+                        >
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="payment-form-label">
+                            School Year
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="contributionPaymentSchoolYear"
+                            readonly
+                        >
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="payment-form-label">
+                            Outstanding Balance
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control fw-bold text-danger"
+                            id="contributionPaymentBalance"
+                            readonly
+                        >
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="payment-form-label">
+                            Amount Received
+                        </label>
+
+                        {{ event_contribution_payment_form.amount }}
+
+                        {% for error in event_contribution_payment_form.amount.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+
+                        <small class="text-muted">
+                            The amount is initially set to the balance of this
+                            specific contribution. You may reduce it for a partial payment.
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="payment-form-label">
+                            Payment Method
+                        </label>
+
+                        {{ event_contribution_payment_form.payment_method }}
+
+                        {% for error in event_contribution_payment_form.payment_method.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="payment-form-label">
+                            Remarks
+                        </label>
+
+                        {{ event_contribution_payment_form.remarks }}
+
+                        {% for error in event_contribution_payment_form.remarks.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="alert alert-info small mb-0">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Payment date and receipt control number will be
+                        generated automatically. This payment will be
+                        allocated to the selected contribution only.
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal"
+                    >
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Save Payment
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+{% endif %}
+
+
+{% else %}
+
+<div class="card no-print">
+
+    <div class="card-body text-center py-5">
+
+        <i class="bi bi-person-search display-3 text-body-secondary"></i>
+
+        <h4 class="mt-3">Student Financial Report</h4>
+
+        <p class="text-body-secondary mb-0">
+            Search for a student above and select their name to view
+            their complete financial records.
+        </p>
+
+    </div>
+</div>
+
+{% endif %}
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // =================================================
+    // STUDENT SEARCH AND AUTOMATIC FILTERING
+    // =================================================
+
+    const searchInput = document.getElementById("studentSearch");
+    const hiddenStudentID = document.getElementById("student_id");
+    const resultsContainer = document.getElementById("studentSearchResults");
+    const countLabel = document.getElementById("studentSearchCount");
+    const noResults = document.getElementById("noStudentResults");
+    const selectedDisplay = document.getElementById("selectedStudentDisplay");
+    const selectedName = document.getElementById("selectedStudentName");
+    const selectedID = document.getElementById("selectedStudentID");
+    const changeButton = document.getElementById("changeStudentButton");
+    const searchForm = document.getElementById("studentFinancialSearchForm");
+    const schoolYearSelect = document.getElementById("school_year");
+
+    if (searchInput && hiddenStudentID && resultsContainer && searchForm) {
+
+        const studentResults = Array.from(
+            resultsContainer.querySelectorAll(".student-result")
+        );
+
+        let submitting = false;
+
+        function submitReport() {
+            if (!hiddenStudentID.value || submitting) {
+                return;
+            }
+
+            submitting = true;
+            searchForm.submit();
+        }
+
+        function showSelectedStudent(button) {
+
+            hiddenStudentID.value = button.dataset.studentId;
+
+            selectedName.textContent = button.dataset.name;
+
+            selectedID.textContent =
+                "Student ID: " + button.dataset.idNumber;
+
+            selectedDisplay.style.display = "block";
+            resultsContainer.style.display = "none";
+
+            searchInput.value = "";
+
+            countLabel.textContent = "Student selected.";
+
+            noResults.classList.add("d-none");
+
+            submitReport();
+        }
+
+        function filterStudents() {
+
+            const query = searchInput.value.toLowerCase().trim();
+
+            let visibleCount = 0;
+
+            if (query === "") {
+
+                resultsContainer.style.display = "none";
+
+                noResults.classList.add("d-none");
+
+                countLabel.textContent =
+                    "Type a student ID or name to search.";
+
+                return;
+            }
+
+            studentResults.forEach(function (button) {
+
+                const searchText = (
+                    button.dataset.search || button.textContent
+                ).toLowerCase();
+
+                const matches = searchText.includes(query);
+
+                button.style.display = matches ? "block" : "none";
+
+                if (matches) {
+                    visibleCount++;
+                }
+
+            });
+
+            resultsContainer.style.display =
+                visibleCount > 0 ? "block" : "none";
+
+            countLabel.textContent =
+                "Showing " + visibleCount + " matching student(s).";
+
+            noResults.classList.toggle(
+                "d-none",
+                visibleCount !== 0
+            );
+        }
+
+        searchInput.addEventListener("input", function () {
+
+            hiddenStudentID.value = "";
+
+            selectedDisplay.style.display = "none";
+
+            filterStudents();
+
+        });
+
+        studentResults.forEach(function (button) {
+
+            button.addEventListener("click", function () {
+
+                showSelectedStudent(button);
+
+            });
+
+        });
+
+        if (changeButton) {
+            changeButton.addEventListener("click", function () {
+
+                hiddenStudentID.value = "";
+
+                selectedDisplay.style.display = "none";
+
+                searchInput.value = "";
+
+                searchInput.focus();
+
+                resultsContainer.style.display = "none";
+
+                countLabel.textContent =
+                    "Type a student ID or name to search.";
+
+            });
+        }
+
+        if (schoolYearSelect) {
+            schoolYearSelect.addEventListener("change", function () {
+
+                if (hiddenStudentID.value) {
+                    submitReport();
+                }
+
+            });
+        }
+
+        const currentStudentID = hiddenStudentID.value;
+
+        if (currentStudentID) {
+
+            const currentStudent = studentResults.find(function (button) {
+
+                return button.dataset.studentId === currentStudentID;
+
+            });
+
+            if (currentStudent) {
+
+                selectedName.textContent = currentStudent.dataset.name;
+
+                selectedID.textContent =
+                    "Student ID: " + currentStudent.dataset.idNumber;
+
+                selectedDisplay.style.display = "block";
+
+                resultsContainer.style.display = "none";
+
+                countLabel.textContent = "Student selected.";
+
+            }
+
+        } else {
+
+            countLabel.textContent =
+                "Type a student ID or name to search.";
+
+        }
+
+    }
+
+
+    // =================================================
+    // MEMBERSHIP PAYMENT MODAL
+    // =================================================
+
+    const membershipPaymentForm =
+        document.getElementById("membershipPaymentForm");
+
+    const membershipPaymentButtons =
+        document.querySelectorAll(".open-membership-payment");
+
+    membershipPaymentButtons.forEach(function (button) {
+
+        button.addEventListener("click", function () {
+
+            if (!membershipPaymentForm) {
+                return;
+            }
+
+            membershipPaymentForm.action =
+                button.dataset.paymentUrl;
+
+            document.getElementById(
+                "membershipPaymentSchoolYear"
+            ).value = button.dataset.schoolYear;
+
+            document.getElementById(
+                "membershipPaymentBalance"
+            ).value = "₱" + button.dataset.balance;
+
+            membershipPaymentForm.querySelector(
+                '[name="school_year"]'
+            ).value = button.dataset.schoolYear;
+
+            const amountField = membershipPaymentForm.querySelector(
+                '[name="amount"]'
+            );
+
+            amountField.max = button.dataset.balance;
+            amountField.value = button.dataset.balance;
+
+        });
+
+    });
+
+
+    // =================================================
+    // ATTENDANCE FINE PAYMENT MODAL
+    // =================================================
+
+    const finePaymentForm =
+        document.getElementById("finePaymentForm");
+
+    const finePaymentButtons =
+        document.querySelectorAll(".open-fine-payment");
+
+    finePaymentButtons.forEach(function (button) {
+
+        button.addEventListener("click", function () {
+
+            if (!finePaymentForm) {
+                return;
+            }
+
+            finePaymentForm.action =
+                button.dataset.paymentUrl;
+
+            document.getElementById(
+                "finePaymentDescription"
+            ).value = button.dataset.fineDescription;
+
+            document.getElementById(
+                "finePaymentSchoolYear"
+            ).value = button.dataset.schoolYear;
+
+            document.getElementById(
+                "finePaymentBalance"
+            ).value = "₱" + button.dataset.balance;
+
+            finePaymentForm.querySelector(
+                '[name="school_year"]'
+            ).value = button.dataset.schoolYear;
+
+            const amountField = finePaymentForm.querySelector(
+                '[name="amount"]'
+            );
+
+            amountField.max = button.dataset.balance;
+            amountField.value = button.dataset.balance;
+
+        });
+
+    });
+
+
+    // =================================================
+    // EVENT CONTRIBUTION PAYMENT MODAL
+    // =================================================
+
+    const contributionPaymentForm =
+        document.getElementById("contributionPaymentForm");
+
+    document.querySelectorAll(".open-contribution-payment").forEach(function (button) {
+
+        button.addEventListener("click", function () {
+
+            if (!contributionPaymentForm) {
+                return;
+            }
+
+            contributionPaymentForm.action =
+                button.dataset.paymentUrl;
+
+            document.getElementById(
+                "contributionPaymentDescription"
+            ).value = button.dataset.contributionDescription;
+
+            document.getElementById(
+                "contributionPaymentSchoolYear"
+            ).value = button.dataset.schoolYear;
+
+            document.getElementById(
+                "contributionPaymentBalance"
+            ).value = "₱" + button.dataset.balance;
+
+            contributionPaymentForm.querySelector(
+                '[name="school_year"]'
+            ).value = button.dataset.schoolYear;
+
+            const amountField = contributionPaymentForm.querySelector(
+                '[name="amount"]'
+            );
+
+            amountField.max = button.dataset.balance;
+            amountField.value = button.dataset.balance;
+
+        });
+
+    });
+
+
+    // =================================================
+    // CLIENT-SIDE PAYMENT AMOUNT VALIDATION
+    // SERVER-SIDE VALIDATION REMAINS AUTHORITATIVE.
+    // =================================================
+
+    function validatePaymentAmount(form) {
+
+        form.addEventListener("submit", function (event) {
+
+            const amountField = form.querySelector('[name="amount"]');
+
+            if (!amountField) {
+                return;
+            }
+
+            const amount = parseFloat(amountField.value);
+            const maximum = parseFloat(amountField.max);
+
+            if (
+                Number.isNaN(amount) ||
+                amount <= 0 ||
+                (!Number.isNaN(maximum) && amount > maximum)
+            ) {
+
+                event.preventDefault();
+
+                alert(
+                    "Please enter a valid payment amount that does not exceed the outstanding balance."
+                );
+
+                amountField.focus();
+
+            }
+
+        });
+
+    }
+
+    if (membershipPaymentForm) {
+        validatePaymentAmount(membershipPaymentForm);
+    }
+
+    if (finePaymentForm) {
+        validatePaymentAmount(finePaymentForm);
+    }
+
+    if (contributionPaymentForm) {
+        validatePaymentAmount(contributionPaymentForm);
+    }
+
+});
+</script>
+
+{% endblock %}

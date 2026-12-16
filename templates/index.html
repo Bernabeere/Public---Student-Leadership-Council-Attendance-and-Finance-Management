@@ -1,0 +1,852 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#071b3a">
+    <title>SLC Management System | Sign In</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --ink: #071b3a;
+            --navy: #142b49;
+            --blue: #1765b5;
+            --sky: #2f8be0;
+            --orange: #f4ad70;
+            --orange-deep: #f08a3c;
+            --text: #22324a;
+            --muted: #7a889c;
+            --line: #dbe4ef;
+            --danger: #d9364a;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        html, body { height: 100%; }
+
+        body {
+            margin: 0;
+            color: var(--text);
+            font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+            background: #eef3f9;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* =====================================================
+           FULL-PAGE ANIMATED BACKDROP
+        ===================================================== */
+
+        body {
+            background: #04122b;
+        }
+
+        .backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+            background:
+                radial-gradient(1100px 700px at 12% 8%, rgba(47, 139, 224, 0.42), transparent 60%),
+                radial-gradient(900px 600px at 92% 92%, rgba(244, 173, 112, 0.26), transparent 62%),
+                linear-gradient(135deg, #04122b 0%, #0b2a57 48%, #123f78 100%);
+        }
+
+        .stage {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+        }
+
+        /* =====================================================
+           HERO TEXT (sits directly on the backdrop)
+        ===================================================== */
+
+        .hero {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 64px clamp(32px, 6vw, 96px);
+            color: #ffffff;
+        }
+
+        /* soft drifting colour orbs */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(2px);
+            opacity: 0.55;
+            animation: drift 16s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .orb.one {
+            width: 320px; height: 320px;
+            top: -90px; right: -80px;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.28), rgba(47, 139, 224, 0.05) 70%);
+        }
+
+        .orb.two {
+            width: 190px; height: 190px;
+            bottom: 18%; left: -60px;
+            background: radial-gradient(circle at 30% 30%, rgba(244, 173, 112, 0.5), rgba(244, 173, 112, 0.02) 70%);
+            animation-delay: -5s;
+        }
+
+        .orb.three {
+            width: 120px; height: 120px;
+            top: 42%; right: 12%;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.02) 70%);
+            animation-delay: -9s;
+        }
+
+        .orb.four {
+            width: 240px; height: 240px;
+            bottom: -70px; right: 22%;
+            background: radial-gradient(circle at 30% 30%, rgba(47, 139, 224, 0.45), rgba(47, 139, 224, 0.02) 70%);
+            animation-delay: -3s;
+        }
+
+        .orb.five {
+            width: 150px; height: 150px;
+            top: 12%; left: 38%;
+            background: radial-gradient(circle at 30% 30%, rgba(244, 173, 112, 0.4), rgba(244, 173, 112, 0.02) 70%);
+            animation-delay: -12s;
+        }
+
+        @keyframes drift {
+            0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+            50%      { transform: translate3d(24px, -30px, 0) scale(1.07); }
+        }
+
+        /* dotted texture */
+        .backdrop::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px);
+            background-size: 26px 26px;
+            mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), transparent 75%);
+            -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), transparent 75%);
+            pointer-events: none;
+        }
+
+        /* animated waves at the bottom, echoing the in-app header */
+        .waves {
+            position: absolute;
+            left: 0; right: 0; bottom: 0;
+            height: 190px;
+            pointer-events: none;
+        }
+
+        .wave {
+            position: absolute;
+            left: 0; bottom: 0;
+            width: 200%;
+            height: 100%;
+            animation: wave-slide 18s linear infinite;
+        }
+
+        .wave svg { width: 100%; height: 100%; display: block; }
+        .wave.w1 { opacity: 0.12; }
+        .wave.w2 { opacity: 0.07; animation-duration: 26s; animation-direction: reverse; }
+
+        @keyframes wave-slide {
+            from { transform: translateX(0); }
+            to   { transform: translateX(-50%); }
+        }
+
+        .hero-inner {
+            position: relative;
+            z-index: 1;
+            max-width: 560px;
+        }
+
+        .logo-ring {
+            position: relative;
+            width: clamp(230px, 24vw, 340px);
+            height: clamp(230px, 24vw, 340px);
+            display: grid;
+            place-items: center;
+            margin-bottom: 30px;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .logo-ring::before,
+        .logo-ring::after {
+            content: "";
+            position: absolute;
+            inset: -10px;
+            border-radius: 50%;
+            border: 2px solid rgba(244, 173, 112, 0.6);
+            animation: pulse 3.2s ease-out infinite;
+        }
+
+        .logo-ring::after { animation-delay: 1.6s; }
+
+        .logo-ring img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.5));
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50%      { transform: translateY(-9px); }
+        }
+
+        @keyframes pulse {
+            0%   { transform: scale(0.92); opacity: 0.9; }
+            100% { transform: scale(1.32); opacity: 0; }
+        }
+
+        /* Big logo with the system name underneath */
+
+        .hero {
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .hero-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 620px;
+        }
+
+        .brand-title {
+            margin: 6px 0 0;
+            color: #ffffff;
+            font-family: 'Poppins', sans-serif;
+            font-size: clamp(20px, 2.3vw, 31px);
+            font-weight: 800;
+            line-height: 1.35;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            text-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+            animation: rise 0.9s cubic-bezier(.2, .8, .2, 1) 0.2s both;
+        }
+
+        .brand-title::after {
+            content: "";
+            display: block;
+            width: 70px;
+            height: 4px;
+            margin: 20px auto 0;
+            border-radius: 4px;
+            background: linear-gradient(90deg, var(--orange), #ffd9b3);
+        }
+
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* =====================================================
+           SIGN-IN PANEL
+        ===================================================== */
+
+        .panel {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px clamp(20px, 5vw, 72px);
+        }
+
+        .card {
+            position: relative;
+            width: 100%;
+            max-width: 430px;
+            padding: 42px 38px 34px;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            border-radius: 26px;
+            background: #ffffff;
+            box-shadow:
+                0 30px 70px rgba(20, 43, 73, 0.16),
+                0 2px 0 rgba(255, 255, 255, 0.8) inset;
+            animation: card-in 0.8s cubic-bezier(.2, .8, .2, 1) both;
+        }
+
+        /* gradient hairline across the top of the card */
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 28px; right: 28px;
+            height: 4px;
+            border-radius: 0 0 6px 6px;
+            background: linear-gradient(90deg, var(--blue), var(--sky) 45%, var(--orange));
+        }
+
+        @keyframes card-in {
+            from { opacity: 0; transform: translateY(26px) scale(0.98); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .mobile-logo,
+        .mobile-title { display: none; }
+
+        .card h2 {
+            margin: 0 0 6px;
+            color: var(--ink);
+            font-family: 'Poppins', sans-serif;
+            font-size: 27px;
+            font-weight: 700;
+        }
+
+        .card .sub {
+            margin: 0 0 28px;
+            color: var(--muted);
+            font-size: 14.5px;
+            line-height: 1.55;
+        }
+
+        .alert {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 13px 15px;
+            border: 1px solid #f6c3ca;
+            border-left: 4px solid var(--danger);
+            border-radius: 12px;
+            background: #fff4f5;
+            color: #a52536;
+            font-size: 13.5px;
+            font-weight: 500;
+            line-height: 1.5;
+            animation: shake 0.5s ease both;
+        }
+
+        .alert svg { width: 19px; height: 19px; flex-shrink: 0; margin-top: 1px; }
+
+        .alert.locked {
+            border-color: #f7dcae;
+            border-left-color: #e8920a;
+            background: #fff9ee;
+            color: #8a5600;
+        }
+
+        .alert.ok {
+            border-color: #bfe8d6;
+            border-left-color: #1f9d6e;
+            background: #f1fbf6;
+            color: #14684a;
+            animation: none;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            18% { transform: translateX(-7px); }
+            36% { transform: translateX(6px); }
+            54% { transform: translateX(-4px); }
+            72% { transform: translateX(3px); }
+        }
+
+        /* floating-label fields */
+        .field {
+            position: relative;
+            margin-bottom: 18px;
+        }
+
+        .field input {
+            width: 100%;
+            height: 58px;
+            padding: 24px 46px 8px 50px;
+            border: 1.5px solid var(--line);
+            border-radius: 14px;
+            background: #f8fbff;
+            color: var(--ink);
+            font: 500 15px 'Inter', sans-serif;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .field input::placeholder { color: transparent; }
+
+        .field label {
+            position: absolute;
+            left: 50px;
+            top: 19px;
+            color: var(--muted);
+            font-size: 15px;
+            font-weight: 500;
+            pointer-events: none;
+            transform-origin: left top;
+            transition: transform 0.2s ease, color 0.2s ease;
+        }
+
+        .field input:focus,
+        .field input:not(:placeholder-shown) {
+            background: #ffffff;
+        }
+
+        .field input:focus {
+            border-color: var(--sky);
+            box-shadow: 0 0 0 5px rgba(47, 139, 224, 0.14);
+        }
+
+        .field input:focus + label,
+        .field input:not(:placeholder-shown) + label {
+            transform: translateY(-11px) scale(0.76);
+            color: var(--blue);
+        }
+
+        .field .icon {
+            position: absolute;
+            left: 17px;
+            top: 18px;
+            width: 22px;
+            height: 22px;
+            color: #9aa9bd;
+            transition: color 0.2s ease;
+            pointer-events: none;
+        }
+
+        .field:focus-within .icon { color: var(--blue); }
+
+        .toggle {
+            position: absolute;
+            right: 9px;
+            top: 9px;
+            width: 40px;
+            height: 40px;
+            display: grid;
+            place-items: center;
+            border: 0;
+            border-radius: 10px;
+            background: transparent;
+            color: #8696ac;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .toggle:hover { background: #eaf1fa; color: var(--blue); }
+        .toggle:focus-visible { outline: 3px solid rgba(244, 173, 112, 0.6); }
+        .toggle svg { width: 21px; height: 21px; }
+        .toggle .off { display: none; }
+        .toggle.shown .on { display: none; }
+        .toggle.shown .off { display: block; }
+
+        .caps {
+            display: none;
+            margin: -8px 0 14px;
+            color: #a86800;
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
+        .caps.visible { display: block; }
+
+        /* sign-in button */
+        .signin {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+            width: 100%;
+            height: 56px;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border: 0;
+            border-radius: 15px;
+            color: #ffffff;
+            font: 700 16px 'Poppins', sans-serif;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            background: linear-gradient(115deg, var(--ink), var(--navy) 35%, var(--blue) 75%, var(--sky));
+            background-size: 240% 100%;
+            background-position: 0% 0;
+            box-shadow: 0 14px 30px rgba(23, 101, 181, 0.35);
+            transition: transform 0.2s ease, box-shadow 0.3s ease, background-position 0.6s ease;
+        }
+
+        .signin::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.42) 50%, transparent 70%);
+            transform: translateX(-120%);
+            transition: transform 0.8s ease;
+        }
+
+        .signin:hover:not(:disabled) {
+            transform: translateY(-3px);
+            background-position: 100% 0;
+            box-shadow: 0 20px 38px rgba(23, 101, 181, 0.45);
+        }
+
+        .signin:hover:not(:disabled)::after { transform: translateX(120%); }
+        .signin:active:not(:disabled) { transform: translateY(0) scale(0.985); }
+        .signin:focus-visible { outline: none; box-shadow: 0 0 0 5px rgba(244, 173, 112, 0.6); }
+
+        .signin .arrow {
+            width: 22px;
+            height: 22px;
+            transition: transform 0.25s ease;
+        }
+
+        .signin:hover:not(:disabled) .arrow { transform: translateX(6px); }
+
+        .signin:disabled { cursor: not-allowed; opacity: 0.72; }
+
+        .signin .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.45);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        .signin.busy .spinner { display: block; }
+        .signin.busy .arrow { display: none; }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .secure {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin: 22px 0 0;
+            color: var(--muted);
+            font-size: 12.5px;
+        }
+
+        .secure svg { width: 16px; height: 16px; color: #1f9d6e; }
+
+        .footer {
+            margin-top: 26px;
+            padding-top: 20px;
+            border-top: 1px solid #e8eef6;
+            color: #96a3b5;
+            font-size: 12px;
+            line-height: 1.7;
+            text-align: center;
+        }
+
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+        @media (max-width: 960px) {
+            .stage { grid-template-columns: 1fr; }
+
+            .hero { display: none; }
+
+            .panel {
+                min-height: 100vh;
+                flex-direction: column;
+                padding: 28px 18px;
+            }
+
+            .mobile-logo {
+                display: grid;
+                place-items: center;
+                width: 150px;
+                height: 150px;
+                margin: 0 auto 14px;
+            }
+
+            .mobile-logo img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+                filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.45));
+            }
+
+            .mobile-title {
+                display: block;
+                max-width: 340px;
+                margin: 0 auto 20px;
+                color: #ffffff;
+                font-family: 'Poppins', sans-serif;
+                font-size: 15px;
+                font-weight: 800;
+                line-height: 1.4;
+                letter-spacing: 1.6px;
+                text-align: center;
+                text-transform: uppercase;
+                text-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+            }
+
+            .card {
+                padding: 30px 24px 26px;
+                background: #ffffff;
+                text-align: center;
+            }
+
+            .card::before { display: none; }
+
+            .secure { flex-direction: column; gap: 6px; }
+
+            .card form, .card .alert { text-align: left; }
+        }
+
+        @media (max-width: 380px) {
+            .card { padding: 26px 18px 22px; }
+            .card h2 { font-size: 23px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Full-page animated background -->
+<div class="backdrop" aria-hidden="true">
+
+    <span class="orb one"></span>
+    <span class="orb two"></span>
+    <span class="orb three"></span>
+    <span class="orb four"></span>
+    <span class="orb five"></span>
+
+        <div class="waves">
+            <div class="wave w1">
+                <svg viewBox="0 0 2880 180" preserveAspectRatio="none"><path fill="#ffffff" d="M0,95 C180,25 360,155 540,95 S900,25 1080,95 S1440,155 1620,95 S1980,25 2160,95 S2520,155 2700,95 S2880,25 2880,95 L2880,180 L0,180 Z"/></svg>
+            </div>
+            <div class="wave w2">
+                <svg viewBox="0 0 2880 180" preserveAspectRatio="none"><path fill="#ffffff" d="M0,110 C180,45 360,165 540,110 S900,45 1080,110 S1440,165 1620,110 S1980,45 2160,110 S2520,165 2700,110 S2880,45 2880,110 L2880,180 L0,180 Z"/></svg>
+            </div>
+        </div>
+
+</div>
+
+<main class="stage">
+
+    <!-- ===================== HERO ===================== -->
+    <section class="hero">
+
+        <div class="hero-inner">
+
+            <div class="logo-ring">
+                <img src="{% static 'images/slc-logo.png' %}" alt="Student Leadership Council logo">
+            </div>
+
+            <h1 class="brand-title">Student Leadership Council<br>Management System</h1>
+
+        </div>
+    </section>
+
+    <!-- ===================== SIGN IN ===================== -->
+    <section class="panel">
+
+        <div class="mobile-logo">
+            <img src="{% static 'images/slc-logo.png' %}" alt="SLC logo">
+        </div>
+
+        <p class="mobile-title">Student Leadership Council<br>Management System</p>
+
+        <div class="card">
+
+            <h2>Welcome back</h2>
+            <p class="sub">Sign in to open your SLC dashboard.</p>
+
+            {% if error %}
+                <div class="alert{% if locked or inactive %} locked{% endif %}" role="alert">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.01"/></svg>
+                    <span>{{ error }}</span>
+                </div>
+            {% endif %}
+
+            {% for message in messages %}
+                <div class="alert{% if message.tags == 'success' %} ok{% endif %}" role="alert">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.01"/></svg>
+                    <span>{{ message }}</span>
+                </div>
+            {% endfor %}
+
+            <form method="POST" action="{% url 'login' %}" id="loginForm" autocomplete="off" novalidate>
+                {% csrf_token %}
+
+                {% if next %}
+                    <input type="hidden" name="next" value="{{ next }}">
+                {% endif %}
+
+                <div class="field">
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Username"
+                        value="{{ username|default:'' }}"
+                        autocomplete="off"
+                        autocapitalize="none"
+                        spellcheck="false"
+                        readonly
+                        required
+                    >
+                    <label for="username">Username</label>
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </div>
+
+                <div class="field">
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Password"
+                        autocomplete="new-password"
+                        readonly
+                        required
+                    >
+                    <label for="password">Password</label>
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+
+                    <button type="button" class="toggle" id="togglePassword" aria-label="Show password" aria-pressed="false">
+                        <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-6.4 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 4c6.4 0 10 7 10 7a18.6 18.6 0 0 1-2.16 3.19M1 1l22 22"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/></svg>
+                    </button>
+                </div>
+
+                <div class="caps" id="capsWarning" role="status">
+                    &#9888; Caps Lock is on
+                </div>
+
+                <button type="submit" class="signin" id="signinButton"{% if locked %} disabled{% endif %}>
+                    <span class="label">Sign In</span>
+                    <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    <span class="spinner" aria-hidden="true"></span>
+                </button>
+            </form>
+
+            <p class="secure">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                Forgot your password? Ask your SLC Administrator to reset it.
+            </p>
+
+            <div class="footer">
+                &copy; {% now "Y" %} Student Leadership Council (SLC)<br>
+                Management System
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+(function () {
+    "use strict";
+
+    var form = document.getElementById("loginForm");
+    var password = document.getElementById("password");
+    var toggle = document.getElementById("togglePassword");
+    var caps = document.getElementById("capsWarning");
+    var button = document.getElementById("signinButton");
+
+    // The fields start empty. Browsers sometimes fill in saved sign-ins by
+    // themselves, so they stay read-only until the person clicks or types,
+    // and anything filled in before that is cleared.
+    var usernameField = document.getElementById("username");
+    var startingUsername = usernameField.value;   // empty, except after a failed attempt
+    var touched = false;
+
+    function unlockFields() {
+        touched = true;
+        usernameField.removeAttribute("readonly");
+        password.removeAttribute("readonly");
+    }
+
+    [usernameField, password].forEach(function (field) {
+        field.addEventListener("focus", unlockFields);
+        field.addEventListener("pointerdown", unlockFields);
+        field.addEventListener("keydown", unlockFields);
+    });
+
+    function clearAutofill() {
+        if (touched) {
+            return;
+        }
+
+        usernameField.value = startingUsername;
+        password.value = "";
+    }
+
+    clearAutofill();
+    [60, 300, 900].forEach(function (delay) {
+        window.setTimeout(clearAutofill, delay);
+    });
+
+    // Show / hide password
+    toggle.addEventListener("click", function () {
+        var show = password.type === "password";
+        password.type = show ? "text" : "password";
+        toggle.classList.toggle("shown", show);
+        toggle.setAttribute("aria-pressed", show ? "true" : "false");
+        toggle.setAttribute("aria-label", show ? "Hide password" : "Show password");
+        password.focus();
+    });
+
+    // Caps Lock warning
+    function checkCaps(event) {
+        if (typeof event.getModifierState === "function") {
+            caps.classList.toggle("visible", event.getModifierState("CapsLock"));
+        }
+    }
+
+    password.addEventListener("keydown", checkCaps);
+    password.addEventListener("keyup", checkCaps);
+    password.addEventListener("blur", function () {
+        caps.classList.remove("visible");
+    });
+
+    // Friendly validation + busy state
+    form.addEventListener("submit", function (event) {
+        var username = document.getElementById("username");
+
+        if (!username.value.trim() || !password.value) {
+            event.preventDefault();
+            (username.value.trim() ? password : username).focus();
+            return;
+        }
+
+        button.classList.add("busy");
+        button.querySelector(".label").textContent = "Signing in...";
+
+        window.setTimeout(function () {
+            button.disabled = true;
+        }, 0);
+    });
+
+    // Returning with the Back button must not leave the button locked.
+    window.addEventListener("pageshow", function (event) {
+        if (event.persisted) {
+            touched = false;
+            usernameField.setAttribute("readonly", "");
+            password.setAttribute("readonly", "");
+            usernameField.value = startingUsername;
+            password.value = "";
+        }
+
+        button.classList.remove("busy");
+        button.querySelector(".label").textContent = "Sign In";
+        button.disabled = {{ locked|yesno:"true,false" }};
+    });
+})();
+</script>
+
+</body>
+</html>

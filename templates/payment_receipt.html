@@ -1,0 +1,740 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% if payment.status == "VOIDED" %}VOIDED - {% endif %}
+        {% if is_reprint %}REPRINT COPY - {% endif %}
+        Payment Receipt - {{ receipt_number }}
+    </title>
+
+    <style id="receipt-styles">
+        @page {
+            size: A5 portrait;
+            margin: 0.20in;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #111;
+            background: #fff;
+            font-size: 7pt;
+        }
+
+        .page {
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .copy {
+            height: 3.82in;
+            padding: 0.04in 0.10in;
+            overflow: hidden;
+            position: relative;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .school-header {
+            text-align: center;
+            margin-bottom: 2px;
+        }
+
+        .school-header h2 {
+            margin: 0;
+            font-size: 10pt;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+        }
+
+        .school-header h3 {
+            margin: 1px 0 0;
+            font-size: 7pt;
+            font-weight: 600;
+        }
+
+        .receipt-title {
+            text-align: center;
+            margin: 2px 0;
+            padding: 2px 0;
+            border-top: 1px solid #111;
+            border-bottom: 1px solid #111;
+        }
+
+        .receipt-title h1 {
+            margin: 0;
+            font-size: 9pt;
+            letter-spacing: 0.5px;
+        }
+
+        .receipt-status {
+            text-align: center;
+            font-size: 7pt;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            margin: 2px 0;
+        }
+
+        .receipt-status.reprint {
+            color: #17365d;
+        }
+
+        .receipt-status.voided {
+            color: #b00020;
+            border: 2px solid #b00020;
+            padding: 2px;
+            font-size: 10pt;
+            letter-spacing: 1px;
+        }
+
+        .control-number {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid #111;
+            padding: 3px 5px;
+            margin-bottom: 2px;
+            font-weight: bold;
+            font-size: 7pt;
+        }
+
+        .control-number .number {
+            font-size: 8pt;
+            text-align: right;
+        }
+
+        .details {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0 0 2px;
+        }
+
+        .details td {
+            padding: 1.5px 3px;
+            border-bottom: 1px solid #ddd;
+            vertical-align: top;
+            line-height: 1.05;
+        }
+
+        .details .label {
+            width: 29%;
+            font-weight: bold;
+        }
+
+        .amount-box {
+            border: 1px solid #111;
+            padding: 2px;
+            margin: 2px 0;
+            text-align: center;
+        }
+
+        .amount-box .label {
+            font-size: 6pt;
+            font-weight: bold;
+            margin-bottom: 1px;
+        }
+
+        .amount-box .amount {
+            font-size: 11pt;
+            font-weight: 800;
+        }
+
+        .purpose {
+            border: 1px solid #bbb;
+            padding: 2px 4px;
+            margin: 2px 0;
+            line-height: 1.1;
+            overflow-wrap: anywhere;
+            font-size: 6.5pt;
+        }
+
+        .purpose-label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 1px;
+        }
+
+        .purpose-item {
+            margin-bottom: 2px;
+        }
+
+        .purpose-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .purpose p {
+            margin: 1px 0 0;
+        }
+
+        .audit-details {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 2px;
+            font-size: 5.5pt;
+            line-height: 1.05;
+        }
+
+        .audit-details td {
+            padding: 1px 2px;
+            border-bottom: 1px solid #e2e2e2;
+            vertical-align: top;
+        }
+
+        .audit-details .audit-label {
+            width: 23%;
+            font-weight: bold;
+        }
+
+        .audit-heading {
+            font-size: 6pt;
+            font-weight: bold;
+            border-bottom: 1px solid #111;
+            padding-bottom: 1px;
+            margin-top: 2px;
+        }
+
+        .signature-area {
+            margin-top: 4px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .signature {
+            width: 48%;
+            text-align: center;
+        }
+
+        .signature-line {
+            border-top: 1px solid #111;
+            padding-top: 2px;
+            font-weight: bold;
+            font-size: 6pt;
+        }
+
+        .signature small {
+            display: block;
+            margin-top: 1px;
+            font-size: 5.5pt;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 2px;
+            font-size: 5.5pt;
+            color: #555;
+        }
+
+        .cut-line {
+            height: 0.18in;
+            border-top: 1px dashed #555;
+            margin: 0;
+            text-align: center;
+            font-size: 6pt;
+            color: #555;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .cut-line span {
+            position: relative;
+            top: -5px;
+            background: #fff;
+            padding: 0 6px;
+        }
+
+        .print-button {
+            display: block;
+            margin: 10px auto;
+            padding: 7px 18px;
+            border: none;
+            border-radius: 4px;
+            background: #17365d;
+            color: #fff;
+            font-size: 9pt;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .back-button {
+            width: fit-content;
+            background: #5b6b82;
+            text-decoration: none;
+        }
+
+        @media print {
+            html,
+            body {
+                width: 100%;
+                height: auto;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .page {
+                width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+
+            .print-button {
+                display: none !important;
+            }
+
+            .copy {
+                height: 3.82in !important;
+                overflow: hidden !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            .cut-line {
+                height: 0.18in !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page" id="receipt-page">
+
+    <!-- SLC COPY -->
+
+    <section class="copy">
+
+        <div class="school-header">
+            <h2>STUDENT LEADERSHIP COUNCIL</h2>
+            <h3>CMDI Tagum Campus</h3>
+        </div>
+
+        <div class="receipt-title">
+            <h1>SLC COPY</h1>
+        </div>
+
+        {% if payment.status == "VOIDED" %}
+            <div class="receipt-status voided">
+                VOIDED PAYMENT
+            </div>
+        {% elif is_reprint %}
+            <div class="receipt-status reprint">
+                REPRINT COPY
+            </div>
+        {% endif %}
+
+        <div class="control-number">
+            <span>CONTROL NUMBER</span>
+            <span class="number">
+                {{ receipt_number|default:"PENDING" }}
+            </span>
+        </div>
+
+        <table class="details">
+            <tr>
+                <td class="label">Student Name</td>
+                <td>
+                    {{ student.last_name }}, {{ student.first_name }}{% if student.middle_name %} {{ student.middle_name|slice:":1" }}.{% endif %}{% if student.suffix %} {{ student.suffix }}{% endif %}
+                </td>
+            </tr>
+
+            <tr>
+                <td class="label">Student ID</td>
+                <td>{{ student.student_id_number|default:"—" }}</td>
+            </tr>
+
+            <tr>
+                <td class="label">Date of Payment</td>
+                <td>{{ payment.payment_date|date:"F d, Y" }}</td>
+            </tr>
+
+            <tr>
+                <td class="label">Payment Type</td>
+                <td>{{ receipt_type }}</td>
+            </tr>
+
+            <tr>
+                <td class="label">Payment Method</td>
+                <td>{{ payment.get_payment_method_display|default:payment.payment_method }}</td>
+            </tr>
+
+            <tr>
+                <td class="label">Reference Number</td>
+                <td>{{ payment.reference_number|default:receipt_number }}</td>
+            </tr>
+        </table>
+
+        <div class="amount-box">
+            <div class="label">AMOUNT RECEIVED</div>
+            <div class="amount">
+                ₱{{ payment.amount|floatformat:2 }}
+            </div>
+        </div>
+
+        <div class="purpose">
+
+            <span class="purpose-label">
+                PAYMENT DESCRIPTION / PURPOSE
+            </span>
+
+            {% if receipt_description %}
+
+                {{ receipt_description }}
+
+            {% elif allocations %}
+
+                {% for allocation in allocations %}
+
+                    <div class="purpose-item">
+                        <strong>
+                            {{ allocation.fine_charge.attendance_record.session.title }}
+                        </strong>
+
+                        — {{ allocation.fine_charge.attendance_record.session.date|date:"F d, Y" }}
+
+                        <br>
+
+                        {{ allocation.fine_charge.get_fine_type_display }}
+                        — ₱{{ allocation.amount|floatformat:2 }}
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                Attendance Fine Payment
+
+            {% endif %}
+
+            {% if payment.remarks %}
+                <p>
+                    <strong>Remarks:</strong>
+                    {{ payment.remarks }}
+                </p>
+            {% endif %}
+
+        </div>
+
+        <div class="audit-heading">
+            PAYMENT AUDIT INFORMATION
+        </div>
+
+        <table class="audit-details">
+
+            <tr>
+                <td class="audit-label">Recorded By</td>
+                <td>
+                    {% if payment.recorded_by %}
+                        {{ payment.recorded_by.get_full_name|default:payment.recorded_by.username }}
+                    {% else %}
+                        —
+                    {% endif %}
+                    {% if payment.date_created %}
+                        | {{ payment.date_created|date:"M d, Y h:i A" }}
+                    {% endif %}
+                </td>
+            </tr>
+
+            {% if payment.last_edited_at %}
+                <tr>
+                    <td class="audit-label">Last Edited</td>
+                    <td>
+                        {% if payment.last_edited_by %}
+                            {{ payment.last_edited_by.get_full_name|default:payment.last_edited_by.username }}
+                        {% else %}
+                            —
+                        {% endif %}
+                        | {{ payment.last_edited_at|date:"M d, Y h:i A" }}
+                    </td>
+                </tr>
+
+                {% if payment.last_edit_reason %}
+                    <tr>
+                        <td class="audit-label">Edit Reason</td>
+                        <td>{{ payment.last_edit_reason }}</td>
+                    </tr>
+                {% endif %}
+            {% endif %}
+
+            {% if payment.status == "VOIDED" %}
+                <tr>
+                    <td class="audit-label">Voided By</td>
+                    <td>
+                        {% if payment.voided_by %}
+                            {{ payment.voided_by.get_full_name|default:payment.voided_by.username }}
+                        {% else %}
+                            —
+                        {% endif %}
+
+                        {% if payment.voided_at %}
+                            | {{ payment.voided_at|date:"M d, Y h:i A" }}
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% if payment.void_reason %}
+                    <tr>
+                        <td class="audit-label">Void Reason</td>
+                        <td>{{ payment.void_reason }}</td>
+                    </tr>
+                {% endif %}
+            {% endif %}
+
+        </table>
+
+        <div class="signature-area">
+            <div class="signature">
+                <div class="signature-line">
+                    Received / Collected by: Treasurer
+                </div>
+                <small>Authorized SLC Treasurer</small>
+            </div>
+        </div>
+
+        <div class="footer-note">
+            Internal SLC payment record.
+        </div>
+
+    </section>
+
+    <!-- CUTTING LINE -->
+
+    <div class="cut-line">
+        <span>CUT HERE</span>
+    </div>
+
+    <!-- STUDENT COPY -->
+
+    <section class="copy">
+
+        <div class="school-header">
+            <h2>STUDENT LEADERSHIP COUNCIL</h2>
+            <h3>CMDI Tagum Campus</h3>
+        </div>
+
+        <div class="receipt-title">
+            {% if is_reprint %}
+                <h1>REPRINT COPY</h1>
+            {% else %}
+                <h1>OFFICIAL RECEIPT</h1>
+            {% endif %}
+        </div>
+
+        {% if payment.status == "VOIDED" %}
+            <div class="receipt-status voided">
+                VOIDED PAYMENT
+            </div>
+        {% elif is_reprint %}
+            <div class="receipt-status reprint">
+                REPRINTED FROM ORIGINAL RECEIPT
+            </div>
+        {% endif %}
+
+        <div class="control-number">
+            <span>CONTROL NUMBER</span>
+            <span class="number">
+                {{ receipt_number|default:"PENDING" }}
+            </span>
+        </div>
+
+        <table class="details">
+
+            <tr>
+                <td class="label">Student Name</td>
+                <td>
+                    {{ student.last_name }}, {{ student.first_name }}{% if student.middle_name %} {{ student.middle_name|slice:":1" }}.{% endif %}{% if student.suffix %} {{ student.suffix }}{% endif %}
+                </td>
+            </tr>
+
+            <tr>
+                <td class="label">Student ID</td>
+                <td>{{ student.student_id_number|default:"—" }}</td>
+            </tr>
+
+            <tr>
+                <td class="label">Date of Payment</td>
+                <td>{{ payment.payment_date|date:"F d, Y" }}</td>
+            </tr>
+
+            <tr>
+                <td class="label">Payment Method</td>
+                <td>{{ payment.get_payment_method_display|default:payment.payment_method }}</td>
+            </tr>
+
+            <tr>
+                <td class="label">Reference Number</td>
+                <td>{{ payment.reference_number|default:receipt_number }}</td>
+            </tr>
+
+        </table>
+
+        <div class="amount-box">
+            <div class="label">AMOUNT RECEIVED</div>
+            <div class="amount">
+                ₱{{ payment.amount|floatformat:2 }}
+            </div>
+        </div>
+
+        <div class="purpose">
+
+            <span class="purpose-label">
+                PAYMENT DESCRIPTION / PURPOSE
+            </span>
+
+            {% if receipt_description %}
+
+                {{ receipt_description }}
+
+            {% elif allocations %}
+
+                {% for allocation in allocations %}
+
+                    <div class="purpose-item">
+                        <strong>
+                            {{ allocation.fine_charge.attendance_record.session.title }}
+                        </strong>
+
+                        — {{ allocation.fine_charge.attendance_record.session.date|date:"F d, Y" }}
+
+                        <br>
+
+                        {{ allocation.fine_charge.get_fine_type_display }}
+                        — ₱{{ allocation.amount|floatformat:2 }}
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                Attendance Fine Payment
+
+            {% endif %}
+
+        </div>
+
+        <div class="audit-heading">
+            PAYMENT AUDIT INFORMATION
+        </div>
+
+        <table class="audit-details">
+
+            <tr>
+                <td class="audit-label">Recorded By</td>
+                <td>
+                    {% if payment.recorded_by %}
+                        {{ payment.recorded_by.get_full_name|default:payment.recorded_by.username }}
+                    {% else %}
+                        —
+                    {% endif %}
+
+                    {% if payment.date_created %}
+                        | {{ payment.date_created|date:"M d, Y h:i A" }}
+                    {% endif %}
+                </td>
+            </tr>
+
+            {% if payment.last_edited_at %}
+                <tr>
+                    <td class="audit-label">Last Edited</td>
+                    <td>
+                        {% if payment.last_edited_by %}
+                            {{ payment.last_edited_by.get_full_name|default:payment.last_edited_by.username }}
+                        {% else %}
+                            —
+                        {% endif %}
+
+                        | {{ payment.last_edited_at|date:"M d, Y h:i A" }}
+                    </td>
+                </tr>
+
+                {% if payment.last_edit_reason %}
+                    <tr>
+                        <td class="audit-label">Edit Reason</td>
+                        <td>{{ payment.last_edit_reason }}</td>
+                    </tr>
+                {% endif %}
+            {% endif %}
+
+            {% if payment.status == "VOIDED" %}
+                <tr>
+                    <td class="audit-label">Voided By</td>
+                    <td>
+                        {% if payment.voided_by %}
+                            {{ payment.voided_by.get_full_name|default:payment.voided_by.username }}
+                        {% else %}
+                            —
+                        {% endif %}
+
+                        {% if payment.voided_at %}
+                            | {{ payment.voided_at|date:"M d, Y h:i A" }}
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% if payment.void_reason %}
+                    <tr>
+                        <td class="audit-label">Void Reason</td>
+                        <td>{{ payment.void_reason }}</td>
+                    </tr>
+                {% endif %}
+            {% endif %}
+
+        </table>
+
+        <div class="signature-area">
+            <div class="signature">
+                <div class="signature-line">
+                    Received / Collected by: Treasurer
+                </div>
+                <small>Authorized SLC Treasurer</small>
+            </div>
+        </div>
+
+        <div class="footer-note">
+            Thank you for your payment.
+        </div>
+
+    </section>
+
+</div>
+
+{% if not is_reprint %}
+    <button class="print-button" onclick="window.print()">
+        Print Receipt
+    </button>
+
+    <a href="{% url 'dashboard' %}" class="print-button back-button">
+        Back to Main
+    </a>
+{% endif %}
+
+{% if is_reprint %}
+<script>
+    window.addEventListener("load", function () {
+
+        /*
+         * If this receipt is opened directly, print it here.
+         *
+         * If it is loaded inside the hidden iframe, the parent
+         * page's slc-print.js handles the print operation.
+         */
+
+        if (window.parent === window) {
+            window.print();
+        }
+
+    });
+</script>
+{% endif %}
+
+</body>
+</html>

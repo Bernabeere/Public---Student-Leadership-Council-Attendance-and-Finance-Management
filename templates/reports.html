@@ -1,0 +1,917 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Reports | SLC System{% endblock %}
+{% block page_title %}Reports{% endblock %}
+
+{% block extra_css %}
+<style>
+    .report-section {
+        margin-bottom: 28px;
+    }
+
+    .report-section-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        border-bottom: 2px solid #343a40;
+        padding-bottom: 8px;
+        margin-bottom: 14px;
+    }
+
+    .report-summary-table th,
+    .report-summary-table td {
+        padding: 9px 12px;
+        vertical-align: middle;
+    }
+
+    /* Center all summary values */
+    .report-summary-table td {
+        text-align: center;
+    }
+
+    .report-table {
+        width: 100%;
+        font-size: 0.88rem;
+    }
+
+    .report-table th,
+    .report-table td {
+        padding: 7px 9px;
+        vertical-align: middle;
+    }
+
+    .report-table thead th {
+        background: #f1f3f5;
+        color: #212529;
+        font-weight: 700;
+    }
+
+    /* Center numerical and monetary values */
+    .amount,
+    .numeric {
+        text-align: center !important;
+        white-space: nowrap;
+    }
+
+    .report-muted {
+        color: #6c757d;
+    }
+
+    .report-status {
+        font-weight: 600;
+    }
+
+    .report-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .report-toolbar form {
+        display: flex;
+        align-items: end;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .report-toolbar label {
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .screen-only {
+        display: block;
+    }
+
+    /* Page setup for printing: wide tables, so A4 landscape. The print
+       design (same as the Annual Membership Records print) is in
+       css/slc-print.css. */
+    @page {
+        size: A4 landscape;
+        margin: 0.25in 0;
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- SCREEN TOOLBAR -->
+
+    <div class="report-toolbar screen-only">
+
+        <div>
+            <p class="text-muted mb-0">
+                Membership, attendance, financial collections, and activities.
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 align-items-end">
+
+            <form method="GET">
+
+                <div>
+                    <label for="school_year">School Year</label>
+
+                    <select
+                        name="school_year"
+                        id="school_year"
+                        class="form-select"
+                        onchange="this.form.submit()"
+                    >
+                        {% for year in school_year_options %}
+                            <option
+                                value="{{ year }}"
+                                {% if year == selected_school_year %}selected{% endif %}
+                            >
+                                {{ year }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+            </form>
+
+            <button
+                type="button"
+                class="btn btn-dark"
+                data-slc-print
+            >
+                <i class="bi bi-printer"></i>
+                Print Report
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- SCREEN DASHBOARD -->
+
+    <div class="screen-only">
+
+        <!-- MEMBERSHIP SUMMARY -->
+
+        <div class="card report-section">
+
+            <div class="card-header">
+                <h5 class="mb-0">Membership Summary</h5>
+            </div>
+
+            <div class="card-body table-responsive">
+
+                <table class="table table-bordered report-summary-table">
+                    <tbody>
+                        <tr>
+                            <th>Total Membership Records</th>
+                            <td>{{ total_memberships }}</td>
+                            <th>Membership Fees Assessed</th>
+                            <td class="amount">₱{{ total_membership_fees|floatformat:2 }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Membership Collections</th>
+                            <td class="amount">₱{{ total_membership_collections|floatformat:2 }}</td>
+                            <th>Outstanding Balance</th>
+                            <td class="amount">₱{{ membership_balance|floatformat:2 }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+
+
+        <!-- ATTENDANCE SUMMARY -->
+
+        <div class="card report-section">
+
+            <div class="card-header">
+                <h5 class="mb-0">Attendance Summary</h5>
+            </div>
+
+            <div class="card-body table-responsive">
+
+                <table class="table table-bordered report-summary-table">
+                    <tbody>
+                        <tr>
+                            <th>Total Activities / Sessions</th>
+                            <td>{{ attendance_summary.total_sessions }}</td>
+                            <th>Total Attendance Records</th>
+                            <td>{{ attendance_summary.total_records }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Present</th>
+                            <td>{{ attendance_summary.present_count }}</td>
+                            <th>Late</th>
+                            <td>{{ attendance_summary.late_count }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Absent</th>
+                            <td>{{ attendance_summary.absent_count }}</td>
+                            <th>Incomplete</th>
+                            <td>{{ attendance_summary.incomplete_count }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Fines Assessed</th>
+                            <td class="amount">₱{{ total_fines_assessed|floatformat:2 }}</td>
+                            <th>Fine Collections</th>
+                            <td class="amount">₱{{ total_fines_collected|floatformat:2 }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Outstanding Fine Balance</th>
+                            <td colspan="3" class="amount">
+                                ₱{{ fine_balance|floatformat:2 }}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            {% if total_fines_for_refund %}
+                <p class="slc-print-note">
+                    FOR REFUND: ₱{{ total_fines_for_refund|floatformat:2 }} was paid for
+                    fines of sessions held on or after the student's Date Stopped.
+                    It is not part of the assessed fines and balance above.
+                </p>
+            {% endif %}
+
+            </div>
+        </div>
+
+
+        <!-- CONTRIBUTION SUMMARY -->
+
+        <div class="card report-section">
+
+            <div class="card-header">
+                <h5 class="mb-0">Event Contribution Summary</h5>
+            </div>
+
+            <div class="card-body table-responsive">
+
+                <table class="table table-bordered report-summary-table">
+                    <tbody>
+                        <tr>
+                            <th>Contributions Assessed</th>
+                            <td class="amount">₱{{ total_contributions_assessed|floatformat:2 }}</td>
+                            <th>Collections</th>
+                            <td class="amount">₱{{ total_contributions_collected|floatformat:2 }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Outstanding Contribution Balance</th>
+                            <td colspan="3" class="amount">
+                                ₱{{ contribution_balance|floatformat:2 }}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+
+
+        <!-- CONSOLIDATED FINANCIAL SUMMARY -->
+
+        <div class="card report-section">
+
+            <div class="card-header">
+                <h5 class="mb-0">Financial Summary</h5>
+            </div>
+
+            <div class="card-body table-responsive">
+
+                <table class="table table-bordered report-summary-table">
+                    <thead>
+                        <tr>
+                            <th>Collection Category</th>
+                            <th class="amount">Amount Collected</th>
+                            <th class="amount">Outstanding Balance</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>Annual Membership Fees</td>
+                            <td class="amount">₱{{ total_membership_collections|floatformat:2 }}</td>
+                            <td class="amount">₱{{ membership_balance|floatformat:2 }}</td>
+                        </tr>
+
+                        <tr>
+                            <td>Attendance Fines</td>
+                            <td class="amount">₱{{ total_fines_collected|floatformat:2 }}</td>
+                            <td class="amount">₱{{ fine_balance|floatformat:2 }}</td>
+                        </tr>
+
+                        <tr>
+                            <td>Event Contributions</td>
+                            <td class="amount">₱{{ total_contributions_collected|floatformat:2 }}</td>
+                            <td class="amount">₱{{ contribution_balance|floatformat:2 }}</td>
+                        </tr>
+                    </tbody>
+
+                    <tfoot>
+                        <tr class="fw-bold">
+                            <th>Total</th>
+                            <th class="amount">₱{{ total_collections|floatformat:2 }}</th>
+                            <th class="amount">₱{{ total_outstanding_balance|floatformat:2 }}</th>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <p class="text-muted small mb-0">
+                    This summary includes membership fees, attendance fines, and event contributions.
+                    It does not represent total income, expenses, or available funds.
+                </p>
+
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- PRINT REPORT -->
+
+    <div id="print-report" class="slc-print-area">
+
+        <!-- HEADER (same design as the Annual Membership Records print) -->
+
+        <div class="slc-print-header">
+            <div class="slc-print-heading">
+                <h2>Student Leadership Council</h2>
+                <h3>Reports</h3>
+                <p>School Year: {{ selected_school_year }}</p>
+            </div>
+        </div>
+
+
+        <!-- 1. MEMBERSHIP REPORT -->
+
+        <div class="print-section">
+
+            <h4>1. Membership Report</h4>
+
+            <table class="slc-print-table summary">
+                <tbody>
+                    <tr>
+                        <th>Total Membership Records</th>
+                        <td>{{ total_memberships }}</td>
+                        <th>Membership Fees Assessed</th>
+                        <td>₱{{ total_membership_fees|floatformat:2 }}</td>
+                        <th>Collections</th>
+                        <td>₱{{ total_membership_collections|floatformat:2 }}</td>
+                        <th>Outstanding Balance</th>
+                        <td>₱{{ membership_balance|floatformat:2 }}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p><strong>Detailed Membership Records</strong></p>
+
+            <table class="slc-print-table">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Student ID</th>
+                        <th>Student Name</th>
+                        <th>Program</th>
+                        <th>Year Level</th>
+                        <th>Block / Section</th>
+                        <th>Enrollment Status</th>
+                        <th class="amount">Membership Fee</th>
+                        <th class="amount">Amount Paid</th>
+                        <th class="amount">Balance</th>
+                        <th>Payment Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for membership in memberships %}
+                        <tr>
+                            <td class="numeric">{{ forloop.counter }}</td>
+                            <td class="numeric">{{ membership.member.student_id_number }}</td>
+                            <td>
+                                {{ membership.member.last_name }},
+                                {{ membership.member.first_name }}
+                                {% if membership.member.middle_name %}
+                                    {{ membership.member.middle_name }}
+                                {% endif %}
+                                {{ membership.member.suffix }}
+                            </td>
+                            <td>{{ membership.program }}</td>
+                            <td class="numeric">{{ membership.year_level }}</td>
+                            <td>{{ membership.block_section|default:"—" }}</td>
+                            <td>{{ membership.get_enrollment_status_display }}</td>
+
+                            <td class="amount">
+                                {% if membership.membership_fee_amount != None %}
+                                    ₱{{ membership.membership_fee_amount|floatformat:2 }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <td class="amount">
+                                ₱{{ membership.report_total_paid|floatformat:2 }}
+                            </td>
+
+                            <td class="amount">
+                                {% if membership.report_balance != None %}
+                                    ₱{{ membership.report_balance|floatformat:2 }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <td>{{ membership.report_payment_status }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="11">No membership records found.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <p><strong>Membership Payment Transactions</strong></p>
+
+            <table class="slc-print-table">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Payment Date</th>
+                        <th>Receipt Number</th>
+                        <th>Student ID</th>
+                        <th>Student Name</th>
+                        <th>Payment Method</th>
+                        <th>Reference Number</th>
+                        <th class="amount">Amount Paid</th>
+                        <th>Recorded By</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for payment in membership_payments %}
+                        <tr>
+                            <td class="numeric">{{ forloop.counter }}</td>
+                            <td>{{ payment.payment_date|date:"M d, Y" }}</td>
+                            <td>{{ payment.receipt_number|default:"—" }}</td>
+                            <td class="numeric">{{ payment.annual_membership.member.student_id_number }}</td>
+                            <td>
+                                {{ payment.annual_membership.member.last_name }},
+                                {{ payment.annual_membership.member.first_name }}
+                            </td>
+                            <td>{{ payment.get_payment_method_display }}</td>
+                            <td>{{ payment.reference_number|default:"—" }}</td>
+                            <td class="amount">₱{{ payment.amount|floatformat:2 }}</td>
+                            <td>{{ payment.recorded_by }}</td>
+                            <td>{{ payment.remarks|default:"—" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="10">No membership payments recorded.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+
+        <!-- 2. ATTENDANCE REPORT -->
+
+        <div class="print-section">
+
+            <h4>2. Attendance Report</h4>
+
+            <table class="slc-print-table summary">
+                <tbody>
+                    <tr>
+                        <th>Total Sessions</th>
+                        <td>{{ attendance_summary.total_sessions }}</td>
+                        <th>Attendance Records</th>
+                        <td>{{ attendance_summary.total_records }}</td>
+                        <th>Present</th>
+                        <td>{{ attendance_summary.present_count }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Late</th>
+                        <td>{{ attendance_summary.late_count }}</td>
+                        <th>Absent</th>
+                        <td>{{ attendance_summary.absent_count }}</td>
+                        <th>Incomplete</th>
+                        <td>{{ attendance_summary.incomplete_count }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Fines Assessed</th>
+                        <td>₱{{ total_fines_assessed|floatformat:2 }}</td>
+                        <th>Fine Collections</th>
+                        <td>₱{{ total_fines_collected|floatformat:2 }}</td>
+                        <th>Fine Balance</th>
+                        <td>₱{{ fine_balance|floatformat:2 }}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p><strong>Detailed Attendance Records</strong></p>
+
+            <table class="slc-print-table">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Date</th>
+                        <th>Activity / Session</th>
+                        <th>Student ID</th>
+                        <th>Student Name</th>
+                        <th>Time-In</th>
+                        <th>Time-Out</th>
+                        <th>Status</th>
+                        <th class="amount">Fine Assessed</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for record in attendance_records %}
+                        <tr>
+                            <td class="numeric">{{ forloop.counter }}</td>
+                            <td>{{ record.session.date|date:"M d, Y" }}</td>
+                            <td>{{ record.session.title }}</td>
+                            <td class="numeric">{{ record.member.student_id_number }}</td>
+                            <td>
+                                {{ record.member.last_name }},
+                                {{ record.member.first_name }}
+                            </td>
+                            <td>
+                                {% if record.time_in %}
+                                    {{ record.time_in|date:"h:i A" }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if record.time_out %}
+                                    {{ record.time_out|date:"h:i A" }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td>{{ record.get_status_display }}</td>
+                            <td class="amount">
+                                ₱{{ record.report_fine_assessed|floatformat:2 }}
+                            </td>
+                            <td>{{ record.remarks|default:"—" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="10">No attendance records found.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <p><strong>Detailed Attendance Fine Charges</strong></p>
+
+            <table class="slc-print-table">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Date</th>
+                        <th>Activity / Session</th>
+                        <th>Student ID</th>
+                        <th>Student Name</th>
+                        <th>Fine Type</th>
+                        <th class="amount">Amount Assessed</th>
+                        <th class="amount">Amount Paid</th>
+                        <th class="amount">Balance</th>
+                        <th>Payment Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for charge in fine_charges %}
+                        <tr>
+                            <td class="numeric">{{ forloop.counter }}</td>
+                            <td>
+                                {{ charge.attendance_record.session.date|date:"M d, Y" }}
+                            </td>
+                            <td>{{ charge.attendance_record.session.title }}</td>
+                            <td class="numeric">{{ charge.attendance_record.member.student_id_number }}</td>
+                            <td>
+                                {{ charge.attendance_record.member.last_name }},
+                                {{ charge.attendance_record.member.first_name }}
+                            </td>
+                            <td>{{ charge.get_fine_type_display }}</td>
+                            <td class="amount">₱{{ charge.amount|floatformat:2 }}</td>
+                            <td class="amount">₱{{ charge.report_total_paid|floatformat:2 }}</td>
+                            <td class="amount">₱{{ charge.report_balance|floatformat:2 }}</td>
+                            <td>{% if charge.report_payment_status == "FOR_REFUND" %}FOR REFUND{% elif charge.report_payment_status == "NOT_PAYABLE" %}NOT PAYABLE{% else %}{{ charge.report_payment_status }}{% endif %}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="10">No attendance fine charges found.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <p><strong>Attendance Fine Payment Transactions</strong></p>
+
+            <table class="slc-print-table">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Payment Date</th>
+                        <th>Receipt Number</th>
+                        <th>Student ID</th>
+                        <th>Student Name</th>
+                        <th>Payment Method</th>
+                        <th>Reference Number</th>
+                        <th class="amount">Amount Received</th>
+                        <th>Recorded By</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for payment in attendance_fine_payments %}
+                        <tr>
+                            <td class="numeric">{{ forloop.counter }}</td>
+                            <td>{{ payment.payment_date|date:"M d, Y" }}</td>
+                            <td>{{ payment.receipt_number|default:"—" }}</td>
+                            <td class="numeric">{{ payment.member.student_id_number }}</td>
+                            <td>
+                                {{ payment.member.last_name }},
+                                {{ payment.member.first_name }}
+                            </td>
+                            <td>{{ payment.get_payment_method_display }}</td>
+                            <td>{{ payment.reference_number|default:"—" }}</td>
+                            <td class="amount">₱{{ payment.amount|floatformat:2 }}</td>
+                            <td>{{ payment.recorded_by }}</td>
+                            <td>{{ payment.remarks|default:"—" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="10">No attendance fine payments recorded.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+
+        <!-- 3. EVENT CONTRIBUTION REPORT -->
+
+        <div class="print-section">
+
+            <h4>3. Event Contribution Report</h4>
+
+            <table class="slc-print-table summary">
+                <tbody>
+                    <tr>
+                        <th>Total Contributions Assessed</th>
+                        <td>₱{{ total_contributions_assessed|floatformat:2 }}</td>
+                        <th>Total Collections</th>
+                        <td>₱{{ total_contributions_collected|floatformat:2 }}</td>
+                        <th>Outstanding Balance</th>
+                        <td>₱{{ contribution_balance|floatformat:2 }}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            {% if total_contributions_for_refund %}
+                <p class="slc-print-note">
+                    FOR REFUND: ₱{{ total_contributions_for_refund|floatformat:2 }} was paid for
+                    contributions approved on or after the student's Date Stopped.
+                    It is not part of the contributions and balance above.
+                </p>
+            {% endif %}
+
+            <p><strong>Detailed Student Contribution Records</strong></p>
+
+            <table class="slc-print-table">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Activity / Contribution</th>
+                        <th>Student ID</th>
+                        <th>Student Name</th>
+                        <th class="amount">Amount Assessed</th>
+                        <th class="amount">Amount Paid</th>
+                        <th class="amount">Balance</th>
+                        <th>Payment Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for contribution in contributions %}
+                        <tr>
+                            <td class="numeric">{{ forloop.counter }}</td>
+                            <td>{{ contribution.report_title }}</td>
+                            <td class="numeric">{{ contribution.member.student_id_number }}</td>
+                            <td>
+                                {{ contribution.member.last_name }},
+                                {{ contribution.member.first_name }}
+                            </td>
+                            <td class="amount">₱{{ contribution.amount|floatformat:2 }}</td>
+                            <td class="amount">₱{{ contribution.report_total_paid|floatformat:2 }}</td>
+                            <td class="amount">₱{{ contribution.report_balance|floatformat:2 }}</td>
+                            <td>{% if contribution.report_payment_status == "FOR_REFUND" %}FOR REFUND{% elif contribution.report_payment_status == "NOT_PAYABLE" %}NOT PAYABLE{% else %}{{ contribution.report_payment_status }}{% endif %}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="8">No student contribution records found.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <p><strong>Event Contribution Payment Transactions</strong></p>
+
+            <table class="slc-print-table">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Payment Date</th>
+                        <th>Receipt Number</th>
+                        <th>Activity / Contribution</th>
+                        <th>Student ID</th>
+                        <th>Student Name</th>
+                        <th>Payment Method</th>
+                        <th>Reference Number</th>
+                        <th class="amount">Amount Received</th>
+                        <th>Recorded By</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for payment in contribution_payments %}
+                        <tr>
+                            <td class="numeric">{{ forloop.counter }}</td>
+                            <td>{{ payment.payment_date|date:"M d, Y" }}</td>
+                            <td>{{ payment.receipt_number|default:"—" }}</td>
+                            <td>{{ payment.contribution_title }}</td>
+                            <td class="numeric">{{ payment.member.student_id_number }}</td>
+                            <td>
+                                {{ payment.member.last_name }},
+                                {{ payment.member.first_name }}
+                            </td>
+                            <td>{{ payment.get_payment_method_display }}</td>
+                            <td>{{ payment.reference_number|default:"—" }}</td>
+                            <td class="amount">₱{{ payment.amount|floatformat:2 }}</td>
+                            <td>{{ payment.recorded_by }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="10">No contribution payments recorded.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+
+        <!-- 4. ACTIVITIES AND EVENTS REPORT -->
+
+        <div class="print-section">
+
+            <h4>4. Activities and Events Report</h4>
+
+            <table class="slc-print-table activities-table">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Date</th>
+                        <th>Activity / Session</th>
+                        <th>School Year</th>
+                        <th>Status</th>
+                        <th>Total Records</th>
+                        <th>Present</th>
+                        <th>Late</th>
+                        <th>Absent</th>
+                        <th>Incomplete</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for session in sessions %}
+                        <tr>
+                            <td class="numeric">{{ forloop.counter }}</td>
+                            <td>{{ session.date|date:"M d, Y" }}</td>
+                            <td>{{ session.title }}</td>
+                            <td>{{ session.school_year }}</td>
+                            <td>{{ session.get_status_display }}</td>
+                            <td>{{ session.report_record_count }}</td>
+                            <td>{{ session.report_present_count }}</td>
+                            <td>{{ session.report_late_count }}</td>
+                            <td>{{ session.report_absent_count }}</td>
+                            <td>{{ session.report_incomplete_count }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="10">No activities or sessions found.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+
+        <!-- 5. CONSOLIDATED FINANCIAL SUMMARY -->
+
+        <div class="print-section">
+
+            <h4>5. Financial Summary</h4>
+
+            <table class="slc-print-table">
+                <thead>
+                    <tr>
+                        <th>Collection Category</th>
+                        <th class="amount">Amount Assessed</th>
+                        <th class="amount">Amount Collected</th>
+                        <th class="amount">Outstanding Balance</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td>Annual Membership Fees</td>
+                        <td class="amount">₱{{ total_membership_fees|floatformat:2 }}</td>
+                        <td class="amount">₱{{ total_membership_collections|floatformat:2 }}</td>
+                        <td class="amount">₱{{ membership_balance|floatformat:2 }}</td>
+                    </tr>
+
+                    <tr>
+                        <td>Attendance Fines</td>
+                        <td class="amount">₱{{ total_fines_assessed|floatformat:2 }}</td>
+                        <td class="amount">₱{{ total_fines_collected|floatformat:2 }}</td>
+                        <td class="amount">₱{{ fine_balance|floatformat:2 }}</td>
+                    </tr>
+
+                    <tr>
+                        <td>Event Contributions</td>
+                        <td class="amount">₱{{ total_contributions_assessed|floatformat:2 }}</td>
+                        <td class="amount">₱{{ total_contributions_collected|floatformat:2 }}</td>
+                        <td class="amount">₱{{ contribution_balance|floatformat:2 }}</td>
+                    </tr>
+                </tbody>
+
+                <tfoot>
+                    <tr>
+                        <th>TOTAL</th>
+                        <th class="amount">
+                            ₱{{ total_membership_fees|add:total_fines_assessed|add:total_contributions_assessed|floatformat:2 }}
+                        </th>
+                        <th class="amount">
+                            ₱{{ total_collections|floatformat:2 }}
+                        </th>
+                        <th class="amount">
+                            ₱{{ total_outstanding_balance|floatformat:2 }}
+                        </th>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <p>
+                <strong>Note:</strong>
+                This report covers annual membership fees, attendance fines,
+                and event contributions only. General income, expenses, and
+                available funds are not included in this report.
+            </p>
+
+        </div>
+
+
+        <!-- SIGNATORIES -->
+
+        {% include "includes/print_signatories.html" %}
+
+
+        <!-- REPORT FOOTER -->
+
+        <div class="slc-print-footer">
+            Student Leadership Council Management System
+            | Generated on {{ now|date:"F d, Y" }}
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

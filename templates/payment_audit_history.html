@@ -1,0 +1,713 @@
+
+{% extends "base.html" %}
+
+{% block title %}Payment Audit History | SLC Management System{% endblock %}
+
+{% block page_title %}
+    <i class="bi bi-clock-history me-2"></i>
+    Payment Audit History
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .audit-page {
+        padding-bottom: 30px;
+    }
+
+    .audit-page.slc-print-area {
+        display: block !important;
+    }
+
+    .audit-header-card {
+        border: 0;
+        border-radius: 14px;
+        box-shadow: 0 4px 18px rgba(15, 35, 65, 0.07);
+        margin-bottom: 20px;
+    }
+
+    .audit-header-icon {
+        width: 52px;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: #e8f0fb;
+        color: #1765b5;
+        font-size: 24px;
+    }
+
+    .audit-summary-number {
+        color: #123f78;
+        font-size: 28px;
+        font-weight: 800;
+    }
+
+    .audit-table-card {
+        border: 0;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 4px 18px rgba(15, 35, 65, 0.07);
+    }
+
+    .audit-table-card .card-header {
+        padding: 17px 20px;
+        background: #ffffff;
+        border-bottom: 1px solid #edf0f5;
+    }
+
+    .audit-table {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+    .audit-table thead th {
+        padding: 13px 12px;
+        background: #f4f7fb;
+        color: #526176;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        white-space: nowrap;
+        border-bottom: 1px solid #e5eaf1;
+    }
+
+    .audit-table tbody td {
+        padding: 14px 12px;
+        font-size: 12px;
+        color: #344054;
+        border-color: #edf0f5;
+    }
+
+    .audit-table tbody tr:hover {
+        background: #f8fbff;
+    }
+
+    .audit-student {
+        color: #183b65;
+        font-weight: 700;
+    }
+
+    .audit-receipt {
+        color: #1765b5;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .audit-amount {
+        font-weight: 800;
+        color: #183b65;
+        white-space: nowrap;
+    }
+
+    .audit-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .audit-action-created {
+        color: #146c43;
+        background: #d1e7dd;
+    }
+
+    .audit-action-edited {
+        color: #084298;
+        background: #cfe2ff;
+    }
+
+    .audit-action-voided {
+        color: #b02a37;
+        background: #f8d7da;
+    }
+
+    .audit-action-reprinted {
+        color: #664d03;
+        background: #fff3cd;
+    }
+
+    .audit-action-default {
+        color: #41464b;
+        background: #e2e3e5;
+    }
+
+    .audit-details {
+        min-width: 180px;
+        max-width: 280px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .audit-reason {
+        min-width: 180px;
+        max-width: 280px;
+        color: #667085;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .audit-empty {
+        padding: 65px 20px !important;
+        text-align: center;
+        color: #7b8794;
+    }
+
+    .audit-empty i {
+        display: block;
+        margin-bottom: 12px;
+        font-size: 42px;
+        color: #b8c5d6;
+    }
+
+    .audit-user {
+        font-weight: 600;
+        color: #344054;
+        white-space: nowrap;
+    }
+
+    .audit-date {
+        white-space: nowrap;
+        color: #667085;
+    }
+
+    .audit-type {
+        display: inline-block;
+        padding: 5px 8px;
+        border-radius: 6px;
+        background: #eef4fc;
+        color: #24558a;
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .audit-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    @media print {
+
+        /* A4 LANDSCAPE PAGE */
+        @page {
+            size: A4 landscape;
+            margin: 10mm;
+        }
+
+        html,
+        body {
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #ffffff !important;
+        }
+
+        .no-print {
+            display: none !important;
+        }
+
+        .audit-page {
+            width: 100% !important;
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .audit-header-card,
+        .audit-table-card {
+            width: 100% !important;
+            max-width: none !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+            box-shadow: none !important;
+            border: 1px solid #dee2e6 !important;
+            border-radius: 0 !important;
+            overflow: visible !important;
+        }
+
+        .audit-header-card {
+            margin-bottom: 8px !important;
+        }
+
+        .audit-header-card .card-body {
+            padding: 7px 10px !important;
+        }
+
+        .audit-header-icon {
+            width: 32px !important;
+            height: 32px !important;
+            font-size: 16px !important;
+        }
+
+        .audit-summary-number {
+            font-size: 18px !important;
+        }
+
+        .audit-table-card .card-header {
+            padding: 7px 10px !important;
+            background: #ffffff !important;
+        }
+
+        .audit-table-card .card-body {
+            padding: 0 !important;
+        }
+
+        .audit-table-card .table-responsive {
+            width: 100% !important;
+            max-width: none !important;
+            overflow: visible !important;
+        }
+
+        /* FIT ALL EIGHT COLUMNS */
+        .audit-table,
+        .audit-table.slc-print-table {
+            width: 100% !important;
+            max-width: 100% !important;
+            table-layout: fixed !important;
+            border-collapse: collapse !important;
+            margin: 0 !important;
+            font-size: 8px !important;
+        }
+
+        .audit-table thead {
+            display: table-header-group !important;
+        }
+
+        .audit-table thead th {
+            padding: 5px 4px !important;
+            border: 1px solid #777777 !important;
+            background: #eeeeee !important;
+            color: #000000 !important;
+            font-size: 8px !important;
+            font-weight: bold !important;
+            line-height: 1.2 !important;
+            white-space: normal !important;
+            overflow-wrap: anywhere !important;
+            vertical-align: middle !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        .audit-table tbody td {
+            padding: 5px 4px !important;
+            border: 1px solid #999999 !important;
+            color: #000000 !important;
+            background: #ffffff !important;
+            font-size: 8px !important;
+            line-height: 1.25 !important;
+            white-space: normal !important;
+            overflow-wrap: anywhere !important;
+            word-break: normal !important;
+            vertical-align: middle !important;
+        }
+
+        /* COLUMN WIDTHS */
+        .audit-table th:nth-child(1),
+        .audit-table td:nth-child(1) {
+            width: 11% !important;
+        }
+
+        .audit-table th:nth-child(2),
+        .audit-table td:nth-child(2) {
+            width: 14% !important;
+        }
+
+        .audit-table th:nth-child(3),
+        .audit-table td:nth-child(3) {
+            width: 12% !important;
+        }
+
+        .audit-table th:nth-child(4),
+        .audit-table td:nth-child(4) {
+            width: 11% !important;
+        }
+
+        .audit-table th:nth-child(5),
+        .audit-table td:nth-child(5) {
+            width: 8% !important;
+        }
+
+        .audit-table th:nth-child(6),
+        .audit-table td:nth-child(6) {
+            width: 9% !important;
+        }
+
+        .audit-table th:nth-child(7),
+        .audit-table td:nth-child(7) {
+            width: 14% !important;
+        }
+
+        .audit-table th:nth-child(8),
+        .audit-table td:nth-child(8) {
+            width: 21% !important;
+        }
+
+        .audit-table tbody tr {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        .audit-student,
+        .audit-receipt,
+        .audit-amount,
+        .audit-user,
+        .audit-date,
+        .audit-reason {
+            color: #000000 !important;
+            white-space: normal !important;
+            overflow-wrap: anywhere !important;
+        }
+
+        .audit-action,
+        .audit-type {
+            display: inline-block !important;
+            padding: 2px 3px !important;
+            border: 1px solid #999999 !important;
+            border-radius: 0 !important;
+            background: #ffffff !important;
+            color: #000000 !important;
+            font-size: 7px !important;
+            white-space: normal !important;
+        }
+
+        .audit-table-card .card-footer {
+            padding: 5px 8px !important;
+            border-top: 1px solid #777777 !important;
+            background: #ffffff !important;
+            color: #000000 !important;
+            font-size: 8px !important;
+        }
+
+        .audit-empty {
+            padding: 15px !important;
+        }
+
+        .audit-empty i {
+            display: none !important;
+        }
+
+        .audit-page * {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .audit-summary-number {
+            font-size: 23px;
+        }
+
+        .audit-toolbar {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .audit-toolbar .btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="audit-page slc-print-area">
+
+    <!-- PAGE TOOLBAR -->
+    <div class="audit-toolbar no-print">
+
+        <div>
+            <p class="text-muted small mb-0">
+                Combined history of all recorded SLC payment transactions.
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <a href="{% url 'student_financial_report' %}"
+               class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>
+                Back to Financial Report
+            </a>
+
+            <button type="button"
+                    class="btn btn-dark btn-sm"
+                    data-slc-print>
+                <i class="bi bi-printer me-1"></i>
+                Print Audit History
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- SUMMARY -->
+    <div class="card audit-header-card">
+
+        <div class="card-body">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <div class="audit-header-icon">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+
+                <div class="flex-grow-1">
+
+                    <h5 class="fw-bold mb-1">
+                        Consolidated Payment Audit Trail
+                    </h5>
+
+                    <p class="text-muted small mb-0">
+                        Records of payment creation, editing, voiding,
+                        and receipt reprinting.
+                    </p>
+
+                </div>
+
+                <div class="text-end">
+
+                    <div class="audit-summary-number">
+                        {{ total_audit_entries|default:0 }}
+                    </div>
+
+                    <div class="text-muted small">
+                        Audit Records
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- AUDIT HISTORY TABLE -->
+    <div class="card audit-table-card">
+
+        <div class="card-header">
+
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+
+                <h6 class="fw-bold mb-0">
+                    <i class="bi bi-list-check me-2 text-primary"></i>
+                    Transaction Audit Records
+                </h6>
+
+                <span class="text-muted small">
+                    Most recent activities appear first
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table audit-table slc-print-table">
+
+                    <thead>
+                        <tr>
+                            <th>Date and Time</th>
+                            <th>Student</th>
+                            <th>Payment Type</th>
+                            <th>Receipt No.</th>
+                            <th>Amount</th>
+                            <th>Action</th>
+                            <th>Performed By</th>
+                            <th>Reason / Details</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for entry in audit_entries %}
+
+                            <tr>
+
+                                <!-- DATE -->
+                                <td class="audit-date">
+                                    {{ entry.date_performed|date:"M d, Y" }}
+                                    <div class="text-muted">
+                                        {{ entry.date_performed|date:"h:i A" }}
+                                    </div>
+                                </td>
+
+
+                                <!-- STUDENT -->
+                                <td>
+                                    <div class="audit-student">
+                                        {{ entry.student_name }}
+                                    </div>
+
+                                    {% if entry.school_year %}
+                                        <small class="text-muted">
+                                            {{ entry.school_year }}
+                                        </small>
+                                    {% endif %}
+                                </td>
+
+
+                                <!-- PAYMENT TYPE -->
+                                <td>
+                                    <span class="audit-type">
+                                        {{ entry.payment_type }}
+                                    </span>
+
+                                    {% if entry.description %}
+                                        <div class="text-muted mt-1"
+                                             style="font-size: 10px;">
+                                            {{ entry.description }}
+                                        </div>
+                                    {% endif %}
+                                </td>
+
+
+                                <!-- RECEIPT -->
+                                <td>
+                                    <span class="audit-receipt">
+                                        {{ entry.receipt_number|default:"—" }}
+                                    </span>
+                                </td>
+
+
+                                <!-- AMOUNT -->
+                                <td>
+                                    <span class="audit-amount">
+                                        ₱{{ entry.amount|floatformat:2 }}
+                                    </span>
+                                </td>
+
+
+                                <!-- ACTION -->
+                                <td>
+
+                                    {% if entry.action == "CREATED" %}
+
+                                        <span class="audit-action audit-action-created">
+                                            <i class="bi bi-plus-circle"></i>
+                                            Created
+                                        </span>
+
+                                    {% elif entry.action == "EDITED" %}
+
+                                        <span class="audit-action audit-action-edited">
+                                            <i class="bi bi-pencil-square"></i>
+                                            Edited
+                                        </span>
+
+                                    {% elif entry.action == "VOIDED" %}
+
+                                        <span class="audit-action audit-action-voided">
+                                            <i class="bi bi-x-circle"></i>
+                                            Voided
+                                        </span>
+
+                                    {% elif entry.action == "REPRINTED" %}
+
+                                        <span class="audit-action audit-action-reprinted">
+                                            <i class="bi bi-printer"></i>
+                                            Reprinted
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="audit-action audit-action-default">
+                                            {{ entry.action }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <!-- USER -->
+                                <td>
+                                    <span class="audit-user">
+                                        {% if entry.performed_by %}
+                                            {{ entry.performed_by.get_full_name|default:entry.performed_by.username }}
+                                        {% else %}
+                                            System
+                                        {% endif %}
+                                    </span>
+                                </td>
+
+
+                                <!-- REASON -->
+                                <td>
+                                    <div class="audit-reason">
+                                        {% if entry.reason %}
+                                            {{ entry.reason }}
+                                        {% else %}
+                                            <span class="text-muted">No reason provided</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="8" class="audit-empty">
+
+                                    <i class="bi bi-journal-x"></i>
+
+                                    <h6 class="fw-bold">
+                                        No Audit Records Found
+                                    </h6>
+
+                                    <p class="small mb-0">
+                                        Payment audit activities will appear here
+                                        once transactions are recorded, edited,
+                                        voided, or reprinted.
+                                    </p>
+
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        {% if audit_entries %}
+
+            <div class="card-footer bg-white text-muted small">
+
+                Displaying
+                <strong>{{ total_audit_entries }}</strong>
+                audit record{{ total_audit_entries|pluralize }}.
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,405 @@
+
+{% extends "base.html" %}
+
+{% block title %}Contribution Proposal Approvals | SLC Management System{% endblock %}
+{% block page_title %}Contribution Proposal Approvals{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <p class="text-body-secondary mb-0">
+            Review contribution proposals submitted by the SLC President.
+            Approved proposals will become active contribution events.
+        </p>
+    </div>
+
+    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <span class="badge text-bg-warning fs-6">
+            {{ pending_requests|length }} Pending Proposal(s)
+        </span>
+    </div>
+</div>
+
+
+<!-- SUMMARY -->
+<div class="row">
+
+    <div class="col-lg-6 col-md-6">
+        <div class="info-box shadow-sm">
+            <span class="info-box-icon text-bg-warning">
+                <i class="bi bi-hourglass-split"></i>
+            </span>
+
+            <div class="info-box-content">
+                <span class="info-box-text">Pending Proposals</span>
+                <span class="info-box-number">
+                    {{ pending_requests|length }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 col-md-6">
+        <div class="info-box shadow-sm">
+            <span class="info-box-icon text-bg-primary">
+                <i class="bi bi-clipboard-check"></i>
+            </span>
+
+            <div class="info-box-content">
+                <span class="info-box-text">Reviewed Proposals</span>
+                <span class="info-box-number">
+                    {{ reviewed_requests|length }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- PENDING PROPOSALS -->
+<div class="card card-warning card-outline shadow-sm mb-4">
+
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="bi bi-clock-history me-2"></i>
+            Pending Contribution Proposals
+        </h3>
+
+        <div class="card-tools">
+            <span class="badge text-bg-warning">
+                For Review
+            </span>
+        </div>
+    </div>
+
+    <div class="card-body">
+
+        {% for proposal in pending_requests %}
+
+            <div class="card border mb-4">
+
+                <div class="card-header bg-body-tertiary">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                        <h5 class="mb-0 fw-semibold">
+                            <i class="bi bi-wallet2 me-2"></i>
+                            {{ proposal.title }}
+                        </h5>
+
+                        <span class="badge text-bg-warning">
+                            Pending
+                        </span>
+
+                    </div>
+                </div>
+
+                <div class="card-body">
+
+                    <!-- PROPOSAL INFORMATION -->
+                    <div class="row mb-3">
+
+                        <div class="col-md-4 mb-3">
+                            <small class="text-body-secondary d-block">
+                                Academic Year
+                            </small>
+                            <strong>{{ proposal.school_year }}</strong>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <small class="text-body-secondary d-block">
+                                Amount per Student
+                            </small>
+                            <strong class="text-primary fs-5">
+                                ₱{{ proposal.contribution_amount|floatformat:2 }}
+                            </strong>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <small class="text-body-secondary d-block">
+                                Date Submitted
+                            </small>
+                            <strong>
+                                {{ proposal.date_requested|date:"M d, Y h:i A" }}
+                            </strong>
+                        </div>
+
+                        <div class="col-md-12">
+                            <small class="text-body-secondary d-block">
+                                Submitted By
+                            </small>
+                            <strong>
+                                {% firstof proposal.requested_by.get_full_name proposal.requested_by.username %}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    <hr>
+
+                    <!-- ADVISER REVIEW FORM -->
+                    <form method="POST"
+                          action="{% url 'review_contribution_event_request' proposal.id %}">
+
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+
+                            <label for="remarks_{{ proposal.id }}"
+                                   class="form-label fw-semibold">
+                                Adviser Review Remarks
+                            </label>
+
+                            <textarea
+                                name="review_remarks"
+                                id="remarks_{{ proposal.id }}"
+                                class="form-control"
+                                rows="3"
+                                placeholder="Enter your comments, recommendations, or reason for rejection..."></textarea>
+
+                            <small class="text-body-secondary">
+                                Remarks will be visible to the President
+                                in the proposal tracking page.
+                            </small>
+
+                        </div>
+
+                        <div class="d-flex justify-content-end flex-wrap gap-2">
+
+                            <button type="submit"
+                                    name="decision"
+                                    value="REJECTED"
+                                    class="btn btn-outline-danger"
+                                    data-confirm="Are you sure you want to reject this contribution proposal?"
+                                    data-confirm-title="Reject Contribution Proposal"
+                                    data-confirm-type="danger"
+                                    data-confirm-button="Reject">
+
+                                <i class="bi bi-x-circle me-1"></i>
+                                Reject Proposal
+
+                            </button>
+
+                            <button type="submit"
+                                    name="decision"
+                                    value="APPROVED"
+                                    class="btn btn-success"
+                                    data-confirm="Are you sure you want to approve this contribution proposal? An active contribution event and student obligations will be generated."
+                                    data-confirm-title="Approve Contribution Proposal"
+                                    data-confirm-type="success"
+                                    data-confirm-button="Approve">
+
+                                <i class="bi bi-check-circle me-1"></i>
+                                Approve Proposal
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        {% empty %}
+
+            <div class="text-center text-body-secondary py-5">
+
+                <i class="bi bi-check2-circle display-4 d-block mb-3 text-success"></i>
+
+                <h5>No Pending Proposals</h5>
+
+                <p class="mb-0">
+                    There are currently no contribution proposals
+                    waiting for your review.
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+</div>
+
+
+<!-- REVIEWED PROPOSALS -->
+<div class="card shadow-sm">
+
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="bi bi-clipboard-check me-2"></i>
+            Reviewed Contribution Proposals
+        </h3>
+
+        <div class="card-tools">
+            <span class="badge text-bg-secondary">
+                {{ reviewed_requests|length }} Record(s)
+            </span>
+        </div>
+    </div>
+
+    <div class="card-body p-0">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover table-striped align-middle mb-0">
+
+                <thead>
+                    <tr>
+                        <th style="width: 5%;">#</th>
+                        <th>Activity</th>
+                        <th>Academic Year</th>
+                        <th class="text-end">Amount</th>
+                        <th>Submitted By</th>
+                        <th class="text-center">Decision</th>
+                        <th>Reviewed By</th>
+                        <th>Date Reviewed</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for proposal in reviewed_requests %}
+
+                        <tr>
+
+                            <td>{{ forloop.counter }}</td>
+
+                            <td class="fw-semibold">
+                                {{ proposal.title }}
+                            </td>
+
+                            <td>
+                                {{ proposal.school_year }}
+                            </td>
+
+                            <td class="text-end">
+                                ₱{{ proposal.contribution_amount|floatformat:2 }}
+                            </td>
+
+                            <td>
+                                {% firstof proposal.requested_by.get_full_name proposal.requested_by.username %}
+                            </td>
+
+                            <td class="text-center">
+
+                                {% if proposal.approval_status == "APPROVED" %}
+
+                                    <span class="badge text-bg-success">
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        Approved
+                                    </span>
+
+                                {% elif proposal.approval_status == "REJECTED" %}
+
+                                    <span class="badge text-bg-danger">
+                                        <i class="bi bi-x-circle me-1"></i>
+                                        Rejected
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge text-bg-secondary">
+                                        {{ proposal.approval_status }}
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+                                {% if proposal.reviewed_by %}
+                                    {% firstof proposal.reviewed_by.get_full_name proposal.reviewed_by.username %}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if proposal.date_reviewed %}
+                                    {{ proposal.date_reviewed|date:"M d, Y h:i A" }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <td style="min-width: 180px;">
+                                {% if proposal.review_remarks %}
+                                    {{ proposal.review_remarks }}
+                                {% else %}
+                                    <span class="text-body-secondary">No remarks</span>
+                                {% endif %}
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="9"
+                                class="text-center text-body-secondary py-5">
+
+                                <i class="bi bi-inbox display-5 d-block mb-2"></i>
+
+                                <h6>No Reviewed Proposals</h6>
+
+                                <p class="mb-0">
+                                    Reviewed contribution proposals
+                                    will appear here.
+                                </p>
+
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+</div>
+
+
+<!-- INFORMATION -->
+<div class="alert alert-info mt-4">
+
+    <h6 class="alert-heading">
+        <i class="bi bi-info-circle me-1"></i>
+        Adviser Review Guidelines
+    </h6>
+
+    <ul class="mb-0">
+        <li>
+            Only pending contribution proposals can be reviewed.
+        </li>
+
+        <li>
+            Approved proposals automatically create an active
+            contribution event.
+        </li>
+
+        <li>
+            Student contribution obligations are automatically generated
+            for enrolled SLC members in the selected academic year.
+        </li>
+
+        <li>
+            Rejected proposals will not create contribution events
+            or student obligations.
+        </li>
+
+        <li>
+            Once a proposal has been reviewed, it cannot be reviewed again
+            through this page.
+        </li>
+    </ul>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,336 @@
+
+{% extends "base.html" %}
+
+{% block page_title %}Submit Fee Proposal{% endblock %}
+
+{% block content %}
+
+<style>
+    .slc-form-card {
+        border: 1px solid #e8edf3;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(20, 43, 73, 0.045);
+        overflow: hidden;
+    }
+
+    .slc-form-card .card-body {
+        padding: 28px;
+    }
+
+    .slc-form-intro {
+        margin-bottom: 25px;
+    }
+
+    .slc-form-intro h4 {
+        color: #142b49;
+        font-weight: 700;
+        margin-bottom: 7px;
+    }
+
+    .slc-form-intro p {
+        color: #718096;
+        font-size: 14px;
+        margin-bottom: 0;
+    }
+
+    .slc-form-section {
+        color: #142b49;
+        font-size: 16px;
+        font-weight: 700;
+        padding-bottom: 11px;
+        margin: 28px 0 20px;
+        border-bottom: 2px solid #f4ad70;
+    }
+
+    .slc-form-section:first-of-type {
+        margin-top: 0;
+    }
+
+    .slc-field {
+        margin-bottom: 20px;
+    }
+
+    .slc-field label {
+        display: block;
+        color: #26364a;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .slc-field input,
+    .slc-field select,
+    .slc-field textarea {
+        width: 100%;
+        border: 1px solid #dce3ec;
+        border-radius: 8px;
+        padding: 10px 12px;
+        background: #fff;
+        color: #26364a;
+        font-size: 14px;
+    }
+
+    .slc-field input:focus,
+    .slc-field select:focus,
+    .slc-field textarea:focus {
+        outline: none;
+        border-color: #f4ad70;
+        box-shadow: 0 0 0 3px rgba(244, 173, 112, 0.15);
+    }
+
+    .slc-field textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    .slc-field ul.errorlist,
+    .slc-error-list {
+        color: #dc3545;
+        font-size: 12px;
+        padding-left: 18px;
+        margin: 6px 0 0;
+    }
+
+    .slc-non-field-errors {
+        color: #dc3545;
+        font-size: 13px;
+        margin-bottom: 18px;
+    }
+
+    .slc-form-note {
+        background: #fff8f1;
+        border: 1px solid #f8dfc8;
+        border-radius: 8px;
+        padding: 13px 15px;
+        color: #765332;
+        font-size: 13px;
+        margin-bottom: 25px;
+    }
+
+    .slc-form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        border-top: 1px solid #e8edf3;
+        padding-top: 22px;
+        margin-top: 15px;
+    }
+
+    .slc-btn-cancel {
+        display: inline-block;
+        padding: 10px 20px;
+        border: 1px solid #dce3ec;
+        border-radius: 8px;
+        color: #526176;
+        background: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .slc-btn-submit {
+        padding: 10px 20px;
+        border: 1px solid #142b49;
+        border-radius: 8px;
+        color: #fff;
+        background: #142b49;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .slc-btn-cancel:hover {
+        background: #f5f7fa;
+        color: #142b49;
+    }
+
+    .slc-btn-submit:hover {
+        background: #23466f;
+        border-color: #23466f;
+    }
+
+    @media (max-width: 576px) {
+        .slc-form-card .card-body {
+            padding: 18px;
+        }
+
+        .slc-form-actions {
+            flex-direction: column-reverse;
+        }
+
+        .slc-form-actions a,
+        .slc-form-actions button {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+
+<div class="container-fluid">
+
+    <div class="row">
+        <div class="col-12">
+
+            <div class="slc-form-intro">
+                <p>
+                    Propose the annual membership fee and attendance
+                    fines for review and approval by an SLC Adviser.
+                </p>
+            </div>
+
+            <div class="card slc-form-card">
+                <div class="card-body">
+
+                    <div class="slc-form-note">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Please review all proposed fees and the effective
+                        date before submitting. Your proposal will be
+                        subject to Adviser approval.
+                    </div>
+
+                    <form method="POST">
+
+                        {% csrf_token %}
+
+                        <div class="slc-non-field-errors">
+                            {{ form.non_field_errors }}
+                        </div>
+
+                        <!-- ACADEMIC INFORMATION -->
+                        <h5 class="slc-form-section">
+                            <i class="bi bi-calendar3 me-2"></i>
+                            Academic Information
+                        </h5>
+
+                        <div class="row">
+
+                            <div class="col-md-6">
+                                <div class="slc-field">
+                                    <label for="{{ form.school_year.id_for_label }}">
+                                        School Year *
+                                    </label>
+                                    {{ form.school_year }}
+                                    {{ form.school_year.errors }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="slc-field">
+                                    <label for="{{ form.effective_date.id_for_label }}">
+                                        Effective Date *
+                                    </label>
+                                    {{ form.effective_date }}
+                                    {{ form.effective_date.errors }}
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- MEMBERSHIP FEE -->
+                        <h5 class="slc-form-section">
+                            <i class="bi bi-cash-coin me-2"></i>
+                            Annual Membership Fee
+                        </h5>
+
+                        <div class="row">
+
+                            <div class="col-md-6">
+                                <div class="slc-field">
+                                    <label for="{{ form.membership_fee.id_for_label }}">
+                                        Membership Fee (₱) *
+                                    </label>
+                                    {{ form.membership_fee }}
+                                    {{ form.membership_fee.errors }}
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- ATTENDANCE FINES -->
+                        <h5 class="slc-form-section">
+                            <i class="bi bi-clock-history me-2"></i>
+                            Attendance Fines
+                        </h5>
+
+                        <div class="row">
+
+                            <div class="col-md-6">
+                                <div class="slc-field">
+                                    <label for="{{ form.missing_time_in_fine.id_for_label }}">
+                                        Missing Time In Fine (₱)
+                                    </label>
+                                    {{ form.missing_time_in_fine }}
+                                    {{ form.missing_time_in_fine.errors }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="slc-field">
+                                    <label for="{{ form.missing_time_out_fine.id_for_label }}">
+                                        Missing Time Out Fine (₱)
+                                    </label>
+                                    {{ form.missing_time_out_fine }}
+                                    {{ form.missing_time_out_fine.errors }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="slc-field">
+                                    <label for="{{ form.late_time_in_fine.id_for_label }}">
+                                        Late Time In Fine (₱)
+                                    </label>
+                                    {{ form.late_time_in_fine }}
+                                    {{ form.late_time_in_fine.errors }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="slc-field">
+                                    <label for="{{ form.early_time_out_fine.id_for_label }}">
+                                        Early Time Out Fine (₱)
+                                    </label>
+                                    {{ form.early_time_out_fine }}
+                                    {{ form.early_time_out_fine.errors }}
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- ADDITIONAL INFORMATION -->
+                        <h5 class="slc-form-section">
+                            <i class="bi bi-chat-left-text me-2"></i>
+                            Additional Information
+                        </h5>
+
+                        <div class="slc-field">
+                            <label for="{{ form.remarks.id_for_label }}">
+                                Remarks
+                            </label>
+                            {{ form.remarks }}
+                            {{ form.remarks.errors }}
+                        </div>
+
+                        <!-- ACTION BUTTONS -->
+                        <div class="slc-form-actions">
+
+                            <a href="{% url 'dashboard' %}" class="slc-btn-cancel">
+                                Cancel
+                            </a>
+
+                            <button type="submit" class="slc-btn-submit">
+                                <i class="bi bi-send me-1"></i>
+                                Submit for Approval
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

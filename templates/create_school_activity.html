@@ -1,0 +1,193 @@
+
+{% extends "base.html" %}
+
+{% block title %}Propose School Activity | SLC Management System{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid create-school-activity-page">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">Propose School Activity</h3>
+            <p class="text-muted mb-0">
+                Submit a school activity proposal for Adviser approval.
+            </p>
+        </div>
+
+        <a href="{% url 'school_activity_management' %}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to School Activities
+        </a>
+    </div>
+
+    <!-- INFORMATION NOTICE -->
+    <div class="alert alert-info border-0 shadow-sm mb-4">
+        <div class="d-flex align-items-start">
+            <i class="bi bi-info-circle-fill fs-5 me-3"></i>
+            <div>
+                <strong>Approval Process</strong>
+                <p class="mb-0 mt-1">
+                    Your proposed school activity must be approved by the
+                    Adviser before you can create attendance sessions for
+                    its individual activity dates.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- FORM CARD -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-calendar-event me-2 text-primary"></i>
+                School Activity Information
+            </h5>
+        </div>
+
+        <div class="card-body p-4">
+
+            <form method="POST" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="row g-3">
+
+                    <!-- ACTIVITY TITLE -->
+                    <div class="col-md-8">
+                        <label for="{{ form.title.id_for_label }}"
+                               class="form-label fw-semibold">
+                            Activity Title <span class="text-danger">*</span>
+                        </label>
+
+                        {{ form.title }}
+
+                        {% for error in form.title.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- SCHOOL YEAR -->
+                    <div class="col-md-4">
+                        <label for="{{ form.school_year.id_for_label }}"
+                               class="form-label fw-semibold">
+                            School Year <span class="text-danger">*</span>
+                        </label>
+
+                        {{ form.school_year }}
+
+                        {% for error in form.school_year.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- START DATE -->
+                    <div class="col-md-6">
+                        <label for="{{ form.start_date.id_for_label }}"
+                               class="form-label fw-semibold">
+                            Activity Start Date <span class="text-danger">*</span>
+                        </label>
+
+                        {{ form.start_date }}
+
+                        {% for error in form.start_date.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- END DATE -->
+                    <div class="col-md-6">
+                        <label for="{{ form.end_date.id_for_label }}"
+                               class="form-label fw-semibold">
+                            Activity End Date <span class="text-danger">*</span>
+                        </label>
+
+                        {{ form.end_date }}
+
+                        {% for error in form.end_date.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- VENUE -->
+                    <div class="col-12">
+                        <label for="{{ form.venue.id_for_label }}"
+                               class="form-label fw-semibold">
+                            Venue
+                        </label>
+
+                        {{ form.venue }}
+
+                        {% for error in form.venue.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- DESCRIPTION -->
+                    <div class="col-12">
+                        <label for="{{ form.description.id_for_label }}"
+                               class="form-label fw-semibold">
+                            Activity Description / Details
+                        </label>
+
+                        {{ form.description }}
+
+                        {% for error in form.description.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                        <div class="form-text">
+                            Provide the purpose, objectives, and other
+                            important details of the proposed activity.
+                        </div>
+                    </div>
+
+                </div>
+
+                <hr class="my-4">
+
+                <!-- ACTION BUTTONS -->
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+
+                    <a href="{% url 'school_activity_management' %}"
+                       class="btn btn-light border">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-send me-1"></i>
+                        Submit for Adviser Approval
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

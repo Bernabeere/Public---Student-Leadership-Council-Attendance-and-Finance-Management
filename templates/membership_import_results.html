@@ -1,0 +1,492 @@
+
+{% extends "base.html" %}
+
+{% block title %}Annual Membership Import Results | SLC Management System{% endblock %}
+
+{% block page_title %}
+    Annual Membership Import Results
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .import-summary-card {
+        border: 0;
+        border-radius: 12px;
+        height: 100%;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .import-summary-card .card-body {
+        padding: 20px;
+    }
+
+    .import-summary-label {
+        color: #6c757d;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .import-summary-number {
+        font-size: 30px;
+        font-weight: 800;
+        margin-top: 8px;
+        line-height: 1.2;
+    }
+
+    .import-section-card {
+        border: 0;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+        margin-bottom: 22px;
+        overflow: hidden;
+    }
+
+    .import-section-card .card-header {
+        background: #ffffff;
+        border-bottom: 1px solid #edf0f5;
+        padding: 16px 20px;
+    }
+
+    .import-section-card .card-title {
+        font-size: 15px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .import-section-card .card-body {
+        padding: 20px;
+    }
+
+    .import-table {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+    .import-table th {
+        background: #f8f9fc;
+        color: #495057;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .import-table td {
+        font-size: 13px;
+    }
+
+    .import-table .reason-cell {
+        min-width: 220px;
+        white-space: normal;
+    }
+
+    .import-status-icon {
+        font-size: 18px;
+        margin-right: 7px;
+    }
+
+    .import-empty-state {
+        padding: 25px 15px;
+        color: #6c757d;
+        text-align: center;
+    }
+
+    .import-empty-state i {
+        display: block;
+        font-size: 28px;
+        margin-bottom: 8px;
+    }
+
+    .import-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .import-actions .btn {
+        font-weight: 600;
+        border-radius: 8px;
+        padding: 9px 16px;
+    }
+
+    @media (max-width: 576px) {
+        .import-summary-number {
+            font-size: 25px;
+        }
+
+        .import-section-card .card-body {
+            padding: 12px;
+        }
+
+        .import-actions .btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid px-0">
+
+    <!-- PAGE INTRODUCTION -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+
+        <div>
+            <h4 class="fw-bold mb-1">Import Summary</h4>
+            <p class="text-muted mb-0">
+                Review the results of your annual membership Excel upload.
+            </p>
+        </div>
+
+        <div class="import-actions">
+            <a href="{% url 'download_annual_membership_template' %}"
+               class="btn btn-outline-primary">
+                <i class="bi bi-file-earmark-excel me-1"></i>
+                Download Excel Template
+            </a>
+
+            <a href="{% url 'members' %}"
+               class="btn btn-primary">
+                <i class="bi bi-people me-1"></i>
+                Back to Members
+            </a>
+        </div>
+
+    </div>
+
+
+    <!-- SUMMARY CARDS -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-xl">
+            <div class="card import-summary-card">
+                <div class="card-body">
+                    <div class="import-summary-label">Total Processed</div>
+                    <div class="import-summary-number text-primary">
+                        {{ total_processed|default:0 }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl">
+            <div class="card import-summary-card">
+                <div class="card-body">
+                    <div class="import-summary-label">Successfully Imported</div>
+                    <div class="import-summary-number text-success">
+                        {{ successful_count|default:0 }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl">
+            <div class="card import-summary-card">
+                <div class="card-body">
+                    <div class="import-summary-label">Student ID Conflicts</div>
+                    <div class="import-summary-number text-danger">
+                        {{ conflict_count|default:0 }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl">
+            <div class="card import-summary-card">
+                <div class="card-body">
+                    <div class="import-summary-label">Duplicate Rows</div>
+                    <div class="import-summary-number text-warning">
+                        {{ duplicate_count|default:0 }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl">
+            <div class="card import-summary-card">
+                <div class="card-body">
+                    <div class="import-summary-label">Invalid Rows</div>
+                    <div class="import-summary-number text-secondary">
+                        {{ invalid_count|default:0 }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- SUCCESSFUL IMPORTS -->
+    <div class="card import-section-card">
+
+        <div class="card-header">
+            <h3 class="card-title text-success">
+                <i class="bi bi-check-circle-fill import-status-icon"></i>
+                Successfully Imported
+                <span class="badge bg-success ms-1">
+                    {{ successful_count|default:0 }}
+                </span>
+            </h3>
+        </div>
+
+        <div class="card-body p-0">
+
+            {% if successful_rows %}
+
+                <div class="table-responsive">
+                    <table class="table table-hover import-table">
+
+                        <thead>
+                            <tr>
+                                <th>Excel Row</th>
+                                <th>Student ID Number</th>
+                                <th>Student Name</th>
+                                <th>School Year</th>
+                                <th>Attendance Records Created</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in successful_rows %}
+                                <tr>
+                                    <td>{{ item.row }}</td>
+                                    <td class="fw-semibold">{{ item.student_id }}</td>
+                                    <td>{{ item.student_name }}</td>
+                                    <td>{{ item.school_year }}</td>
+                                    <td>{{ item.attendance_count }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="import-empty-state">
+                    <i class="bi bi-info-circle"></i>
+                    No student records were successfully imported.
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+
+    <!-- STUDENT ID CONFLICTS -->
+    <div class="card import-section-card">
+
+        <div class="card-header">
+            <h3 class="card-title text-danger">
+                <i class="bi bi-exclamation-circle-fill import-status-icon"></i>
+                Student ID Number Conflicts
+                <span class="badge bg-danger ms-1">
+                    {{ conflict_count|default:0 }}
+                </span>
+            </h3>
+        </div>
+
+        <div class="card-body p-0">
+
+            {% if conflict_rows %}
+
+                <div class="table-responsive">
+                    <table class="table table-hover import-table">
+
+                        <thead>
+                            <tr>
+                                <th>Excel Row</th>
+                                <th>Student ID Number</th>
+                                <th>Reason</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in conflict_rows %}
+                                <tr>
+                                    <td>{{ item.row }}</td>
+                                    <td class="fw-semibold">{{ item.student_id }}</td>
+                                    <td class="reason-cell">{{ item.reason }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="import-empty-state">
+                    <i class="bi bi-check-circle"></i>
+                    No Student ID Number conflicts found.
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+
+    <!-- DUPLICATE ROWS -->
+    <div class="card import-section-card">
+
+        <div class="card-header">
+            <h3 class="card-title text-warning">
+                <i class="bi bi-files import-status-icon"></i>
+                Duplicate Student ID Rows
+                <span class="badge bg-warning text-dark ms-1">
+                    {{ duplicate_count|default:0 }}
+                </span>
+            </h3>
+        </div>
+
+        <div class="card-body p-0">
+
+            {% if duplicate_rows %}
+
+                <div class="table-responsive">
+                    <table class="table table-hover import-table">
+
+                        <thead>
+                            <tr>
+                                <th>Excel Row</th>
+                                <th>Student ID Number</th>
+                                <th>Reason</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in duplicate_rows %}
+                                <tr>
+                                    <td>{{ item.row }}</td>
+                                    <td class="fw-semibold">{{ item.student_id }}</td>
+                                    <td class="reason-cell">{{ item.reason }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="import-empty-state">
+                    <i class="bi bi-check-circle"></i>
+                    No duplicate Student ID Numbers found in the uploaded file.
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+
+    <!-- INVALID ROWS -->
+    <div class="card import-section-card">
+
+        <div class="card-header">
+            <h3 class="card-title text-secondary">
+                <i class="bi bi-exclamation-triangle-fill import-status-icon"></i>
+                Invalid Rows
+                <span class="badge bg-secondary ms-1">
+                    {{ invalid_count|default:0 }}
+                </span>
+            </h3>
+        </div>
+
+        <div class="card-body p-0">
+
+            {% if invalid_rows %}
+
+                <div class="table-responsive">
+                    <table class="table table-hover import-table">
+
+                        <thead>
+                            <tr>
+                                <th>Excel Row</th>
+                                <th>Student ID Number</th>
+                                <th>Validation Errors</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in invalid_rows %}
+                                <tr>
+                                    <td>{{ item.row }}</td>
+                                    <td class="fw-semibold">
+                                        {{ item.student_id|default:"Not provided" }}
+                                    </td>
+                                    <td class="reason-cell">
+
+                                        {% if item.errors %}
+                                            <ul class="mb-0 ps-3">
+                                                {% for error in item.errors %}
+                                                    <li>{{ error }}</li>
+                                                {% endfor %}
+                                            </ul>
+                                        {% else %}
+                                            No error details provided.
+                                        {% endif %}
+
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="import-empty-state">
+                    <i class="bi bi-check-circle"></i>
+                    No invalid rows found.
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+
+    <!-- IMPORTANT REMINDER -->
+    <div class="alert alert-info border-0 rounded-3">
+
+        <div class="d-flex align-items-start">
+
+            <i class="bi bi-info-circle-fill fs-5 me-3"></i>
+
+            <div>
+                <strong>Import protection reminder</strong>
+
+                <p class="mb-0 mt-1">
+                    Existing Student ID Number records were not overwritten.
+                    This import process does not replace existing financial
+                    records or membership payment history.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- BOTTOM ACTIONS -->
+    <div class="d-flex justify-content-end flex-wrap gap-2 mb-4">
+
+        <a href="{% url 'members' %}"
+           class="btn btn-primary">
+            <i class="bi bi-people me-1"></i>
+            Return to Members
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

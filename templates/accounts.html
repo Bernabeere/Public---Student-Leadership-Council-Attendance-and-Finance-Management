@@ -1,0 +1,506 @@
+{% extends "base.html" %}
+
+{% block page_title %}Account Management{% endblock %}
+
+{% block content %}
+
+<style>
+    /* ---------- LAYOUT: records first, slim panel on the right ---------- */
+
+    .acc-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 232px;
+        gap: 18px;
+        align-items: start;
+    }
+
+    .acc-side {
+        position: sticky;
+        top: calc(var(--slc-banner-height, 150px) + 16px);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .acc-side .slc-add-button {
+        width: 100%;
+    }
+
+    .acc-stat {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border: 1px solid #e3eaf3;
+        border-radius: 14px;
+        background: #ffffff;
+        box-shadow: 0 4px 14px rgba(20, 43, 73, 0.05);
+    }
+
+    .acc-stat-icon {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        border-radius: 11px;
+        background: #e9f1fc;
+        color: #1765b5;
+        font-size: 18px;
+    }
+
+    .acc-stat.active .acc-stat-icon {
+        background: #e5f6ee;
+        color: #12926a;
+    }
+
+    .acc-stat-label {
+        color: #7a889c;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    .acc-stat-number {
+        color: #142b49;
+        font-size: 22px;
+        font-weight: 800;
+        line-height: 1.15;
+    }
+
+    /* ---------- RECORDS CARD ---------- */
+
+    .acc-card {
+        border: 1px solid #e3eaf3;
+        border-radius: 16px;
+        background: #ffffff;
+        box-shadow: 0 6px 22px rgba(20, 43, 73, 0.06);
+        overflow: hidden;
+    }
+
+    .acc-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 16px;
+        border-bottom: 1px solid #edf1f7;
+        background: #fbfcfe;
+    }
+
+    .acc-search {
+        position: relative;
+        flex: 1 1 240px;
+        min-width: 180px;
+    }
+
+    .acc-search i {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #8696ac;
+    }
+
+    .acc-search input,
+    .acc-toolbar select {
+        height: 40px;
+        border: 1.5px solid #dbe4ef;
+        border-radius: 11px;
+        background: #ffffff;
+        color: #142b49;
+        font-size: 14px;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .acc-search input {
+        width: 100%;
+        padding: 0 14px 0 38px;
+    }
+
+    .acc-toolbar select {
+        padding: 0 12px;
+        cursor: pointer;
+    }
+
+    .acc-search input:focus,
+    .acc-toolbar select:focus {
+        border-color: #2f8be0;
+        box-shadow: 0 0 0 4px rgba(47, 139, 224, 0.14);
+    }
+
+    .acc-count {
+        margin-left: auto;
+        color: #7a889c;
+        font-size: 12.5px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .acc-table {
+        width: 100%;
+        margin: 0;
+        border-collapse: collapse;
+    }
+
+    .acc-table thead th {
+        padding: 12px 16px;
+        border-bottom: 1px solid #edf1f7;
+        background: #f6f9fd;
+        color: #6a7b92;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .acc-table tbody td {
+        padding: 12px 16px;
+        border-bottom: 1px solid #f0f4f9;
+        color: #33445c;
+        font-size: 14px;
+        vertical-align: middle;
+    }
+
+    .acc-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .acc-table tbody tr {
+        transition: background 0.15s ease;
+    }
+
+    .acc-table tbody tr:hover {
+        background: #f5f9ff;
+    }
+
+    .acc-user {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 190px;
+    }
+
+    .acc-avatar {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #142b49, #1765b5);
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .acc-name {
+        color: #142b49;
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    .acc-username {
+        color: #8696ac;
+        font-size: 12.5px;
+    }
+
+    .acc-role {
+        display: inline-block;
+        padding: 4px 11px;
+        border-radius: 999px;
+        background: #eaf1fc;
+        color: #1765b5;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .acc-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 11px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .acc-status.is-active {
+        background: #e5f6ee;
+        color: #0f7a57;
+    }
+
+    .acc-status.is-inactive {
+        background: #fdecef;
+        color: #b32a3d;
+    }
+
+    .acc-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .acc-empty {
+        display: none;
+        padding: 38px 16px;
+        color: #8696ac;
+        text-align: center;
+    }
+
+    .acc-empty i {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 28px;
+    }
+
+    /* ---------- SMALLER SCREENS ---------- */
+
+    @media (max-width: 992px) {
+        .acc-layout {
+            grid-template-columns: 1fr;
+        }
+
+        /* records stay first; the panel moves under them as one row */
+        .acc-side {
+            position: static;
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: stretch;
+        }
+
+        .acc-side .slc-add-button {
+            width: auto;
+            flex: 1 1 100%;
+        }
+
+        .acc-stat {
+            flex: 1 1 150px;
+        }
+    }
+</style>
+
+<div class="container-fluid">
+
+    <div class="acc-layout">
+
+        <!-- ================= RECORDS ================= -->
+        <section class="acc-main">
+
+            <div class="acc-card">
+
+                <div class="acc-toolbar">
+
+                    <div class="acc-search">
+                        <i class="bi bi-search"></i>
+                        <input
+                            type="search"
+                            id="accSearch"
+                            placeholder="Search name, username or email"
+                            autocomplete="off"
+                            aria-label="Search accounts"
+                        >
+                    </div>
+
+                    <select id="accRole" aria-label="Filter by role">
+                        <option value="">All roles</option>
+                        {% for role in roles %}
+                            <option value="{{ role.name|lower }}">{{ role.name }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <select id="accStatus" aria-label="Filter by status">
+                        <option value="">All status</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+
+                    <span class="acc-count" id="accCount"></span>
+
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="acc-table" id="accTable">
+
+                        <thead>
+                            <tr>
+                                <th>Account</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for account in accounts %}
+
+                                <tr
+                                    data-search="{{ account.username|lower }} {{ account.first_name|lower }} {{ account.last_name|lower }} {{ account.email|lower }}"
+                                    data-role="{% for group in account.groups.all %}{{ group.name|lower }}|{% endfor %}"
+                                    data-status="{% if account.is_active %}active{% else %}inactive{% endif %}"
+                                >
+
+                                    <td>
+                                        <div class="acc-user">
+                                            <span class="acc-avatar">
+                                                {% if account.first_name %}{{ account.first_name|slice:":1" }}{% else %}{{ account.username|slice:":1" }}{% endif %}
+                                            </span>
+                                            <div>
+                                                <div class="acc-name">
+                                                    {% if account.first_name or account.last_name %}
+                                                        {{ account.first_name }} {{ account.last_name }}
+                                                    {% else %}
+                                                        {{ account.username }}
+                                                    {% endif %}
+                                                </div>
+                                                <div class="acc-username">@{{ account.username }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td>{{ account.email|default:"—" }}</td>
+
+                                    <td>
+                                        {% for group in account.groups.all %}
+                                            <span class="acc-role">{{ group.name }}</span>
+                                        {% empty %}
+                                            <span class="text-muted">No role assigned</span>
+                                        {% endfor %}
+                                    </td>
+
+                                    <td>
+                                        {% if account.is_active %}
+                                            <span class="acc-status is-active">
+                                                <i class="bi bi-check-circle"></i>
+                                                Active
+                                            </span>
+                                        {% else %}
+                                            <span class="acc-status is-inactive">
+                                                <i class="bi bi-x-circle"></i>
+                                                Inactive
+                                            </span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        <div class="acc-actions">
+                                            <a href="{% url 'edit_account' account.id %}" class="slc-edit-button">
+                                                <i class="bi bi-pencil-square"></i>
+                                                Edit
+                                            </a>
+
+                                            {% if account.id != request.user.id %}
+                                                <a href="{% url 'reset_account_password' account.id %}" class="slc-edit-button">
+                                                    <i class="bi bi-key"></i>
+                                                    Password
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="acc-empty" id="accEmpty">
+                    <i class="bi bi-person-x"></i>
+                    {% if accounts %}
+                        No accounts match your search.
+                    {% else %}
+                        No accounts have been created yet.
+                    {% endif %}
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ================= SLIM PANEL ================= -->
+        <aside class="acc-side">
+
+            <a href="{% url 'add_account' %}" class="slc-add-button">
+                <i class="bi bi-person-plus"></i>
+                Add New Account
+            </a>
+
+            <div class="acc-stat">
+                <span class="acc-stat-icon"><i class="bi bi-people"></i></span>
+                <div>
+                    <div class="acc-stat-label">Total Accounts</div>
+                    <div class="acc-stat-number">{{ accounts.count }}</div>
+                </div>
+            </div>
+
+            <div class="acc-stat active">
+                <span class="acc-stat-icon"><i class="bi bi-person-check"></i></span>
+                <div>
+                    <div class="acc-stat-label">Active Accounts</div>
+                    <div class="acc-stat-number">{{ active_accounts_count }}</div>
+                </div>
+            </div>
+
+        </aside>
+
+    </div>
+
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    var search = document.getElementById("accSearch");
+    var role = document.getElementById("accRole");
+    var status = document.getElementById("accStatus");
+    var count = document.getElementById("accCount");
+    var empty = document.getElementById("accEmpty");
+    var rows = Array.prototype.slice.call(
+        document.querySelectorAll("#accTable tbody tr")
+    );
+
+    function apply() {
+        var text = search.value.trim().toLowerCase();
+        var wantedRole = role.value;
+        var wantedStatus = status.value;
+        var shown = 0;
+
+        rows.forEach(function (row) {
+            var visible =
+                (!text || row.dataset.search.indexOf(text) !== -1) &&
+                (!wantedRole || row.dataset.role.indexOf(wantedRole + "|") !== -1) &&
+                (!wantedStatus || row.dataset.status === wantedStatus);
+
+            row.style.display = visible ? "" : "none";
+
+            if (visible) {
+                shown += 1;
+            }
+        });
+
+        count.textContent = "Showing " + shown + " of " + rows.length;
+        empty.style.display = shown === 0 ? "block" : "none";
+    }
+
+    search.addEventListener("input", apply);
+    role.addEventListener("change", apply);
+    status.addEventListener("change", apply);
+
+    apply();
+})();
+</script>
+
+{% endblock %}
